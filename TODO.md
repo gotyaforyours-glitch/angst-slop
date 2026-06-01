@@ -1,0 +1,356 @@
+# TODO
+
+Source: `PRD.md`
+
+## Doing
+
+- [ ] None
+
+## Backlog
+
+### 1. Scaffold Vercel-Ready Next.js App With Design Tokens
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: public reading foundation, Vercel target, visual direction
+
+#### What to build
+
+Create the Next.js App Router project structure with TypeScript, global styles, layout, and base design tokens for the grey-indigo-dark-purple-silver-black theme. Include placeholder sample content so public pages can be built before Convex is fully wired.
+
+#### Acceptance criteria
+
+- [ ] App runs locally with Next.js.
+- [ ] Global styles define the dark product palette and prose typography.
+- [ ] Base layout includes public navigation for latest, tags, ongoing, completed, and series.
+- [ ] Project is ready for Vercel deployment.
+- [ ] No Supabase, Neon, Vercel Postgres, or Vercel Blob dependencies are introduced.
+
+#### Implementation notes
+
+- Keep the first screen a usable archive view, not a marketing landing page.
+- Use restrained dark surfaces and silver text contrast.
+- Keep reader typography separate from UI typography.
+
+### 2. Add Convex Project And Core Content Schema
+
+- Type: AFK
+- Blocked by: 1. Scaffold Vercel-Ready Next.js App With Design Tokens
+- User stories covered: series, stories, chapters, tags, warnings, status, public/private content boundaries
+
+#### What to build
+
+Add Convex to the app and define the core schema for the single-author archive: users, series, stories, chapters, chapter blocks, tag catalog, and optional cover assets.
+
+#### Acceptance criteria
+
+- [ ] Convex client and provider are configured.
+- [ ] Schema supports series containing multiple stories.
+- [ ] Schema supports stories containing ordered chapters.
+- [ ] Schema supports genre, trope, and warning tags.
+- [ ] Chapter metadata is stored separately from chapter content blocks.
+- [ ] Published public content can be queried independently from drafts.
+
+#### Implementation notes
+
+- Keep chapter blocks small enough to avoid large Convex documents.
+- Model only one author, but keep an authenticated author record for access control.
+- Include indexes for slug lookup, story status, series membership, and chapter ordering.
+
+### 3. Build Public Discovery And Archive Filters
+
+- Type: AFK
+- Blocked by: 2. Add Convex Project And Core Content Schema
+- User stories covered: latest updates, featured stories, tags, ongoing stories, completed stories
+
+#### What to build
+
+Build public discovery pages backed by Convex queries. Include latest updates, featured stories, tag browsing, ongoing stories, completed stories, and series entry points.
+
+#### Acceptance criteria
+
+- [ ] Homepage shows latest updates and featured stories.
+- [ ] Readers can browse stories by tag.
+- [ ] Readers can browse ongoing stories.
+- [ ] Readers can browse completed stories.
+- [ ] Readers can reach series pages from discovery.
+- [ ] Draft and scheduled chapters do not affect public discovery counts or links.
+
+#### Implementation notes
+
+- Use simple filters and clear labels.
+- Avoid a heavy search interface in v1.
+- Prioritize title, synopsis, tags, and status for discovery.
+
+### 4. Build Series And Story Hub Pages
+
+- Type: AFK
+- Blocked by: 2. Add Convex Project And Core Content Schema
+- User stories covered: series pages, story hub, synopsis, status, tags, warnings, chapter list, optional cover
+
+#### What to build
+
+Build public series pages and story hub pages. Story hubs show cover or placeholder, synopsis, status, tags, warnings, latest update, and published chapter list.
+
+#### Acceptance criteria
+
+- [ ] Series page lists published stories in the series.
+- [ ] Story hub shows synopsis, ongoing/completed status, tags, and warnings.
+- [ ] Story hub shows only published chapters.
+- [ ] Story hub displays uploaded cover art when present.
+- [ ] Story hub displays dark purple placeholder art when no cover exists.
+- [ ] Story hub links cleanly to the first published chapter.
+
+#### Implementation notes
+
+- Cover ratio should support common Canva exports.
+- Placeholder should be a simple dark purple shape, not a noisy generated graphic.
+
+### 5. Build Distraction-Free Reader
+
+- Type: AFK
+- Blocked by: 2. Add Convex Project And Core Content Schema, 4. Build Series And Story Hub Pages
+- User stories covered: reading page, readable prose, progress, chapter navigation, sane defaults
+
+#### What to build
+
+Build the chapter reading page with clean rendered prose, sticky progress, previous/next navigation, chapter selector, and stable default typography. Do not add complex reader settings in v1.
+
+#### Acceptance criteria
+
+- [ ] Chapter page renders published chapter blocks as prose.
+- [ ] Chapter page uses serif story text and sans UI.
+- [ ] Chapter page keeps prose width and line height comfortable.
+- [ ] Sticky progress indicator updates while scrolling.
+- [ ] Previous and next chapter links work.
+- [ ] Chapter selector jumps to another published chapter.
+- [ ] Draft and scheduled chapters are inaccessible publicly.
+- [ ] Reading page works on desktop and mobile.
+
+#### Implementation notes
+
+- Include paragraph, blockquote, and scene-break rendering.
+- Keep controls compact and predictable.
+- The default reader theme should carry the grey-indigo-dark-purple-silver-black direction.
+
+### 6. Integrate Author Authentication
+
+- Type: HITL
+- Blocked by: 1. Scaffold Vercel-Ready Next.js App With Design Tokens
+- User stories covered: secure CMS, single author
+
+#### What to build
+
+Integrate Clerk with Next.js and Convex so the single author can access the CMS and public readers remain account-free.
+
+#### Acceptance criteria
+
+- [ ] Clerk project is configured.
+- [ ] Required environment variables are documented.
+- [ ] CMS routes require authenticated author access.
+- [ ] Public routes do not require login.
+- [ ] Convex functions can identify the authenticated author.
+- [ ] Non-author users cannot manage content.
+
+#### Implementation notes
+
+- This is HITL because Clerk and Convex deployment credentials must be created outside the codebase.
+- Keep the authorization model simple: one author, optional admin role only if needed for future maintenance.
+
+### 7. Build CMS Dashboard Shell
+
+- Type: AFK
+- Blocked by: 2. Add Convex Project And Core Content Schema, 6. Integrate Author Authentication
+- User stories covered: author dashboard, content management entry point
+
+#### What to build
+
+Build the authenticated dashboard shell with navigation for series, stories, chapters, tags, scheduled content, and drafts.
+
+#### Acceptance criteria
+
+- [ ] Dashboard is inaccessible without author authentication.
+- [ ] Dashboard lists current stories, statuses, and latest update dates.
+- [ ] Dashboard links to create and edit series.
+- [ ] Dashboard links to create and edit stories.
+- [ ] Dashboard links to chapter management for each story.
+- [ ] Empty states are useful for a new archive.
+
+#### Implementation notes
+
+- Keep CMS UI practical and compact.
+- Do not use decorative dashboard widgets that do not support author workflow.
+
+### 8. Build Series And Story Metadata Editor
+
+- Type: AFK
+- Blocked by: 7. Build CMS Dashboard Shell
+- User stories covered: create/edit series, story metadata, tags, warnings, status, cover art
+
+#### What to build
+
+Build CMS forms for series and story metadata. Include title, slug, synopsis, series assignment, status, featured flag, tags, warnings, and optional cover upload.
+
+#### Acceptance criteria
+
+- [ ] Author can create and edit series.
+- [ ] Author can create and edit stories.
+- [ ] Author can set story status to draft, ongoing, or completed.
+- [ ] Author can assign a story to a series.
+- [ ] Author can add genre, trope, and warning tags.
+- [ ] Author can upload cover art.
+- [ ] Author can remove cover art and return to placeholder.
+- [ ] Slug conflicts are handled clearly.
+
+#### Implementation notes
+
+- Warning tags should feel clear and informational, not decorative.
+- Validate required fields before publishing.
+
+### 9. Build TipTap Chapter Editor And Block Serialization
+
+- Type: AFK
+- Blocked by: 7. Build CMS Dashboard Shell
+- User stories covered: rich text editor, bold, italic, blockquotes, scene breaks, drafts
+
+#### What to build
+
+Build the chapter editor using TipTap. Support drafting, paste handling, bold, italic, blockquotes, and scene-break dividers. Save editor content into normalized chapter blocks.
+
+#### Acceptance criteria
+
+- [ ] Author can create a chapter draft.
+- [ ] Author can edit chapter title and slug.
+- [ ] Author can write and paste chapter content.
+- [ ] Bold and italic marks are preserved.
+- [ ] Blockquotes are preserved.
+- [ ] Scene-break dividers are preserved.
+- [ ] Saved content is converted into ordered chapter blocks.
+- [ ] Reader rendering matches saved formatting.
+
+#### Implementation notes
+
+- TipTap should exist only in the CMS bundle.
+- Public reader pages should render stored blocks without loading editor UI.
+
+### 10. Build dnd-kit Chapter Ordering
+
+- Type: AFK
+- Blocked by: 7. Build CMS Dashboard Shell
+- User stories covered: drag-and-drop chapter ordering, keyboard-accessible ordering
+
+#### What to build
+
+Build sortable chapter ordering in the CMS with dnd-kit. Persist positions through a Convex mutation.
+
+#### Acceptance criteria
+
+- [ ] Author can reorder chapters with pointer drag.
+- [ ] Author can reorder chapters with keyboard controls.
+- [ ] Reordered positions persist after refresh.
+- [ ] Public story hub reflects the new published order.
+- [ ] Draft chapters can be ordered without becoming public.
+
+#### Implementation notes
+
+- Use a mutation that accepts ordered chapter IDs and rewrites positions.
+- Optimistic UI is acceptable if rollback is handled clearly.
+
+### 11. Build Publishing Lifecycle And Scheduling
+
+- Type: AFK
+- Blocked by: 9. Build TipTap Chapter Editor And Block Serialization
+- User stories covered: draft, published, scheduled publishing
+
+#### What to build
+
+Implement chapter status transitions for draft, scheduled, and published. Use Convex scheduled functions for planned publishing.
+
+#### Acceptance criteria
+
+- [ ] Draft chapters are hidden from public routes.
+- [ ] Author can publish a draft immediately.
+- [ ] Author can schedule a draft for future publication.
+- [ ] Scheduled chapter remains hidden before its scheduled time.
+- [ ] Scheduled chapter becomes published at its scheduled time.
+- [ ] Story updated date changes when a chapter is published.
+- [ ] Invalid schedule times show clear errors.
+
+#### Implementation notes
+
+- Convex scheduler should own timed publication.
+- Avoid relying on Vercel Cron for chapter scheduling.
+
+### 12. Add SEO Metadata And Public Sharing Basics
+
+- Type: AFK
+- Blocked by: 3. Build Public Discovery And Archive Filters, 4. Build Series And Story Hub Pages, 5. Build Distraction-Free Reader
+- User stories covered: public discovery through search engines, normal URLs and metadata
+
+#### What to build
+
+Add metadata for homepage, series pages, story hubs, and published chapters. Keep content warnings visible on story pages without overloading social metadata.
+
+#### Acceptance criteria
+
+- [ ] Public pages have titles and descriptions.
+- [ ] Story hub metadata includes synopsis summary.
+- [ ] Published chapters are indexable.
+- [ ] Draft and scheduled chapters are not indexable.
+- [ ] Canonical URLs are stable.
+- [ ] Open Graph image uses cover art or placeholder.
+
+#### Implementation notes
+
+- Keep metadata concise and content-safe.
+- Do not add social-comment or rating features.
+
+### 13. Add Verification Coverage
+
+- Type: AFK
+- Blocked by: 5. Build Distraction-Free Reader, 9. Build TipTap Chapter Editor And Block Serialization, 10. Build dnd-kit Chapter Ordering, 11. Build Publishing Lifecycle And Scheduling
+- User stories covered: content safety, reader reliability, CMS confidence
+
+#### What to build
+
+Add automated checks for content transformations, ordering, public access rules, and primary browser flows.
+
+#### Acceptance criteria
+
+- [ ] Tests cover TipTap-to-block serialization.
+- [ ] Tests cover chapter ordering mutation behavior.
+- [ ] Tests cover draft/scheduled/published visibility.
+- [ ] Tests cover scheduled publish transition behavior.
+- [ ] Playwright checks cover homepage, story hub, reader page, and CMS access guard.
+- [ ] Mobile viewport reader screenshot is checked for readable layout.
+
+#### Implementation notes
+
+- Test behavior through public and CMS boundaries.
+- Avoid tests that depend on visual implementation details beyond core layout/readability checks.
+
+### 14. Prepare Vercel And Convex Deployment
+
+- Type: HITL
+- Blocked by: 6. Integrate Author Authentication, 11. Build Publishing Lifecycle And Scheduling, 13. Add Verification Coverage
+- User stories covered: Vercel publish target, production readiness
+
+#### What to build
+
+Prepare the app for production deployment on Vercel with Convex and Clerk environment variables documented and verified.
+
+#### Acceptance criteria
+
+- [ ] Vercel project is configured.
+- [ ] Convex deployment is configured.
+- [ ] Clerk deployment is configured.
+- [ ] Environment variable checklist is documented.
+- [ ] Production build succeeds.
+- [ ] Public homepage works on the deployed URL.
+- [ ] Public reader page works on the deployed URL.
+- [ ] CMS login works on the deployed URL.
+
+#### Implementation notes
+
+- This is HITL because external project creation and credentials are required.
+- Keep deployment docs explicit about which variables are public and which are server-only.

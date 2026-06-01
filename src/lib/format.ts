@@ -1,0 +1,61 @@
+import type { ChapterBlock } from "./sample-content";
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const WORDS_PER_MINUTE = 235;
+
+/**
+ * Format an ISO date deterministically (UTC) so server and client render the
+ * same string. Example: "30 May 2026".
+ */
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/** Compact variant without the year. Example: "30 May". */
+export function formatDateShort(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)}`;
+}
+
+/** Group thousands with commas without relying on the host locale. */
+export function formatNumber(value: number): string {
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+export function countWords(blocks: ChapterBlock[]): number {
+  return blocks.reduce((total, block) => {
+    if (block.type === "paragraph" || block.type === "blockquote") {
+      const trimmed = block.text.trim();
+      return total + (trimmed ? trimmed.split(/\s+/).length : 0);
+    }
+    return total;
+  }, 0);
+}
+
+export function formatWordCount(count: number): string {
+  return `${formatNumber(count)} ${count === 1 ? "word" : "words"}`;
+}
+
+export function readingMinutes(wordCount: number): number {
+  return Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE));
+}
+
+export function formatReadingTime(wordCount: number): string {
+  const minutes = readingMinutes(wordCount);
+  return `${minutes} min read`;
+}

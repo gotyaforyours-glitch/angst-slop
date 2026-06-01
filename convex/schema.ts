@@ -1,0 +1,195 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+const userRole = v.union(v.literal("author"), v.literal("admin"));
+
+const seriesStatus = v.union(
+  v.literal("draft"),
+  v.literal("published"),
+  v.literal("hidden"),
+  v.literal("archived"),
+);
+
+const storyStatus = v.union(
+  v.literal("draft"),
+  v.literal("ongoing"),
+  v.literal("completed"),
+  v.literal("hidden"),
+  v.literal("archived"),
+);
+
+const chapterStatus = v.union(
+  v.literal("draft"),
+  v.literal("scheduled"),
+  v.literal("published"),
+  v.literal("hidden"),
+  v.literal("archived"),
+);
+
+const tagKind = v.union(
+  v.literal("genre"),
+  v.literal("trope"),
+  v.literal("warning"),
+);
+
+const scheduledPublishStatus = v.union(
+  v.literal("queued"),
+  v.literal("completed"),
+  v.literal("canceled"),
+  v.literal("failed"),
+);
+
+const textMark = v.union(v.literal("bold"), v.literal("italic"));
+
+const richTextSpan = v.object({
+  text: v.string(),
+  marks: v.optional(v.array(textMark)),
+});
+
+export default defineSchema({
+  users: defineTable({
+    clerkUserId: v.string(),
+    email: v.optional(v.string()),
+    name: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+    role: userRole,
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_clerk_user_id", ["clerkUserId"])
+    .index("by_role", ["role"]),
+
+  coverAssets: defineTable({
+    storageId: v.id("_storage"),
+    uploadedBy: v.id("users"),
+    fileName: v.optional(v.string()),
+    contentType: v.optional(v.string()),
+    width: v.optional(v.number()),
+    height: v.optional(v.number()),
+    altText: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_storage_id", ["storageId"])
+    .index("by_uploaded_by", ["uploadedBy"]),
+
+  series: defineTable({
+    authorId: v.id("users"),
+    title: v.string(),
+    slug: v.string(),
+    description: v.optional(v.string()),
+    status: seriesStatus,
+    sortOrder: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_status", ["status"])
+    .index("by_status_slug", ["status", "slug"])
+    .index("by_author", ["authorId"]),
+
+  stories: defineTable({
+    authorId: v.id("users"),
+    seriesId: v.optional(v.id("series")),
+    coverAssetId: v.optional(v.id("coverAssets")),
+    title: v.string(),
+    slug: v.string(),
+    subtitle: v.optional(v.string()),
+    synopsis: v.string(),
+    status: storyStatus,
+    featured: v.boolean(),
+    tagIds: v.array(v.id("tags")),
+    warningTagIds: v.array(v.id("tags")),
+    sortOrder: v.optional(v.number()),
+    publishedAt: v.optional(v.number()),
+    latestPublishedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_status", ["status"])
+    .index("by_status_featured", ["status", "featured"])
+    .index("by_status_latest_published", ["status", "latestPublishedAt"])
+    .index("by_series", ["seriesId"])
+    .index("by_series_status", ["seriesId", "status"])
+    .index("by_author", ["authorId"]),
+
+  storyTags: defineTable({
+    storyId: v.id("stories"),
+    tagId: v.id("tags"),
+    tagKind,
+    createdAt: v.number(),
+  })
+    .index("by_story", ["storyId"])
+    .index("by_tag", ["tagId"])
+    .index("by_tag_kind", ["tagId", "tagKind"]),
+
+  chapters: defineTable({
+    storyId: v.id("stories"),
+    authorId: v.id("users"),
+    title: v.string(),
+    slug: v.string(),
+    summary: v.optional(v.string()),
+    status: chapterStatus,
+    sortOrder: v.number(),
+    wordCount: v.optional(v.number()),
+    scheduledFor: v.optional(v.number()),
+    publishedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_story_slug", ["storyId", "slug"])
+    .index("by_story_status_order", ["storyId", "status", "sortOrder"])
+    .index("by_story_order", ["storyId", "sortOrder"])
+    .index("by_status_published_at", ["status", "publishedAt"])
+    .index("by_status_scheduled_for", ["status", "scheduledFor"]),
+
+  chapterBlocks: defineTable({
+    chapterId: v.id("chapters"),
+    storyId: v.id("stories"),
+    sortOrder: v.number(),
+    kind: v.union(
+      v.literal("paragraph"),
+      v.literal("blockquote"),
+      v.literal("sceneBreak"),
+      v.literal("heading"),
+    ),
+    spans: v.optional(v.array(richTextSpan)),
+    text: v.optional(v.string()),
+    level: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_chapter_order", ["chapterId", "sortOrder"])
+    .index("by_story_chapter_order", ["storyId", "chapterId", "sortOrder"]),
+
+  tags: defineTable({
+    authorId: v.id("users"),
+    kind: tagKind,
+    name: v.string(),
+    slug: v.string(),
+    description: v.optional(v.string()),
+    authorNote: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_kind_slug", ["kind", "slug"])
+    .index("by_kind_name", ["kind", "name"]),
+
+  scheduledPublishes: defineTable({
+    chapterId: v.id("chapters"),
+    storyId: v.id("stories"),
+    requestedBy: v.id("users"),
+    scheduledFor: v.number(),
+    status: scheduledPublishStatus,
+    scheduledFunctionId: v.optional(v.id("_scheduled_functions")),
+    completedAt: v.optional(v.number()),
+    failureReason: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_chapter", ["chapterId"])
+    .index("by_story_status", ["storyId", "status"])
+    .index("by_status_scheduled_for", ["status", "scheduledFor"]),
+});

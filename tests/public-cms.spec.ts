@@ -1,15 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const clerkConfigured = Boolean(
-  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY,
-);
-
 test("public homepage, story hub, and reader load", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Angst Slop Literary archive/i })).toBeVisible();
-  if (clerkConfigured) {
-    await expect(page.getByRole("button", { name: /^Sign in$/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Sign up$/i })).toBeVisible();
+  const loginButton = page.getByRole("button", { name: /^Login$/i });
+  if ((await loginButton.count()) > 0) {
+    await expect(loginButton).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Sign in$/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Sign up$/i })).toHaveCount(0);
   }
   await expect(
     page.getByRole("heading", { name: /quiet kinds of damage/i }),

@@ -1,9 +1,4 @@
-import {
-  Show,
-  SignInButton,
-  SignUpButton,
-  UserButton,
-} from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -53,15 +48,10 @@ function AuthNav() {
     <div className="auth-nav" aria-label="Account">
       <Show when="signed-out">
         <SignInButton>
-          <button className="nav-link auth-action" type="button">
-            Sign in
+          <button className="nav-link auth-action is-primary" type="button">
+            Login
           </button>
         </SignInButton>
-        <SignUpButton>
-          <button className="nav-link auth-action is-primary" type="button">
-            Sign up
-          </button>
-        </SignUpButton>
       </Show>
       <Show when="signed-in">
         <UserButton />

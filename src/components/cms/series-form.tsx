@@ -154,7 +154,7 @@ export function SeriesForm({
           />
         </div>
 
-        <div className="cms-field" style={{ maxWidth: 280 }}>
+        <div className="cms-field cms-field-compact">
           <label className="cms-label" htmlFor={`${baseId}-status`}>
             Status
           </label>

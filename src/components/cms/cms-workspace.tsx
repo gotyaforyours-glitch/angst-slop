@@ -271,22 +271,32 @@ function DashboardView({ dashboard }: { dashboard: CmsDashboard }) {
           </>
         }
       />
-      <div className="cms-stat-grid">
+      <div className="cms-summary-strip" aria-label="Workspace summary">
         <Stat label="Stories" value={dashboard.totals.stories} />
         <Stat label="Drafts" value={dashboard.totals.drafts} />
         <Stat label="Scheduled" value={dashboard.totals.scheduled} />
         <Stat label="Published chapters" value={dashboard.totals.publishedChapters} />
       </div>
-      {latest.length > 0 ? (
-        <StoriesRows stories={latest} />
-      ) : (
-        <CmsEmpty
-          title="No stories yet"
-          actions={[{ href: "/admin/stories/new", label: "Create story", primary: true }]}
-        >
-          Start with a story record, then add chapters from its chapter manager.
-        </CmsEmpty>
-      )}
+      <section className="cms-section" aria-labelledby="dashboard-recent-stories">
+        <div className="cms-section-head">
+          <h2 id="dashboard-recent-stories" className="cms-section-title">
+            Recent stories
+          </h2>
+          {latest.length > 0 ? (
+            <span className="cms-section-aside">Latest {latest.length}</span>
+          ) : null}
+        </div>
+        {latest.length > 0 ? (
+          <StoriesRows stories={latest} />
+        ) : (
+          <CmsEmpty
+            title="No stories yet"
+            actions={[{ href: "/admin/stories/new", label: "Create story", primary: true }]}
+          >
+            Start with a story record, then add chapters from its chapter manager.
+          </CmsEmpty>
+        )}
+      </section>
     </div>
   );
 }

@@ -45,3 +45,4 @@
 - Kept the CMS rail visible after server-side author auth and retried the Convex token handoff before showing the unavailable state.
 - Removed the client-side Clerk auth gate from the admin Convex provider so server-authorized sessions always request the same-origin Convex JWT.
 - Added automatic Clerk `convex` JWT template creation for production CMS Convex auth when the template is missing.
+- Polished the admin workspace UI with tighter product-style typography, compact summary spacing, corrected list grid columns, mobile touch targets, and setup-screen styles.

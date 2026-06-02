@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
 import {
   ConvexProvider as ConvexReactProvider,
   ConvexReactClient,
@@ -70,12 +69,7 @@ function ConvexClerkProvider({
 }
 
 function useServerConvexAuth() {
-  const { isLoaded, isSignedIn, sessionId } = useAuth();
   const fetchAccessToken = useCallback(async () => {
-    if (!sessionId) {
-      return null;
-    }
-
     for (let attempt = 0; attempt < 5; attempt += 1) {
       if (attempt > 0) {
         await waitForTokenRetry(attempt);
@@ -102,15 +96,15 @@ function useServerConvexAuth() {
     }
 
     return null;
-  }, [sessionId]);
+  }, []);
 
   return useMemo(
     () => ({
-      isLoading: !isLoaded,
-      isAuthenticated: isSignedIn ?? false,
+      isLoading: false,
+      isAuthenticated: true,
       fetchAccessToken,
     }),
-    [fetchAccessToken, isLoaded, isSignedIn],
+    [fetchAccessToken],
   );
 }
 

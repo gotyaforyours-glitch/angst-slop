@@ -1,0 +1,93 @@
+import type { SerializedChapterBlock } from "./chapter-serialization";
+
+export type CmsSeriesStatus = "draft" | "published" | "hidden" | "archived";
+export type CmsStoryStatus = "draft" | "ongoing" | "completed" | "hidden" | "archived";
+export type CmsChapterStatus = "draft" | "scheduled" | "published" | "hidden" | "archived";
+export type CmsTagKind = "genre" | "trope" | "warning";
+
+export type CmsSeries = {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  status: CmsSeriesStatus;
+  storyCount: number;
+  updatedAt: string;
+};
+
+export type CmsTag = {
+  id: string;
+  kind: CmsTagKind;
+  name: string;
+  label: string;
+  slug: string;
+  description: string;
+  authorNote: string;
+  storyCount: number;
+  updatedAt: string;
+};
+
+export type CmsChapter = {
+  id: string;
+  storyId: string;
+  storySlug: string;
+  storyTitle: string;
+  title: string;
+  slug: string;
+  summary: string;
+  status: CmsChapterStatus;
+  sortOrder: number;
+  position: number;
+  wordCount?: number;
+  scheduledFor?: string;
+  publishedAt?: string;
+  updatedAt: string;
+  blocks: SerializedChapterBlock[];
+};
+
+export type CmsStory = {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string;
+  synopsis: string;
+  status: CmsStoryStatus;
+  seriesId?: string;
+  seriesSlug?: string;
+  seriesTitle?: string;
+  featured: boolean;
+  coverAssetId?: string;
+  coverUrl?: string;
+  tagSlugs: string[];
+  warningSlugs: string[];
+  counts: {
+    draft: number;
+    scheduled: number;
+    published: number;
+    hidden: number;
+  };
+  chapters: CmsChapter[];
+  updatedAt: string;
+};
+
+export type CmsDashboard = {
+  author: {
+    clerkUserId: string;
+    email?: string;
+    name?: string;
+  };
+  stories: CmsStory[];
+  series: CmsSeries[];
+  tags: CmsTag[];
+  drafts: CmsChapter[];
+  scheduled: CmsChapter[];
+  chapters: CmsChapter[];
+  totals: {
+    stories: number;
+    series: number;
+    tags: number;
+    drafts: number;
+    scheduled: number;
+    publishedChapters: number;
+  };
+};

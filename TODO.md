@@ -169,12 +169,12 @@ Build the authenticated dashboard shell with navigation for series, stories, cha
 
 #### Acceptance criteria
 
-- [ ] Dashboard is inaccessible without author authentication.
-- [ ] Dashboard lists current stories, statuses, and latest update dates.
-- [ ] Dashboard links to create and edit series.
-- [ ] Dashboard links to create and edit stories.
-- [ ] Dashboard links to chapter management for each story.
-- [ ] Empty states are useful for a new archive.
+- [x] Dashboard is inaccessible without author authentication.
+- [x] Dashboard lists current stories, statuses, and latest update dates.
+- [x] Dashboard links to create and edit series.
+- [x] Dashboard links to create and edit stories.
+- [x] Dashboard links to chapter management for each story.
+- [x] Empty states are useful for a new archive.
 
 #### Implementation notes
 
@@ -193,14 +193,14 @@ Build CMS forms for series and story metadata. Include title, slug, synopsis, se
 
 #### Acceptance criteria
 
-- [ ] Author can create and edit series.
-- [ ] Author can create and edit stories.
-- [ ] Author can set story status to draft, ongoing, or completed.
-- [ ] Author can assign a story to a series.
-- [ ] Author can add genre, trope, and warning tags.
-- [ ] Author can upload cover art.
-- [ ] Author can remove cover art and return to placeholder.
-- [ ] Slug conflicts are handled clearly.
+- [x] Author can create and edit series.
+- [x] Author can create and edit stories.
+- [x] Author can set story status to draft, ongoing, or completed.
+- [x] Author can assign a story to a series.
+- [x] Author can add genre, trope, and warning tags.
+- [x] Author can upload cover art.
+- [x] Author can remove cover art and return to placeholder.
+- [x] Slug conflicts are handled clearly.
 
 #### Implementation notes
 
@@ -219,14 +219,14 @@ Build the chapter editor using TipTap. Support drafting, paste handling, bold, i
 
 #### Acceptance criteria
 
-- [ ] Author can create a chapter draft.
-- [ ] Author can edit chapter title and slug.
-- [ ] Author can write and paste chapter content.
-- [ ] Bold and italic marks are preserved.
-- [ ] Blockquotes are preserved.
-- [ ] Scene-break dividers are preserved.
-- [ ] Saved content is converted into ordered chapter blocks.
-- [ ] Reader rendering matches saved formatting.
+- [x] Author can create a chapter draft.
+- [x] Author can edit chapter title and slug.
+- [x] Author can write and paste chapter content.
+- [x] Bold and italic marks are preserved.
+- [x] Blockquotes are preserved.
+- [x] Scene-break dividers are preserved.
+- [x] Saved content is converted into ordered chapter blocks.
+- [x] Reader rendering matches saved formatting.
 
 #### Implementation notes
 
@@ -245,11 +245,11 @@ Build sortable chapter ordering in the CMS with dnd-kit. Persist positions throu
 
 #### Acceptance criteria
 
-- [ ] Author can reorder chapters with pointer drag.
-- [ ] Author can reorder chapters with keyboard controls.
-- [ ] Reordered positions persist after refresh.
-- [ ] Public story hub reflects the new published order.
-- [ ] Draft chapters can be ordered without becoming public.
+- [x] Author can reorder chapters with pointer drag.
+- [x] Author can reorder chapters with keyboard controls.
+- [x] Reordered positions persist after refresh.
+- [x] Public story hub reflects the new published order.
+- [x] Draft chapters can be ordered without becoming public.
 
 #### Implementation notes
 
@@ -268,13 +268,13 @@ Implement chapter status transitions for draft, scheduled, and published. Use Co
 
 #### Acceptance criteria
 
-- [ ] Draft chapters are hidden from public routes.
-- [ ] Author can publish a draft immediately.
-- [ ] Author can schedule a draft for future publication.
-- [ ] Scheduled chapter remains hidden before its scheduled time.
-- [ ] Scheduled chapter becomes published at its scheduled time.
-- [ ] Story updated date changes when a chapter is published.
-- [ ] Invalid schedule times show clear errors.
+- [x] Draft chapters are hidden from public routes.
+- [x] Author can publish a draft immediately.
+- [x] Author can schedule a draft for future publication.
+- [x] Scheduled chapter remains hidden before its scheduled time.
+- [x] Scheduled chapter becomes published at its scheduled time.
+- [x] Story updated date changes when a chapter is published.
+- [x] Invalid schedule times show clear errors.
 
 #### Implementation notes
 
@@ -317,12 +317,12 @@ Add automated checks for content transformations, ordering, public access rules,
 
 #### Acceptance criteria
 
-- [ ] Tests cover TipTap-to-block serialization.
-- [ ] Tests cover chapter ordering mutation behavior.
-- [ ] Tests cover draft/scheduled/published visibility.
-- [ ] Tests cover scheduled publish transition behavior.
-- [ ] Playwright checks cover homepage, story hub, reader page, and CMS access guard.
-- [ ] Mobile viewport reader screenshot is checked for readable layout.
+- [x] Tests cover TipTap-to-block serialization.
+- [x] Tests cover chapter ordering mutation behavior.
+- [x] Tests cover draft/scheduled/published visibility.
+- [x] Tests cover scheduled publish transition behavior.
+- [x] Playwright checks cover homepage, story hub, reader page, and CMS access guard.
+- [x] Mobile viewport reader screenshot is checked for readable layout.
 
 #### Implementation notes
 

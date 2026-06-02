@@ -1,0 +1,381 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import {
+  blocksToTiptapDocument,
+  countSerializedWords,
+  serializeTiptapDocument,
+  type SerializedChapterBlock,
+} from "@/lib/chapter-serialization";
+import { CmsStatus } from "./cms-status";
+import {
+  IconAlert,
+  IconCheck,
+  IconQuote,
+  IconSceneBreak,
+} from "./cms-icons";
+
+export type ChapterStatusValue = "draft" | "scheduled" | "published" | "hidden";
+
+export type ChapterEditorData = {
+  title: string;
+  slug: string;
+  status: ChapterStatusValue;
+  summary: string;
+  scheduledFor?: string;
+  publishedAt?: string;
+  blocks: SerializedChapterBlock[];
+};
+
+type ChapterEditorProps = {
+  mode: "create" | "edit";
+  storySlug: string;
+  data: ChapterEditorData;
+  onSave?: (payload: {
+    title: string;
+    slug: string;
+    summary: string;
+    blocks: SerializedChapterBlock[];
+    wordCount: number;
+  }) => Promise<void> | void;
+  onPublish?: () => Promise<void> | void;
+  onSchedule?: (whenIso: string) => Promise<void> | void;
+};
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/['"]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function ChapterEditor({
+  mode,
+  storySlug,
+  data,
+  onSave,
+  onPublish,
+  onSchedule,
+}: ChapterEditorProps) {
+  const baseId = useId();
+  const [title, setTitle] = useState(data.title);
+  const [slug, setSlug] = useState(data.slug);
+  const [summary, setSummary] = useState(data.summary);
+  const [slugEdited, setSlugEdited] = useState(mode === "edit");
+  const [scheduleAt, setScheduleAt] = useState("");
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [words, setWords] = useState(() => countSerializedWords(data.blocks));
+
+  const initialDocument = useMemo(
+    () => blocksToTiptapDocument(data.blocks),
+    [data.blocks],
+  );
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit.configure({ heading: false })],
+    content: initialDocument,
+    editorProps: {
+      attributes: {
+        class: "ProseMirror-author",
+        "aria-label": "Chapter text",
+      },
+    },
+    onUpdate({ editor: currentEditor }) {
+      setWords(countSerializedWords(serializeTiptapDocument(currentEditor.getJSON())));
+      setSavedNote(null);
+    },
+  });
+
+  const isEmpty = editor?.isEmpty ?? data.blocks.length === 0;
+
+  function onTitleChange(value: string) {
+    setTitle(value);
+    if (!slugEdited) setSlug(slugify(value));
+    setSavedNote(null);
+  }
+
+  async function persistDraft(note?: string) {
+    if (!onSave) {
+      throw new Error("Save handler is unavailable.");
+    }
+    const blocks = serializeTiptapDocument(editor?.getJSON());
+    const wordCount = countSerializedWords(blocks);
+    await onSave({ title, slug, summary, blocks, wordCount });
+    setWords(wordCount);
+    if (note) {
+      setSavedNote(note);
+    }
+  }
+
+  async function handleSave() {
+    setBusy(true);
+    setSaveError(null);
+    try {
+      await persistDraft("Saved.");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Save failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSchedule() {
+    if (!onSchedule) {
+      setScheduleError("Save the draft before scheduling.");
+      return;
+    }
+    if (!scheduleAt) {
+      setScheduleError("Set a date and time to schedule.");
+      return;
+    }
+    if (new Date(scheduleAt).getTime() <= Date.now()) {
+      setScheduleError("Choose a time in the future.");
+      return;
+    }
+    setScheduleError(null);
+    setBusy(true);
+    try {
+      await persistDraft();
+      await onSchedule(new Date(scheduleAt).toISOString());
+      setSavedNote("Saved and scheduled. The chapter stays private until that time.");
+    } catch (error) {
+      setScheduleError(
+        error instanceof Error ? error.message : "Scheduling failed.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePublish() {
+    if (!onPublish) {
+      setSaveError("Save the draft before publishing.");
+      return;
+    }
+    setBusy(true);
+    setSaveError(null);
+    try {
+      await persistDraft();
+      await onPublish();
+      setSavedNote("Saved and published.");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Publish failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="cms-editor">
+      <div className="cms-editor-main">
+        <div className="cms-editor-meta">
+          <div className="cms-field">
+            <label className="cms-label" htmlFor={`${baseId}-title`}>
+              Chapter title{" "}
+              <span className="cms-required" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <input
+              id={`${baseId}-title`}
+              className="cms-input"
+              value={title}
+              onChange={(e) => onTitleChange(e.target.value)}
+              placeholder="The Kitchen Light"
+            />
+          </div>
+          <div className="cms-field">
+            <label className="cms-label" htmlFor={`${baseId}-slug`}>
+              Slug
+            </label>
+            <div className="cms-slug">
+              <span className="cms-slug-prefix">…/{storySlug}/</span>
+              <input
+                id={`${baseId}-slug`}
+                value={slug}
+                onChange={(e) => {
+                  setSlugEdited(true);
+                  setSlug(e.target.value);
+                }}
+                placeholder="the-kitchen-light"
+                spellCheck={false}
+              />
+            </div>
+          </div>
+          <div className="cms-field">
+            <label className="cms-label" htmlFor={`${baseId}-summary`}>
+              Summary <span className="cms-optional">optional</span>
+            </label>
+            <input
+              id={`${baseId}-summary`}
+              className="cms-input"
+              value={summary}
+              onChange={(event) => {
+                setSummary(event.target.value);
+                setSavedNote(null);
+              }}
+              placeholder="Private chapter note or short public context"
+            />
+          </div>
+        </div>
+
+        <div className="cms-editor-surface">
+          <div className="cms-toolbar" role="toolbar" aria-label="Formatting">
+            <div className="cms-tool-group">
+              <button
+                type="button"
+                className={`cms-tool cms-tool-b${editor?.isActive("bold") ? " is-active" : ""}`}
+                aria-label="Bold"
+                aria-pressed={editor?.isActive("bold") ?? false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().toggleBold().run()}
+              >
+                B
+              </button>
+              <button
+                type="button"
+                className={`cms-tool cms-tool-i${editor?.isActive("italic") ? " is-active" : ""}`}
+                aria-label="Italic"
+                aria-pressed={editor?.isActive("italic") ?? false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().toggleItalic().run()}
+              >
+                I
+              </button>
+            </div>
+
+            <span className="cms-tool-sep" aria-hidden="true" />
+
+            <div className="cms-tool-group">
+              <button
+                type="button"
+                className={`cms-tool${editor?.isActive("blockquote") ? " is-active" : ""}`}
+                aria-label="Blockquote"
+                aria-pressed={editor?.isActive("blockquote") ?? false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+              >
+                <IconQuote />
+              </button>
+              <button
+                type="button"
+                className="cms-tool"
+                aria-label="Insert scene break"
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+              >
+                <IconSceneBreak />
+              </button>
+            </div>
+
+            <div className="cms-toolbar-end">
+              <span>{words.toLocaleString()} words</span>
+              <button
+                type="button"
+                className="cms-btn is-sm"
+                onClick={handleSave}
+                disabled={!editor || busy}
+              >
+                <IconCheck />
+                Save draft
+              </button>
+            </div>
+          </div>
+
+          <div className="cms-prose-wrap">
+            <EditorContent editor={editor} className="cms-prose" />
+            {isEmpty ? (
+              <p className="cms-prose-placeholder" aria-hidden="true">
+                Begin the chapter. Paste freely; bold, italic, blockquotes, and
+                scene breaks are kept.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <aside className="cms-editor-side" aria-label="Publishing">
+        <div className="cms-side-block">
+          <span className="cms-side-label">Status</span>
+          <CmsStatus status={data.status} />
+        </div>
+
+        <dl className="cms-side-block cms-side-stat-list">
+          <div className="cms-side-stat">
+            <dt>Words</dt>
+            <dd>{words.toLocaleString()}</dd>
+          </div>
+          <div className="cms-side-stat">
+            <dt>Chapter</dt>
+            <dd>{mode === "create" ? "New" : "Editing"}</dd>
+          </div>
+        </dl>
+        {saveError ? (
+          <p className="cms-error">
+            <IconAlert size={13} />
+            {saveError}
+          </p>
+        ) : null}
+
+        {onPublish || onSchedule ? (
+          <>
+            <div className="cms-side-block">
+              <label className="cms-side-label" htmlFor={`${baseId}-schedule`}>
+                Schedule for
+              </label>
+              <input
+                id={`${baseId}-schedule`}
+                type="datetime-local"
+                className={`cms-input${scheduleError ? " is-error" : ""}`}
+                value={scheduleAt}
+                onChange={(e) => {
+                  setScheduleAt(e.target.value);
+                  setScheduleError(null);
+                }}
+                aria-invalid={scheduleError ? true : undefined}
+              />
+              {scheduleError ? (
+                <p className="cms-error">
+                  <IconAlert size={13} />
+                  {scheduleError}
+                </p>
+              ) : (
+                <p className="cms-hint">
+                  The current draft is saved before scheduling.
+                </p>
+              )}
+            </div>
+
+            <div className="cms-side-actions">
+              <button
+                type="button"
+                className="cms-btn is-primary"
+                onClick={handlePublish}
+                disabled={busy}
+              >
+                Publish now
+              </button>
+              <button type="button" className="cms-btn" onClick={handleSchedule} disabled={busy}>
+                Schedule
+              </button>
+              {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+            </div>
+          </>
+        ) : (
+          <div className="cms-side-block">
+            <p className="cms-hint">Save the draft before publishing or scheduling.</p>
+            {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}

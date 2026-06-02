@@ -1,4 +1,5 @@
 import type { ChapterBlock } from "@/lib/content";
+import type { RichTextSpan } from "@/lib/sample-content";
 
 /**
  * Renders stored chapter blocks as clean prose. This is the public reader:
@@ -9,12 +10,12 @@ export function ChapterProse({ blocks }: { blocks: ChapterBlock[] }) {
     <div className="reader-prose">
       {blocks.map((block, index) => {
         if (block.type === "paragraph") {
-          return <p key={index}>{block.text}</p>;
+          return <p key={index}>{renderSpans(block.spans, block.text)}</p>;
         }
         if (block.type === "blockquote") {
           return (
             <blockquote key={index}>
-              <p>{block.text}</p>
+              <p>{renderSpans(block.spans, block.text)}</p>
             </blockquote>
           );
         }
@@ -28,4 +29,18 @@ export function ChapterProse({ blocks }: { blocks: ChapterBlock[] }) {
       })}
     </div>
   );
+}
+
+function renderSpans(spans: RichTextSpan[] | undefined, fallback: string) {
+  const normalized = spans?.length ? spans : [{ text: fallback }];
+  return normalized.map((span, index) => {
+    let node: React.ReactNode = span.text;
+    if (span.marks?.includes("italic")) {
+      node = <em>{node}</em>;
+    }
+    if (span.marks?.includes("bold")) {
+      node = <strong>{node}</strong>;
+    }
+    return <span key={index}>{node}</span>;
+  });
 }

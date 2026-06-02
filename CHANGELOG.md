@@ -14,3 +14,7 @@
 - Switched public pages and shared story components to an async content data boundary so published-only filtering is enforced before rendering.
 - Disabled Next.js typed routes (`next.config.ts`) so runtime-resolved slugs do not require route casts.
 - Added canonical URLs, Open Graph/Twitter metadata, and a generated default social image for public archive pages, with story cover art used for story and chapter previews when available.
+- Added the private CMS workspace shell with author-only Clerk/Convex guards, live dashboard lists, series/story/tag forms, cover uploads, and empty states.
+- Added TipTap chapter drafting with normalized block serialization, bold/italic span preservation, blockquotes, scene breaks, public reader span rendering, and dnd-kit chapter ordering.
+- Added Convex CMS mutations for slug conflict handling, cover storage, draft saves, chapter reordering, publish-now, and scheduler-owned future publication.
+- Added Vitest and Playwright coverage for serialization, ordering, visibility, scheduled publish behavior, public reader flows, CMS setup guard, and mobile reader layout.

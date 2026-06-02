@@ -40,7 +40,7 @@ export function formatNumber(value: number): string {
 export function countWords(blocks: ChapterBlock[]): number {
   return blocks.reduce((total, block) => {
     if (block.type === "paragraph" || block.type === "blockquote") {
-      const trimmed = block.text.trim();
+      const trimmed = (block.spans?.map((span) => span.text).join("") ?? block.text).trim();
       return total + (trimmed ? trimmed.split(/\s+/).length : 0);
     }
     return total;

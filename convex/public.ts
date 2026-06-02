@@ -23,9 +23,14 @@ type SeriesDto = {
 };
 
 type ChapterBlockDto =
-  | { type: "paragraph"; text: string }
-  | { type: "blockquote"; text: string }
+  | { type: "paragraph"; text: string; spans?: RichTextSpanDto[] }
+  | { type: "blockquote"; text: string; spans?: RichTextSpanDto[] }
   | { type: "sceneBreak" };
+
+type RichTextSpanDto = {
+  text: string;
+  marks?: ("bold" | "italic")[];
+};
 
 type ChapterDto = {
   slug: string;
@@ -258,10 +263,10 @@ function blockFromDoc(doc: Doc): ChapterBlockDto | undefined {
     return { type: "sceneBreak" };
   }
   if (kind === "blockquote") {
-    return { type: "blockquote", text: blockText(doc) };
+    return { type: "blockquote", text: blockText(doc), spans: blockSpans(doc) };
   }
   if (kind === "paragraph" || kind === "heading") {
-    return { type: "paragraph", text: blockText(doc) };
+    return { type: "paragraph", text: blockText(doc), spans: blockSpans(doc) };
   }
   return undefined;
 }
@@ -310,6 +315,33 @@ function blockText(doc: Doc) {
         : "",
     )
     .join("");
+}
+
+function blockSpans(doc: Doc): RichTextSpanDto[] | undefined {
+  const spans = doc.spans;
+  if (!Array.isArray(spans)) {
+    return undefined;
+  }
+
+  const normalized: RichTextSpanDto[] = [];
+  for (const span of spans) {
+    if (!span || typeof span !== "object" || !("text" in span)) {
+      continue;
+    }
+    const marksValue = "marks" in span ? span.marks : undefined;
+    const marks = Array.isArray(marksValue)
+      ? marksValue.filter(
+          (mark): mark is "bold" | "italic" =>
+            mark === "bold" || mark === "italic",
+        )
+      : undefined;
+    normalized.push({
+      text: String(span.text ?? ""),
+      marks: marks && marks.length > 0 ? marks : undefined,
+    });
+  }
+
+  return normalized.length > 0 ? normalized : undefined;
 }
 
 function stringField(doc: Doc, key: string) {

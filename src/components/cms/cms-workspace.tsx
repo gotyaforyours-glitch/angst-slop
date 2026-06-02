@@ -1,0 +1,710 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { ComponentProps } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { cmsRefs, type StorySaveArgs } from "@/lib/cms-api";
+import type {
+  CmsChapter,
+  CmsDashboard,
+  CmsSeries,
+  CmsStory,
+  CmsTag,
+} from "@/lib/cms-types";
+import { formatDate, formatWordCount } from "@/lib/format";
+import { CmsEmpty } from "./cms-empty";
+import { CmsStatus } from "./cms-status";
+import { CmsTopbar } from "./cms-topbar";
+import { SeriesForm, type SeriesFormValues } from "./series-form";
+import { StoriesRows } from "./stories-rows";
+import {
+  StoryMetadataForm,
+  type StoryFormValues,
+  type StoryStatusValue,
+} from "./story-metadata-form";
+import { TagForm, type TagFormValues } from "./tag-form";
+import { SortableChapters } from "./sortable-chapters";
+import { ChapterEditor, type ChapterEditorData } from "./chapter-editor";
+
+type ChapterSavePayload = Parameters<
+  NonNullable<ComponentProps<typeof ChapterEditor>["onSave"]>
+>[0];
+
+type CmsWorkspaceProps =
+  | { view: "dashboard" | "stories" | "series" | "tags" | "chapters" | "drafts" | "scheduled" }
+  | { view: "seriesForm"; seriesSlug?: string }
+  | { view: "storyForm"; storySlug?: string }
+  | { view: "storyChapters"; storySlug: string }
+  | { view: "chapterForm"; storySlug: string; chapterSlug?: string }
+  | { view: "tagForm"; tagSlug?: string };
+
+export function CmsWorkspace(props: CmsWorkspaceProps) {
+  const dashboard = useQuery(cmsRefs.getDashboard, {});
+  const router = useRouter();
+  const upsertSeries = useMutation(cmsRefs.upsertSeries);
+  const upsertTag = useMutation(cmsRefs.upsertTag);
+  const generateCoverUploadUrl = useMutation(cmsRefs.generateCoverUploadUrl);
+  const registerCoverAsset = useMutation(cmsRefs.registerCoverAsset);
+  const upsertStory = useMutation(cmsRefs.upsertStory);
+  const upsertChapterDraft = useMutation(cmsRefs.upsertChapterDraft);
+  const reorderChapters = useMutation(cmsRefs.reorderChapters);
+  const publishChapterNow = useMutation(cmsRefs.publishChapterNow);
+  const scheduleChapter = useMutation(cmsRefs.scheduleChapter);
+
+  if (!dashboard) {
+    return <LoadingCms />;
+  }
+
+  async function saveSeries(values: SeriesFormValues, id?: string) {
+    const result = await upsertSeries({
+      id,
+      title: values.title,
+      slug: values.slug,
+      summary: values.summary,
+      status: values.status,
+    });
+    router.push(`/cms/series/${result.slug}`);
+  }
+
+  async function saveTag(values: TagFormValues, id?: string) {
+    const result = await upsertTag({ id, ...values });
+    router.push(`/cms/tags/${result.slug}`);
+  }
+
+  async function uploadCover(file: File | undefined) {
+    if (!file) {
+      return undefined;
+    }
+    const uploadUrl = await generateCoverUploadUrl({});
+    const response = await fetch(uploadUrl, {
+      method: "POST",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!response.ok) {
+      throw new Error("Cover upload failed.");
+    }
+    const { storageId } = (await response.json()) as { storageId: string };
+    const asset = await registerCoverAsset({
+      storageId,
+      fileName: file.name,
+      contentType: file.type,
+      altText: file.name,
+    });
+    return asset.id;
+  }
+
+  async function saveStory(values: StoryFormValues, file?: File, id?: string) {
+    const coverAssetId = await uploadCover(file);
+    const args: StorySaveArgs = {
+      id,
+      title: values.title,
+      slug: values.slug,
+      subtitle: values.subtitle,
+      synopsis: values.synopsis,
+      status: values.status,
+      seriesSlug: values.seriesSlug || undefined,
+      featured: values.featured,
+      tagSlugs: values.tagSlugs,
+      warningSlugs: values.warningSlugs,
+      coverAssetId,
+      removeCover: values.removeCover,
+    };
+    const result = await upsertStory(args);
+    router.push(`/cms/stories/${result.slug}`);
+  }
+
+  async function saveChapter(
+    payload: ChapterSavePayload,
+    storySlug: string,
+    chapterId?: string,
+  ) {
+    const result = await upsertChapterDraft({
+      id: chapterId,
+      storySlug,
+      title: payload.title,
+      slug: payload.slug,
+      summary: payload.summary,
+      blocks: payload.blocks,
+      wordCount: payload.wordCount,
+    });
+    router.push(`/cms/stories/${storySlug}/chapters/${result.slug}`);
+  }
+
+  if (props.view === "dashboard") {
+    return <DashboardView dashboard={dashboard} />;
+  }
+  if (props.view === "stories") {
+    return <StoriesView stories={dashboard.stories} />;
+  }
+  if (props.view === "series") {
+    return <SeriesView series={dashboard.series} />;
+  }
+  if (props.view === "tags") {
+    return <TagsView tags={dashboard.tags} />;
+  }
+  if (props.view === "chapters") {
+    return <ChaptersView title="Chapters" chapters={dashboard.chapters} />;
+  }
+  if (props.view === "drafts") {
+    return <ChaptersView title="Drafts" chapters={dashboard.drafts} />;
+  }
+  if (props.view === "scheduled") {
+    return <ChaptersView title="Scheduled" chapters={dashboard.scheduled} />;
+  }
+  if (props.view === "seriesForm") {
+    const series = props.seriesSlug
+      ? dashboard.series.find((item) => item.slug === props.seriesSlug)
+      : undefined;
+    if (props.seriesSlug && !series) return <MissingCms />;
+    return (
+      <SeriesFormView
+        series={series}
+        onSubmit={(values) => saveSeries(values, series?.id)}
+      />
+    );
+  }
+  if (props.view === "tagForm") {
+    const tag = props.tagSlug
+      ? dashboard.tags.find((item) => item.slug === props.tagSlug)
+      : undefined;
+    if (props.tagSlug && !tag) return <MissingCms />;
+    return <TagFormView tag={tag} onSubmit={(values) => saveTag(values, tag?.id)} />;
+  }
+  if (props.view === "storyForm") {
+    const story = props.storySlug
+      ? dashboard.stories.find((item) => item.slug === props.storySlug)
+      : undefined;
+    if (props.storySlug && !story) return <MissingCms />;
+    return (
+      <StoryFormView
+        story={story}
+        dashboard={dashboard}
+        onSubmit={(values, file) => saveStory(values, file, story?.id)}
+      />
+    );
+  }
+  if (props.view === "storyChapters") {
+    const story = dashboard.stories.find((item) => item.slug === props.storySlug);
+    if (!story) return <MissingCms />;
+    return (
+      <StoryChaptersView
+        story={story}
+        onReorder={async (chapterIds) => {
+          await reorderChapters({ storySlug: story.slug, chapterIds });
+        }}
+      />
+    );
+  }
+  if (props.view === "chapterForm") {
+    const story = dashboard.stories.find((item) => item.slug === props.storySlug);
+    if (!story) return <MissingCms />;
+    const chapter = props.chapterSlug
+      ? story.chapters.find((item) => item.slug === props.chapterSlug)
+      : undefined;
+    if (props.chapterSlug && !chapter) return <MissingCms />;
+    return (
+      <ChapterFormView
+        story={story}
+        chapter={chapter}
+        onSave={(payload) => saveChapter(payload, story.slug, chapter?.id)}
+        onPublish={
+          chapter
+            ? async () => {
+                await publishChapterNow({ chapterId: chapter.id });
+              }
+            : undefined
+        }
+        onSchedule={
+          chapter
+            ? async (whenIso) => {
+                await scheduleChapter({
+                  chapterId: chapter.id,
+                  scheduledFor: new Date(whenIso).getTime(),
+                });
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  return null;
+}
+
+function LoadingCms() {
+  return (
+    <div className="cms-content">
+      <p className="cms-kicker">Loading</p>
+    </div>
+  );
+}
+
+function MissingCms() {
+  return (
+    <div className="cms-content">
+      <CmsTopbar title="Not found" />
+      <CmsEmpty title="Not found">That CMS record is not available.</CmsEmpty>
+    </div>
+  );
+}
+
+function DashboardView({ dashboard }: { dashboard: CmsDashboard }) {
+  const latest = dashboard.stories.slice(0, 6);
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title="Dashboard"
+        actions={
+          <>
+            <Link className="cms-btn" href="/cms/series/new">
+              New series
+            </Link>
+            <Link className="cms-btn is-primary" href="/cms/stories/new">
+              New story
+            </Link>
+          </>
+        }
+      />
+      <div className="cms-stat-grid">
+        <Stat label="Stories" value={dashboard.totals.stories} />
+        <Stat label="Drafts" value={dashboard.totals.drafts} />
+        <Stat label="Scheduled" value={dashboard.totals.scheduled} />
+        <Stat label="Published chapters" value={dashboard.totals.publishedChapters} />
+      </div>
+      {latest.length > 0 ? (
+        <StoriesRows stories={latest} />
+      ) : (
+        <CmsEmpty
+          title="No stories yet"
+          actions={[{ href: "/cms/stories/new", label: "Create story", primary: true }]}
+        >
+          Start with a story record, then add chapters from its chapter manager.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function StoriesView({ stories }: { stories: CmsStory[] }) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title="Stories"
+        actions={
+          <Link className="cms-btn is-primary" href="/cms/stories/new">
+            New story
+          </Link>
+        }
+      />
+      {stories.length > 0 ? (
+        <StoriesRows stories={stories} />
+      ) : (
+        <CmsEmpty
+          title="No stories"
+          actions={[{ href: "/cms/stories/new", label: "Create story", primary: true }]}
+        >
+          Story metadata, cover art, tags, warnings, and chapter links live here.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function SeriesView({ series }: { series: CmsSeries[] }) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title="Series"
+        actions={
+          <Link className="cms-btn is-primary" href="/cms/series/new">
+            New series
+          </Link>
+        }
+      />
+      {series.length > 0 ? (
+        <div className="cms-rows cms-rows--series">
+          <div className="cms-rows__head">
+            <span>Series</span>
+            <span>Stories</span>
+            <span>Status</span>
+            <span>Updated</span>
+            <span className="cms-rowhead-end">Manage</span>
+          </div>
+          {series.map((item) => (
+            <div className="cms-rows__row" key={item.id}>
+              <div className="cms-c-title">
+                <Link className="cms-c-titlelink" href={`/cms/series/${item.slug}`}>
+                  {item.title}
+                </Link>
+                <div className="cms-c-sub">{item.summary || "No summary"}</div>
+              </div>
+              <span className="cms-c-muted">{item.storyCount}</span>
+              <CmsStatus status={item.status} />
+              <span className="cms-c-muted">{formatDate(item.updatedAt)}</span>
+              <div className="cms-c-actions">
+                <Link className="cms-btn is-sm" href={`/cms/series/${item.slug}`}>
+                  Edit
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <CmsEmpty
+          title="No series"
+          actions={[{ href: "/cms/series/new", label: "Create series", primary: true }]}
+        >
+          Standalone stories are fine. Add a series when stories need a shared shelf.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function TagsView({ tags }: { tags: CmsTag[] }) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title="Tags"
+        actions={
+          <Link className="cms-btn is-primary" href="/cms/tags/new">
+            New tag
+          </Link>
+        }
+      />
+      {tags.length > 0 ? (
+        <div className="cms-rows cms-rows--tags">
+          <div className="cms-rows__head">
+            <span>Tag</span>
+            <span>Kind</span>
+            <span>Stories</span>
+            <span>Updated</span>
+            <span className="cms-rowhead-end">Manage</span>
+          </div>
+          {tags.map((tag) => (
+            <div className="cms-rows__row" key={tag.id}>
+              <div className="cms-c-title">
+                <Link className="cms-c-titlelink" href={`/cms/tags/${tag.slug}`}>
+                  {tag.name}
+                </Link>
+                <div className="cms-c-sub">{tag.description || tag.authorNote || "No note"}</div>
+              </div>
+              <CmsStatus status={tag.kind} />
+              <span className="cms-c-muted">{tag.storyCount}</span>
+              <span className="cms-c-muted">{formatDate(tag.updatedAt)}</span>
+              <div className="cms-c-actions">
+                <Link className="cms-btn is-sm" href={`/cms/tags/${tag.slug}`}>
+                  Edit
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <CmsEmpty
+          title="No tags"
+          actions={[{ href: "/cms/tags/new", label: "Create tag", primary: true }]}
+        >
+          Add genre, trope, and warning labels before assigning them to stories.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function ChaptersView({
+  title,
+  chapters,
+}: {
+  title: string;
+  chapters: CmsChapter[];
+}) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar title={title} />
+      {chapters.length > 0 ? (
+        <ChapterRows chapters={chapters} />
+      ) : (
+        <CmsEmpty title={`No ${title.toLowerCase()}`}>Nothing in this queue.</CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function ChapterRows({ chapters }: { chapters: CmsChapter[] }) {
+  return (
+    <div className="cms-rows cms-rows--chapters">
+      <div className="cms-rows__head">
+        <span>Chapter</span>
+        <span>Words</span>
+        <span>Status</span>
+        <span>Updated</span>
+        <span className="cms-rowhead-end">Manage</span>
+      </div>
+      {chapters.map((chapter) => (
+        <div className="cms-rows__row" key={chapter.id}>
+          <div className="cms-c-title">
+            <Link
+              className="cms-c-titlelink"
+              href={`/cms/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
+            >
+              {chapter.title}
+            </Link>
+            <div className="cms-c-sub">
+              <Link href={`/cms/stories/${chapter.storySlug}`}>{chapter.storyTitle}</Link>
+              {chapter.scheduledFor ? (
+                <>
+                  <span className="meta-sep" aria-hidden="true">
+                    /
+                  </span>
+                  <span>Scheduled {formatDate(chapter.scheduledFor)}</span>
+                </>
+              ) : null}
+            </div>
+          </div>
+          <span className="cms-c-muted">{formatWordCount(chapter.wordCount ?? 0)}</span>
+          <CmsStatus status={chapter.status} />
+          <span className="cms-c-muted">{formatDate(chapter.updatedAt)}</span>
+          <div className="cms-c-actions">
+            <Link
+              className="cms-btn is-sm"
+              href={`/cms/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
+            >
+              Edit
+            </Link>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SeriesFormView({
+  series,
+  onSubmit,
+}: {
+  series?: CmsSeries;
+  onSubmit: (values: SeriesFormValues) => Promise<void>;
+}) {
+  return (
+    <div className="cms-content cms-content-narrow">
+      <CmsTopbar
+        title={series ? "Edit series" : "New series"}
+        crumbs={[{ label: "Series", href: "/cms/series" }]}
+      />
+      <SeriesForm
+        mode={series ? "edit" : "create"}
+        initial={{
+          title: series?.title ?? "",
+          slug: series?.slug ?? "",
+          summary: series?.summary ?? "",
+          status:
+            series?.status === "published" || series?.status === "hidden"
+              ? series.status
+              : "draft",
+        }}
+        onSubmit={onSubmit}
+      />
+    </div>
+  );
+}
+
+function TagFormView({
+  tag,
+  onSubmit,
+}: {
+  tag?: CmsTag;
+  onSubmit: (values: TagFormValues) => Promise<void>;
+}) {
+  return (
+    <div className="cms-content cms-content-narrow">
+      <CmsTopbar
+        title={tag ? "Edit tag" : "New tag"}
+        crumbs={[{ label: "Tags", href: "/cms/tags" }]}
+      />
+      <TagForm
+        mode={tag ? "edit" : "create"}
+        initial={{
+          kind: tag?.kind ?? "genre",
+          name: tag?.name ?? "",
+          slug: tag?.slug ?? "",
+          description: tag?.description ?? "",
+          authorNote: tag?.authorNote ?? "",
+        }}
+        onSubmit={onSubmit}
+      />
+    </div>
+  );
+}
+
+function StoryFormView({
+  story,
+  dashboard,
+  onSubmit,
+}: {
+  story?: CmsStory;
+  dashboard: CmsDashboard;
+  onSubmit: (values: StoryFormValues, coverFile?: File) => Promise<void>;
+}) {
+  const genreTags = dashboard.tags.filter((tag) => tag.kind === "genre");
+  const tropeTags = dashboard.tags.filter((tag) => tag.kind === "trope");
+  const warningTags = dashboard.tags.filter((tag) => tag.kind === "warning");
+
+  return (
+    <div className="cms-content cms-content-narrow">
+      <CmsTopbar
+        title={story ? "Edit story" : "New story"}
+        crumbs={[{ label: "Stories", href: "/cms/stories" }]}
+      />
+      <StoryMetadataForm
+        mode={story ? "edit" : "create"}
+        initial={{
+          title: story?.title ?? "",
+          slug: story?.slug ?? "",
+          subtitle: story?.subtitle ?? "",
+          synopsis: story?.synopsis ?? "",
+          status: storyStatusForForm(story?.status),
+          seriesSlug: story?.seriesSlug ?? "",
+          featured: story?.featured ?? false,
+          coverUrl: story?.coverUrl,
+          tagSlugs: story?.tagSlugs ?? [],
+          warningSlugs: story?.warningSlugs ?? [],
+        }}
+        seriesOptions={dashboard.series.map((series) => ({
+          slug: series.slug,
+          title: series.title,
+        }))}
+        genreTags={genreTags}
+        tropeTags={tropeTags}
+        warningTags={warningTags}
+        onSubmit={onSubmit}
+      />
+    </div>
+  );
+}
+
+function StoryChaptersView({
+  story,
+  onReorder,
+}: {
+  story: CmsStory;
+  onReorder: (chapterIds: string[]) => Promise<void>;
+}) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title={`${story.title} chapters`}
+        crumbs={[
+          { label: "Stories", href: "/cms/stories" },
+          { label: story.title, href: `/cms/stories/${story.slug}` },
+        ]}
+        actions={
+          <Link
+            className="cms-btn is-primary"
+            href={`/cms/stories/${story.slug}/chapters/new`}
+          >
+            New chapter
+          </Link>
+        }
+      />
+      {story.chapters.length > 0 ? (
+        <SortableChapters
+          key={story.chapters
+            .map((chapter) => `${chapter.id}:${chapter.sortOrder}`)
+            .join("|")}
+          storySlug={story.slug}
+          chapters={story.chapters}
+          onReorder={onReorder}
+        />
+      ) : (
+        <CmsEmpty
+          title="No chapters"
+          actions={[
+            {
+              href: `/cms/stories/${story.slug}/chapters/new`,
+              label: "Create chapter",
+              primary: true,
+            },
+          ]}
+        >
+          Draft chapters are private until published or scheduled.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function ChapterFormView({
+  story,
+  chapter,
+  onSave,
+  onPublish,
+  onSchedule,
+}: {
+  story: CmsStory;
+  chapter?: CmsChapter;
+  onSave: ComponentProps<typeof ChapterEditor>["onSave"];
+  onPublish?: ComponentProps<typeof ChapterEditor>["onPublish"];
+  onSchedule?: ComponentProps<typeof ChapterEditor>["onSchedule"];
+}) {
+  const data: ChapterEditorData = chapter
+    ? {
+        title: chapter.title,
+        slug: chapter.slug,
+        summary: chapter.summary,
+        status:
+          chapter.status === "archived"
+            ? "hidden"
+            : (chapter.status as ChapterEditorData["status"]),
+        scheduledFor: chapter.scheduledFor,
+        publishedAt: chapter.publishedAt,
+        blocks: chapter.blocks,
+      }
+    : {
+        title: "",
+        slug: "",
+        summary: "",
+        status: "draft",
+        blocks: [],
+      };
+
+  return (
+    <div className="cms-content">
+      <CmsTopbar
+        title={chapter ? "Edit chapter" : "New chapter"}
+        crumbs={[
+          { label: "Stories", href: "/cms/stories" },
+          { label: story.title, href: `/cms/stories/${story.slug}` },
+          { label: "Chapters", href: `/cms/stories/${story.slug}/chapters` },
+        ]}
+      />
+      <ChapterEditor
+        key={chapter?.id ?? "new"}
+        mode={chapter ? "edit" : "create"}
+        storySlug={story.slug}
+        data={data}
+        onSave={onSave}
+        onPublish={onPublish}
+        onSchedule={onSchedule}
+      />
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="cms-stat">
+      <span>{label}</span>
+      <strong>{value.toLocaleString()}</strong>
+    </div>
+  );
+}
+
+function storyStatusForForm(status: CmsStory["status"] | undefined): StoryStatusValue {
+  if (status === "ongoing" || status === "completed" || status === "hidden") {
+    return status;
+  }
+  return "draft";
+}

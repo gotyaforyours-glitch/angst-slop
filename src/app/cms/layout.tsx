@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { auth, currentUser } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
+import { FoldedMark } from "@/components/icons";
+import { IconExternal } from "@/components/cms/cms-icons";
+import { CmsNavLive } from "@/components/cms/cms-nav-live";
+import { ConvexProvider } from "@/components/convex-provider";
+import { getCmsSetupStatus } from "@/lib/cms-env";
+
+export const metadata: Metadata = {
+  title: "Workspace",
+  robots: { index: false, follow: false },
+};
+
+export default async function CmsLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const setup = getCmsSetupStatus();
+  if (!setup.ready) {
+    return <CmsSetupScreen missing={setup.missing} />;
+  }
+
+  const session = await auth();
+  if (!session.userId) {
+    return session.redirectToSignIn({ returnBackUrl: "/cms" });
+  }
+
+  if (setup.authorIds.length > 0 && !setup.authorIds.includes(session.userId)) {
+    notFound();
+  }
+
+  if (setup.authorEmails.length > 0 && setup.authorIds.length === 0) {
+    const user = await currentUser();
+    const email = user?.primaryEmailAddress?.emailAddress.toLowerCase();
+    if (!email || !setup.authorEmails.includes(email)) {
+      notFound();
+    }
+  }
+
+  return (
+    <ConvexProvider>
+      <div className="cms-shell">
+        <aside className="cms-rail">
+          <div className="cms-rail-head">
+            <Link className="cms-brand" href="/cms">
+              <FoldedMark className="cms-brand-mark" size={20} />
+              <span className="cms-brand-text">
+                <span className="cms-brand-name">Angst Slop</span>
+                <span className="cms-brand-tag">Workspace</span>
+              </span>
+            </Link>
+          </div>
+
+          <CmsNavLive />
+
+          <div className="cms-rail-foot">
+            <Link href="/" target="_blank" rel="noreferrer">
+              <IconExternal />
+              View public archive
+            </Link>
+            <div className="cms-identity">
+              <span className="cms-identity-avatar" aria-hidden="true">
+                A
+              </span>
+              <span className="cms-identity-text">
+                <span className="cms-identity-name">Author</span>
+                <span className="cms-identity-role">Signed in</span>
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        <main className="cms-main">{children}</main>
+      </div>
+    </ConvexProvider>
+  );
+}
+
+function CmsSetupScreen({ missing }: { missing: string[] }) {
+  return (
+    <div className="cms-shell cms-setup-shell">
+      <main className="cms-main">
+        <div className="cms-content cms-content-narrow">
+          <header className="cms-page-head">
+            <div>
+              <p className="cms-kicker">Workspace</p>
+              <h1>CMS setup required</h1>
+              <p className="cms-page-copy">
+                Public archive routes stay open. The private CMS waits for
+                Convex, Clerk, and the configured author allowlist.
+              </p>
+            </div>
+          </header>
+
+          <div className="cms-form-section">
+            <h2 className="cms-form-legend">Missing configuration</h2>
+            <ul className="cms-setup-list">
+              {missing.map((name) => (
+                <li key={name}>
+                  <code>{name}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

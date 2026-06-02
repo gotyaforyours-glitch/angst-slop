@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { SiteNav } from "@/components/site-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { FoldedMark } from "@/components/icons";
+
+/**
+ * Public archive chrome: sticky header with the brand mark and browse nav, the
+ * main content slot, and the footer. Shared by the public route group and the
+ * global not-found page so a 404 keeps the same frame as the rest of the site.
+ */
+export function SiteShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="site-shell">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link className="brand" href="/">
+            <FoldedMark className="brand-mark" />
+            <span className="brand-text">
+              <span className="brand-name">Angst Slop</span>
+              <span className="brand-tag">Literary archive</span>
+            </span>
+          </Link>
+          <SiteNav />
+        </div>
+      </header>
+      <div className="site-main">{children}</div>
+      <SiteFooter />
+    </div>
+  );
+}
+
+export default SiteShell;

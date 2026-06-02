@@ -9,14 +9,23 @@ export type Tag = {
   note?: string;
 };
 
+export type TextMark = "bold" | "italic";
+
+export type RichTextSpan = {
+  text: string;
+  marks?: TextMark[];
+};
+
 export type ChapterBlock =
   | {
       type: "paragraph";
       text: string;
+      spans?: RichTextSpan[];
     }
   | {
       type: "blockquote";
       text: string;
+      spans?: RichTextSpan[];
     }
   | {
       type: "sceneBreak";

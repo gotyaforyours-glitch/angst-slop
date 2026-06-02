@@ -4,6 +4,25 @@ import "./globals.css";
 import { isClerkRuntimeUsable } from "@/lib/cms-env";
 import { siteOrigin } from "@/lib/metadata";
 
+const clerkLocalization = {
+  signIn: {
+    start: {
+      title: "Sign in to Unchi",
+      titleCombined: "Sign in to Unchi",
+      subtitle: "Use the author account to open the private workspace.",
+      subtitleCombined: "Use the author account to open the private workspace.",
+    },
+  },
+  signUp: {
+    start: {
+      title: "Create your Unchi author account",
+      titleCombined: "Create your Unchi author account",
+      subtitle: "Use this only for the configured author workspace.",
+      subtitleCombined: "Use this only for the configured author workspace.",
+    },
+  },
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
@@ -22,7 +41,12 @@ export default function RootLayout({
 }>) {
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   const content = isClerkRuntimeUsable() ? (
-    <ClerkProvider publishableKey={publishableKey}>{children}</ClerkProvider>
+    <ClerkProvider
+      localization={clerkLocalization}
+      publishableKey={publishableKey}
+    >
+      {children}
+    </ClerkProvider>
   ) : (
     children
   );

@@ -370,11 +370,11 @@ Add a focused visual/layout regression check for the protected admin shell using
 
 #### Acceptance criteria
 
-- [ ] Test covers a 768px tablet viewport where story rows previously clipped the `Manage` actions.
-- [ ] Test covers a 390px mobile viewport with no horizontal overflow.
-- [ ] Test verifies compact nav links meet a 44px minimum target height.
-- [ ] Test verifies row metadata labels are visible in compact rows.
-- [ ] Test verifies sortable chapter status remains visible on compact screens.
+- [x] Test covers a 768px tablet viewport where story rows previously clipped the `Manage` actions.
+- [x] Test covers a 390px mobile viewport with no horizontal overflow.
+- [x] Test verifies compact nav links meet a 44px minimum target height.
+- [x] Test verifies row metadata labels are visible in compact rows.
+- [x] Test verifies sortable chapter status remains visible on compact screens.
 
 #### Implementation notes
 
@@ -394,9 +394,9 @@ Use a configured author session to verify the real `/admin` dashboard and align 
 
 #### Acceptance criteria
 
-- [ ] Clerk sign-in no longer says `Sign in to Angst Slop`.
-- [ ] Signed-out `/admin` still redirects to Clerk sign-in.
-- [ ] Signed-in configured author reaches `/admin` without Convex `AUTHOR_REQUIRED` errors.
+- [x] Clerk sign-in no longer says `Sign in to Angst Slop`.
+- [x] Signed-out `/admin` still redirects to Clerk sign-in.
+- [x] Signed-in configured author reaches `/admin` without Convex `AUTHOR_REQUIRED` errors.
 - [ ] Signed-in configured author can browse dashboard, stories, series, tags, chapter queues, and a chapter editor without console errors.
 - [ ] Desktop and mobile screenshots are captured after the real author-session pass.
 
@@ -405,3 +405,5 @@ Use a configured author session to verify the real `/admin` dashboard and align 
 - This is HITL because it may require Clerk dashboard branding/configuration and an author browser session.
 - Do not print Clerk secrets or auth tokens.
 - Treat create/edit/publish/upload/reorder as write-risk unless disposable test content and cleanup are explicit.
+- Production signed-out `/admin` redirect was rechecked on 2026-06-02 and returns `307` to `/sign-in?redirect_url=...`.
+- Signed-in author dashboard access was confirmed after commit `446d115`; keep the remaining browse-and-screenshot pass HITL.

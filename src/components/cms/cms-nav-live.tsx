@@ -1,11 +1,16 @@
 "use client";
 
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { cmsRefs } from "@/lib/cms-api";
 import { CmsNav } from "./cms-nav";
 
 export function CmsNavLive() {
-  const dashboard = useQuery(cmsRefs.getDashboard, {});
+  const { isAuthenticated } = useConvexAuth();
+  const dashboard = useQuery(
+    cmsRefs.getDashboard,
+    isAuthenticated ? {} : "skip",
+  );
+
   return (
     <CmsNav
       counts={{

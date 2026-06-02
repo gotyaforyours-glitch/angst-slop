@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { cmsRefs, type StorySaveArgs } from "@/lib/cms-api";
 import type {
   CmsChapter,
@@ -40,7 +40,11 @@ type CmsWorkspaceProps =
   | { view: "tagForm"; tagSlug?: string };
 
 export function CmsWorkspace(props: CmsWorkspaceProps) {
-  const dashboard = useQuery(cmsRefs.getDashboard, {});
+  const { isAuthenticated } = useConvexAuth();
+  const dashboard = useQuery(
+    cmsRefs.getDashboard,
+    isAuthenticated ? {} : "skip",
+  );
   const router = useRouter();
   const upsertSeries = useMutation(cmsRefs.upsertSeries);
   const upsertTag = useMutation(cmsRefs.upsertTag);

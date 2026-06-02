@@ -64,12 +64,12 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       summary: values.summary,
       status: values.status,
     });
-    router.push(`/cms/series/${result.slug}`);
+    router.push(`/admin/series/${result.slug}`);
   }
 
   async function saveTag(values: TagFormValues, id?: string) {
     const result = await upsertTag({ id, ...values });
-    router.push(`/cms/tags/${result.slug}`);
+    router.push(`/admin/tags/${result.slug}`);
   }
 
   async function uploadCover(file: File | undefined) {
@@ -112,7 +112,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       removeCover: values.removeCover,
     };
     const result = await upsertStory(args);
-    router.push(`/cms/stories/${result.slug}`);
+    router.push(`/admin/stories/${result.slug}`);
   }
 
   async function saveChapter(
@@ -129,7 +129,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       blocks: payload.blocks,
       wordCount: payload.wordCount,
     });
-    router.push(`/cms/stories/${storySlug}/chapters/${result.slug}`);
+    router.push(`/admin/stories/${storySlug}/chapters/${result.slug}`);
   }
 
   if (props.view === "dashboard") {
@@ -258,10 +258,10 @@ function DashboardView({ dashboard }: { dashboard: CmsDashboard }) {
         title="Dashboard"
         actions={
           <>
-            <Link className="cms-btn" href="/cms/series/new">
+            <Link className="cms-btn" href="/admin/series/new">
               New series
             </Link>
-            <Link className="cms-btn is-primary" href="/cms/stories/new">
+            <Link className="cms-btn is-primary" href="/admin/stories/new">
               New story
             </Link>
           </>
@@ -278,7 +278,7 @@ function DashboardView({ dashboard }: { dashboard: CmsDashboard }) {
       ) : (
         <CmsEmpty
           title="No stories yet"
-          actions={[{ href: "/cms/stories/new", label: "Create story", primary: true }]}
+          actions={[{ href: "/admin/stories/new", label: "Create story", primary: true }]}
         >
           Start with a story record, then add chapters from its chapter manager.
         </CmsEmpty>
@@ -293,7 +293,7 @@ function StoriesView({ stories }: { stories: CmsStory[] }) {
       <CmsTopbar
         title="Stories"
         actions={
-          <Link className="cms-btn is-primary" href="/cms/stories/new">
+          <Link className="cms-btn is-primary" href="/admin/stories/new">
             New story
           </Link>
         }
@@ -303,7 +303,7 @@ function StoriesView({ stories }: { stories: CmsStory[] }) {
       ) : (
         <CmsEmpty
           title="No stories"
-          actions={[{ href: "/cms/stories/new", label: "Create story", primary: true }]}
+          actions={[{ href: "/admin/stories/new", label: "Create story", primary: true }]}
         >
           Story metadata, cover art, tags, warnings, and chapter links live here.
         </CmsEmpty>
@@ -318,7 +318,7 @@ function SeriesView({ series }: { series: CmsSeries[] }) {
       <CmsTopbar
         title="Series"
         actions={
-          <Link className="cms-btn is-primary" href="/cms/series/new">
+          <Link className="cms-btn is-primary" href="/admin/series/new">
             New series
           </Link>
         }
@@ -335,7 +335,7 @@ function SeriesView({ series }: { series: CmsSeries[] }) {
           {series.map((item) => (
             <div className="cms-rows__row" key={item.id}>
               <div className="cms-c-title">
-                <Link className="cms-c-titlelink" href={`/cms/series/${item.slug}`}>
+                <Link className="cms-c-titlelink" href={`/admin/series/${item.slug}`}>
                   {item.title}
                 </Link>
                 <div className="cms-c-sub">{item.summary || "No summary"}</div>
@@ -344,7 +344,7 @@ function SeriesView({ series }: { series: CmsSeries[] }) {
               <CmsStatus status={item.status} />
               <span className="cms-c-muted">{formatDate(item.updatedAt)}</span>
               <div className="cms-c-actions">
-                <Link className="cms-btn is-sm" href={`/cms/series/${item.slug}`}>
+                <Link className="cms-btn is-sm" href={`/admin/series/${item.slug}`}>
                   Edit
                 </Link>
               </div>
@@ -354,7 +354,7 @@ function SeriesView({ series }: { series: CmsSeries[] }) {
       ) : (
         <CmsEmpty
           title="No series"
-          actions={[{ href: "/cms/series/new", label: "Create series", primary: true }]}
+          actions={[{ href: "/admin/series/new", label: "Create series", primary: true }]}
         >
           Standalone stories are fine. Add a series when stories need a shared shelf.
         </CmsEmpty>
@@ -369,7 +369,7 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
       <CmsTopbar
         title="Tags"
         actions={
-          <Link className="cms-btn is-primary" href="/cms/tags/new">
+          <Link className="cms-btn is-primary" href="/admin/tags/new">
             New tag
           </Link>
         }
@@ -386,7 +386,7 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
           {tags.map((tag) => (
             <div className="cms-rows__row" key={tag.id}>
               <div className="cms-c-title">
-                <Link className="cms-c-titlelink" href={`/cms/tags/${tag.slug}`}>
+                <Link className="cms-c-titlelink" href={`/admin/tags/${tag.slug}`}>
                   {tag.name}
                 </Link>
                 <div className="cms-c-sub">{tag.description || tag.authorNote || "No note"}</div>
@@ -395,7 +395,7 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
               <span className="cms-c-muted">{tag.storyCount}</span>
               <span className="cms-c-muted">{formatDate(tag.updatedAt)}</span>
               <div className="cms-c-actions">
-                <Link className="cms-btn is-sm" href={`/cms/tags/${tag.slug}`}>
+                <Link className="cms-btn is-sm" href={`/admin/tags/${tag.slug}`}>
                   Edit
                 </Link>
               </div>
@@ -405,7 +405,7 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
       ) : (
         <CmsEmpty
           title="No tags"
-          actions={[{ href: "/cms/tags/new", label: "Create tag", primary: true }]}
+          actions={[{ href: "/admin/tags/new", label: "Create tag", primary: true }]}
         >
           Add genre, trope, and warning labels before assigning them to stories.
         </CmsEmpty>
@@ -448,12 +448,12 @@ function ChapterRows({ chapters }: { chapters: CmsChapter[] }) {
           <div className="cms-c-title">
             <Link
               className="cms-c-titlelink"
-              href={`/cms/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
+              href={`/admin/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
             >
               {chapter.title}
             </Link>
             <div className="cms-c-sub">
-              <Link href={`/cms/stories/${chapter.storySlug}`}>{chapter.storyTitle}</Link>
+              <Link href={`/admin/stories/${chapter.storySlug}`}>{chapter.storyTitle}</Link>
               {chapter.scheduledFor ? (
                 <>
                   <span className="meta-sep" aria-hidden="true">
@@ -470,7 +470,7 @@ function ChapterRows({ chapters }: { chapters: CmsChapter[] }) {
           <div className="cms-c-actions">
             <Link
               className="cms-btn is-sm"
-              href={`/cms/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
+              href={`/admin/stories/${chapter.storySlug}/chapters/${chapter.slug}`}
             >
               Edit
             </Link>
@@ -492,7 +492,7 @@ function SeriesFormView({
     <div className="cms-content cms-content-narrow">
       <CmsTopbar
         title={series ? "Edit series" : "New series"}
-        crumbs={[{ label: "Series", href: "/cms/series" }]}
+        crumbs={[{ label: "Series", href: "/admin/series" }]}
       />
       <SeriesForm
         mode={series ? "edit" : "create"}
@@ -522,7 +522,7 @@ function TagFormView({
     <div className="cms-content cms-content-narrow">
       <CmsTopbar
         title={tag ? "Edit tag" : "New tag"}
-        crumbs={[{ label: "Tags", href: "/cms/tags" }]}
+        crumbs={[{ label: "Tags", href: "/admin/tags" }]}
       />
       <TagForm
         mode={tag ? "edit" : "create"}
@@ -556,7 +556,7 @@ function StoryFormView({
     <div className="cms-content cms-content-narrow">
       <CmsTopbar
         title={story ? "Edit story" : "New story"}
-        crumbs={[{ label: "Stories", href: "/cms/stories" }]}
+        crumbs={[{ label: "Stories", href: "/admin/stories" }]}
       />
       <StoryMetadataForm
         mode={story ? "edit" : "create"}
@@ -597,13 +597,13 @@ function StoryChaptersView({
       <CmsTopbar
         title={`${story.title} chapters`}
         crumbs={[
-          { label: "Stories", href: "/cms/stories" },
-          { label: story.title, href: `/cms/stories/${story.slug}` },
+          { label: "Stories", href: "/admin/stories" },
+          { label: story.title, href: `/admin/stories/${story.slug}` },
         ]}
         actions={
           <Link
             className="cms-btn is-primary"
-            href={`/cms/stories/${story.slug}/chapters/new`}
+            href={`/admin/stories/${story.slug}/chapters/new`}
           >
             New chapter
           </Link>
@@ -623,7 +623,7 @@ function StoryChaptersView({
           title="No chapters"
           actions={[
             {
-              href: `/cms/stories/${story.slug}/chapters/new`,
+              href: `/admin/stories/${story.slug}/chapters/new`,
               label: "Create chapter",
               primary: true,
             },
@@ -675,9 +675,9 @@ function ChapterFormView({
       <CmsTopbar
         title={chapter ? "Edit chapter" : "New chapter"}
         crumbs={[
-          { label: "Stories", href: "/cms/stories" },
-          { label: story.title, href: `/cms/stories/${story.slug}` },
-          { label: "Chapters", href: `/cms/stories/${story.slug}/chapters` },
+          { label: "Stories", href: "/admin/stories" },
+          { label: story.title, href: `/admin/stories/${story.slug}` },
+          { label: "Chapters", href: `/admin/stories/${story.slug}/chapters` },
         ]}
       />
       <ChapterEditor

@@ -70,7 +70,7 @@ function SortableRow({
       <div className="cms-sort-body">
         <Link
           className="cms-sort-title"
-          href={`/cms/stories/${storySlug}/chapters/${chapter.slug}`}
+          href={`/admin/stories/${storySlug}/chapters/${chapter.slug}`}
         >
           {chapter.title}
         </Link>
@@ -98,7 +98,7 @@ function SortableRow({
       <div className="cms-sort-actions">
         <Link
           className="cms-btn is-ghost is-sm"
-          href={`/cms/stories/${storySlug}/chapters/${chapter.slug}`}
+          href={`/admin/stories/${storySlug}/chapters/${chapter.slug}`}
         >
           Edit
         </Link>

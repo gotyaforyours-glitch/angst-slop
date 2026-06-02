@@ -416,7 +416,7 @@ export function StoryMetadataForm({
         <button type="submit" className="cms-btn is-primary" disabled={submitting}>
           {mode === "create" ? "Create story" : "Save changes"}
         </button>
-        <Link href="/cms/stories" className="cms-btn is-ghost">
+        <Link href="/admin/stories" className="cms-btn is-ghost">
           Cancel
         </Link>
         {savedNote ? (

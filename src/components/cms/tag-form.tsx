@@ -197,7 +197,7 @@ export function TagForm({ mode, initial, slugConflict = false, onSubmit }: TagFo
         <button type="submit" className="cms-btn is-primary" disabled={submitting}>
           {mode === "create" ? "Create tag" : "Save changes"}
         </button>
-        <Link href="/cms/tags" className="cms-btn is-ghost">
+        <Link href="/admin/tags" className="cms-btn is-ghost">
           Cancel
         </Link>
         {savedNote ? (

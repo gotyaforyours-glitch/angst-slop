@@ -18,7 +18,7 @@ type NavItem = {
   icon: (props: { className?: string }) => React.ReactNode;
   /** Live count badge (drafts, scheduled). */
   countKey?: "drafts" | "scheduled";
-  /** Match nested routes (e.g. /cms/stories/...) as active. */
+  /** Match nested routes (e.g. /admin/stories/...) as active. */
   exact?: boolean;
 };
 
@@ -28,29 +28,29 @@ const groups: NavGroup[] = [
   {
     label: "Overview",
     items: [
-      { href: "/cms", label: "Dashboard", icon: IconDashboard, exact: true },
+      { href: "/admin", label: "Dashboard", icon: IconDashboard, exact: true },
     ],
   },
   {
     label: "Library",
     items: [
-      { href: "/cms/series", label: "Series", icon: IconSeries },
-      { href: "/cms/stories", label: "Stories", icon: IconStories },
-      { href: "/cms/chapters", label: "Chapters", icon: IconChapters },
-      { href: "/cms/tags", label: "Tags", icon: IconTags },
+      { href: "/admin/series", label: "Series", icon: IconSeries },
+      { href: "/admin/stories", label: "Stories", icon: IconStories },
+      { href: "/admin/chapters", label: "Chapters", icon: IconChapters },
+      { href: "/admin/tags", label: "Tags", icon: IconTags },
     ],
   },
   {
     label: "Publishing",
     items: [
       {
-        href: "/cms/drafts",
+        href: "/admin/drafts",
         label: "Drafts",
         icon: IconDrafts,
         countKey: "drafts",
       },
       {
-        href: "/cms/scheduled",
+        href: "/admin/scheduled",
         label: "Scheduled",
         icon: IconScheduled,
         countKey: "scheduled",

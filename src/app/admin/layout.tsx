@@ -25,7 +25,7 @@ export default async function CmsLayout({
 
   const session = await auth();
   if (!session.userId) {
-    return session.redirectToSignIn({ returnBackUrl: "/cms" });
+    return session.redirectToSignIn({ returnBackUrl: "/admin" });
   }
 
   if (setup.authorIds.length > 0 && !setup.authorIds.includes(session.userId)) {
@@ -45,7 +45,7 @@ export default async function CmsLayout({
       <div className="cms-shell">
         <aside className="cms-rail">
           <div className="cms-rail-head">
-            <Link className="cms-brand" href="/cms">
+            <Link className="cms-brand" href="/admin">
               <FoldedMark className="cms-brand-mark" size={20} />
               <span className="cms-brand-text">
                 <span className="cms-brand-name">Angst Slop</span>
@@ -87,7 +87,7 @@ function CmsSetupScreen({ missing }: { missing: string[] }) {
           <header className="cms-page-head">
             <div>
               <p className="cms-kicker">Workspace</p>
-              <h1>CMS setup required</h1>
+              <h1>Admin setup required</h1>
               <p className="cms-page-copy">
                 Public archive routes stay open. The private CMS waits for
                 Convex, Clerk, and the configured author allowlist.

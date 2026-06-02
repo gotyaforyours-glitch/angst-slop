@@ -179,7 +179,7 @@ export function SeriesForm({
         <button type="submit" className="cms-btn is-primary" disabled={submitting}>
           {mode === "create" ? "Create series" : "Save changes"}
         </button>
-        <Link href="/cms/series" className="cms-btn is-ghost">
+        <Link href="/admin/series" className="cms-btn is-ghost">
           Cancel
         </Link>
         {savedNote ? (

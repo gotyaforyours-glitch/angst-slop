@@ -17,9 +17,9 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
   await expect(page.locator(".reader-prose")).toContainText("The kitchen light");
 });
 
-test("CMS route is guarded by setup/auth boundary", async ({ page }) => {
-  await page.goto("/cms");
-  await expect(page.getByRole("heading", { name: /CMS setup required/i })).toBeVisible();
+test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: /Admin setup required/i })).toBeVisible();
   await expect(page.locator("body")).toContainText("NEXT_PUBLIC_CONVEX_URL");
 });
 

@@ -17,13 +17,13 @@ export function StoriesRows({ stories }: { stories: CmsStory[] }) {
       {stories.map((story) => (
         <div className="cms-rows__row" key={story.id}>
           <div className="cms-c-title">
-            <Link className="cms-c-titlelink" href={`/cms/stories/${story.slug}`}>
+            <Link className="cms-c-titlelink" href={`/admin/stories/${story.slug}`}>
               {story.title}
             </Link>
             <div className="cms-c-sub">
               {story.seriesTitle ? (
                 <>
-                  <Link href={`/cms/series/${story.seriesSlug}`}>
+                  <Link href={`/admin/series/${story.seriesSlug}`}>
                     {story.seriesTitle}
                   </Link>
                   <span className="meta-sep" aria-hidden="true">
@@ -50,11 +50,11 @@ export function StoriesRows({ stories }: { stories: CmsStory[] }) {
           <div className="cms-c-actions">
             <Link
               className="cms-btn is-ghost is-sm"
-              href={`/cms/stories/${story.slug}/chapters`}
+              href={`/admin/stories/${story.slug}/chapters`}
             >
               Chapters
             </Link>
-            <Link className="cms-btn is-sm" href={`/cms/stories/${story.slug}`}>
+            <Link className="cms-btn is-sm" href={`/admin/stories/${story.slug}`}>
               Edit
             </Link>
           </div>

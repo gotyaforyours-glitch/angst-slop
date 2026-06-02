@@ -18,3 +18,4 @@
 - Added TipTap chapter drafting with normalized block serialization, bold/italic span preservation, blockquotes, scene breaks, public reader span rendering, and dnd-kit chapter ordering.
 - Added Convex CMS mutations for slug conflict handling, cover storage, draft saves, chapter reordering, publish-now, and scheduler-owned future publication.
 - Added Vitest and Playwright coverage for serialization, ordering, visibility, scheduled publish behavior, public reader flows, CMS setup guard, and mobile reader layout.
+- Renamed the private workspace route from `/cms` to `/admin`.

@@ -11,5 +11,5 @@ const proxy = isCmsConfigured()
 export default proxy;
 
 export const config = {
-  matcher: ["/cms/:path*"],
+  matcher: ["/admin/:path*"],
 };

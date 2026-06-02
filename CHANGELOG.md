@@ -42,3 +42,4 @@
 - Hardened CMS navigation and workspace queries so they skip private Convex reads until Convex reports the signed-in author as authenticated.
 - Rendered the Clerk user menu customization from a client component so signed-in `Workspace` access appears inside the avatar menu.
 - Moved CMS Convex token minting behind a same-origin server route so a signed-in author session can recover when browser-side Clerk token refresh does not hand Convex the author JWT.
+- Kept the CMS rail visible after server-side author auth and retried the Convex token handoff before showing the unavailable state.

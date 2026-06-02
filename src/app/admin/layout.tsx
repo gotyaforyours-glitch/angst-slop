@@ -42,41 +42,41 @@ export default async function CmsLayout({
 
   return (
     <ConvexProvider>
-      <CmsAuthBoundary>
-        <div className="cms-shell">
-          <aside className="cms-rail">
-            <div className="cms-rail-head">
-              <Link className="cms-brand" href="/admin">
-                <FoldedMark className="cms-brand-mark" size={20} />
-                <span className="cms-brand-text">
-                  <span className="cms-brand-name">Unchi</span>
-                  <span className="cms-brand-tag">Workspace</span>
-                </span>
-              </Link>
+      <div className="cms-shell">
+        <aside className="cms-rail">
+          <div className="cms-rail-head">
+            <Link className="cms-brand" href="/admin">
+              <FoldedMark className="cms-brand-mark" size={20} />
+              <span className="cms-brand-text">
+                <span className="cms-brand-name">Unchi</span>
+                <span className="cms-brand-tag">Workspace</span>
+              </span>
+            </Link>
+          </div>
+
+          <CmsNavLive />
+
+          <div className="cms-rail-foot">
+            <Link href="/" target="_blank" rel="noreferrer">
+              <IconExternal />
+              View public archive
+            </Link>
+            <div className="cms-identity">
+              <span className="cms-identity-avatar" aria-hidden="true">
+                A
+              </span>
+              <span className="cms-identity-text">
+                <span className="cms-identity-name">Author</span>
+                <span className="cms-identity-role">Signed in</span>
+              </span>
             </div>
+          </div>
+        </aside>
 
-            <CmsNavLive />
-
-            <div className="cms-rail-foot">
-              <Link href="/" target="_blank" rel="noreferrer">
-                <IconExternal />
-                View public archive
-              </Link>
-              <div className="cms-identity">
-                <span className="cms-identity-avatar" aria-hidden="true">
-                  A
-                </span>
-                <span className="cms-identity-text">
-                  <span className="cms-identity-name">Author</span>
-                  <span className="cms-identity-role">Signed in</span>
-                </span>
-              </div>
-            </div>
-          </aside>
-
-          <main className="cms-main">{children}</main>
-        </div>
-      </CmsAuthBoundary>
+        <main className="cms-main">
+          <CmsAuthBoundary>{children}</CmsAuthBoundary>
+        </main>
+      </div>
     </ConvexProvider>
   );
 }

@@ -76,18 +76,32 @@ function useServerConvexAuth() {
       return null;
     }
 
-    const response = await fetch("/api/admin/convex-token", {
-      method: "POST",
-      credentials: "same-origin",
-      cache: "no-store",
-    });
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      if (attempt > 0) {
+        await waitForTokenRetry(attempt);
+      }
 
-    if (!response.ok) {
-      return null;
+      const response = await fetch("/api/admin/convex-token", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+
+      if (response.status === 404) {
+        return null;
+      }
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const data = (await response.json()) as { token?: string };
+      if (data.token) {
+        return data.token;
+      }
     }
 
-    const data = (await response.json()) as { token?: string };
-    return data.token ?? null;
+    return null;
   }, [sessionId]);
 
   return useMemo(
@@ -98,6 +112,12 @@ function useServerConvexAuth() {
     }),
     [fetchAccessToken, isLoaded, isSignedIn],
   );
+}
+
+function waitForTokenRetry(attempt: number) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, attempt * 500);
+  });
 }
 
 export default ConvexProvider;

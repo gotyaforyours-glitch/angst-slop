@@ -57,10 +57,15 @@ function AuthNav() {
         </SignInButton>
       </Show>
       <Show when="signed-in">
-        <Link className="nav-link auth-action is-primary" href="/admin">
-          Workspace
-        </Link>
-        <UserButton />
+        <UserButton>
+          <UserButton.MenuItems>
+            <UserButton.Link
+              href="/admin"
+              label="Workspace"
+              labelIcon={<FoldedMark size={16} />}
+            />
+          </UserButton.MenuItems>
+        </UserButton>
       </Show>
     </div>
   );

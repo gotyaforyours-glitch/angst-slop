@@ -33,3 +33,4 @@
 - Kept the public `Login` control visible when Clerk production auth is not ready by routing it to the admin setup gate.
 - Added an empty-Convex fallback so the deployed archive keeps public sample stories and reader pages available until author content is published.
 - Deployed Clerk production auth on `pattysunfish.cc`, updated Vercel and Convex production env values, and verified `/admin` redirects to production Clerk sign-in on `unchi.pattysunfish.cc`.
+- Added an explicit signed-in `Workspace` link and made public `Login` return to `/admin`.

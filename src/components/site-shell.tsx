@@ -50,13 +50,16 @@ function AuthNav() {
   return (
     <div className="auth-nav" aria-label="Account">
       <Show when="signed-out">
-        <SignInButton>
+        <SignInButton forceRedirectUrl="/admin" fallbackRedirectUrl="/admin">
           <button className="nav-link auth-action is-primary" type="button">
             Login
           </button>
         </SignInButton>
       </Show>
       <Show when="signed-in">
+        <Link className="nav-link auth-action is-primary" href="/admin">
+          Workspace
+        </Link>
         <UserButton />
       </Show>
     </div>

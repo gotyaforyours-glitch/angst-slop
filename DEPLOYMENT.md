@@ -23,8 +23,8 @@ Reference docs:
 - Build command: source-controlled in `vercel.json` so Vercel deploys Convex before running the Next.js build.
 - Convex project: `hong-nhat-pham/angst-slop`.
 - Convex deployments: dev and production are provisioned; production schema and functions are deployed.
-- Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist are set.
-- Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
+- Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author email/user-id allowlist are set.
+- Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author email/user-id allowlist are set as sensitive variables.
 - Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist.
 - Empty content fallback: if the configured Convex deployment has no tags, series, or stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. As soon as Convex has any archive content, Convex is authoritative.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
@@ -42,7 +42,7 @@ Set these in local `.env.local` and in Vercel Production/Preview as needed:
 - `NEXT_PUBLIC_CLERK_SIGN_UP_URL`: `/sign-up`.
 - `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`: `/`.
 - `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL`: `/`.
-- `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`: author allowlist. Comma-separated plural forms are also supported: `ANGST_SLOP_AUTHOR_CLERK_USER_IDS`, `ANGST_SLOP_AUTHOR_EMAILS`.
+- `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`: author allowlist. Set the user ID in production so server-side Clerk checks and Convex JWT checks share the same stable subject. Comma-separated plural forms are also supported: `ANGST_SLOP_AUTHOR_CLERK_USER_IDS`, `ANGST_SLOP_AUTHOR_EMAILS`.
 - `CONVEX_DEPLOY_KEY`: Vercel-only deploy key for `npx convex deploy`.
 
 Also set these Convex deployment environment variables in each Convex deployment:

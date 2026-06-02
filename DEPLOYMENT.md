@@ -1,6 +1,6 @@
 # Deployment Setup
 
-Repository-side status: ready for external service setup. Production deployment still needs account/project credentials outside the source tree.
+Repository-side status: Vercel project linked; production deployment still needs Convex and Clerk credentials outside the source tree.
 
 ## Required Services
 
@@ -15,6 +15,13 @@ Reference docs:
 - Convex + Clerk: https://docs.convex.dev/auth/clerk
 - Clerk + Convex: https://clerk.com/docs/guides/development/integrations/databases/convex
 - Vercel env vars: https://vercel.com/docs/environment-variables
+
+## Deployment Status
+
+- Vercel project: `nhat-pham-hongs-projects/angst-slop`.
+- Local Vercel link: configured through `.vercel/project.json`, which is intentionally gitignored.
+- Build command: source-controlled in `vercel.json` so Vercel deploys Convex before running the Next.js build.
+- Git integration: pending because this checkout does not currently have a git remote.
 
 ## Environment Checklist
 
@@ -55,8 +62,8 @@ Also set these Convex deployment environment variables in each Convex deployment
 
 ## Vercel
 
-1. Create/import the Vercel project from the Git repository.
-2. Set Build Command to:
+1. Create/import the Vercel project from the Git repository. Current project: `nhat-pham-hongs-projects/angst-slop`.
+2. Build Command is defined in `vercel.json`:
 
 ```sh
 npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd 'npm run build'

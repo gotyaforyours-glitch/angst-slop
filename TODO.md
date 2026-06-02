@@ -344,7 +344,7 @@ Prepare the app for production deployment on Vercel with Convex and Clerk enviro
 
 #### Acceptance criteria
 
-- [ ] Vercel project is configured.
+- [x] Vercel project is configured.
 - [ ] Convex deployment is configured.
 - [ ] Clerk deployment is configured.
 - [x] Environment variable checklist is documented.

@@ -1518,6 +1518,7 @@ a.tag-warning:hover {
 .cms-shell {
   --cms-rail: 236px;
   --cms-gutter: clamp(16px, 2.8vw, 32px);
+  --cms-content-width: 1320px;
   --cms-mobile-rail-h: 54px;
   --cms-row-h: 40px;
   --cms-control-h: 40px;
@@ -1730,7 +1731,7 @@ a.tag-warning:hover {
   align-items: center;
   gap: var(--space-sm);
   min-height: 56px;
-  padding: 10px var(--cms-gutter);
+  padding: 10px 0;
   border-bottom: 1px solid var(--border);
   background: rgba(9, 9, 13, 0.86);
   backdrop-filter: blur(12px);
@@ -1788,6 +1789,7 @@ a.tag-warning:hover {
 
 .cms-content {
   flex: 1 1 auto;
+  width: min(100%, var(--cms-content-width));
   padding: clamp(20px, 3vw, 32px) var(--cms-gutter) 72px;
 }
 

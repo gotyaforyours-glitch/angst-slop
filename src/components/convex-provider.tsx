@@ -4,9 +4,9 @@ import { useAuth } from "@clerk/nextjs";
 import {
   ConvexProvider as ConvexReactProvider,
   ConvexReactClient,
+  ConvexProviderWithAuth,
 } from "convex/react";
-import { ConvexProviderWithClerk } from "convex/react-clerk";
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 
 type ConvexProviderProps = {
   children: ReactNode;
@@ -63,9 +63,40 @@ function ConvexClerkProvider({
   const convex = useMemo(() => new ConvexReactClient(convexUrl), [convexUrl]);
 
   return (
-    <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+    <ConvexProviderWithAuth client={convex} useAuth={useServerConvexAuth}>
       {children}
-    </ConvexProviderWithClerk>
+    </ConvexProviderWithAuth>
+  );
+}
+
+function useServerConvexAuth() {
+  const { isLoaded, isSignedIn, sessionId } = useAuth();
+  const fetchAccessToken = useCallback(async () => {
+    if (!sessionId) {
+      return null;
+    }
+
+    const response = await fetch("/api/admin/convex-token", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as { token?: string };
+    return data.token ?? null;
+  }, [sessionId]);
+
+  return useMemo(
+    () => ({
+      isLoading: !isLoaded,
+      isAuthenticated: isSignedIn ?? false,
+      fetchAccessToken,
+    }),
+    [fetchAccessToken, isLoaded, isSignedIn],
   );
 }
 

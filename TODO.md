@@ -146,11 +146,11 @@ Integrate Clerk with Next.js and Convex so the single author can access the CMS 
 #### Acceptance criteria
 
 - [ ] Clerk project is configured.
-- [ ] Required environment variables are documented.
-- [ ] CMS routes require authenticated author access.
-- [ ] Public routes do not require login.
-- [ ] Convex functions can identify the authenticated author.
-- [ ] Non-author users cannot manage content.
+- [x] Required environment variables are documented.
+- [x] CMS routes require authenticated author access.
+- [x] Public routes do not require login.
+- [x] Convex functions can identify the authenticated author.
+- [x] Non-author users cannot manage content.
 
 #### Implementation notes
 
@@ -344,8 +344,8 @@ Prepare the app for production deployment on Vercel with Convex and Clerk enviro
 - [ ] Vercel project is configured.
 - [ ] Convex deployment is configured.
 - [ ] Clerk deployment is configured.
-- [ ] Environment variable checklist is documented.
-- [ ] Production build succeeds.
+- [x] Environment variable checklist is documented.
+- [x] Production build succeeds.
 - [ ] Public homepage works on the deployed URL.
 - [ ] Public reader page works on the deployed URL.
 - [ ] CMS login works on the deployed URL.

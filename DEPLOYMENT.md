@@ -1,0 +1,83 @@
+# Deployment Setup
+
+Repository-side status: ready for external service setup. Production deployment still needs account/project credentials outside the source tree.
+
+## Required Services
+
+- Convex project with development and production deployments.
+- Clerk application with the Convex integration activated.
+- Vercel project connected to the Git repository.
+- Custom production domain for Clerk production auth. Convex notes Clerk production auth should not use only a `vercel.app` URL.
+
+Reference docs:
+
+- Convex + Vercel: https://docs.convex.dev/production/hosting/vercel
+- Convex + Clerk: https://docs.convex.dev/auth/clerk
+- Clerk + Convex: https://clerk.com/docs/guides/development/integrations/databases/convex
+- Vercel env vars: https://vercel.com/docs/environment-variables
+
+## Environment Checklist
+
+Set these in local `.env.local` and in Vercel Production/Preview as needed:
+
+- `NEXT_PUBLIC_SITE_URL`: public origin, for example `https://angst.example.com`.
+- `NEXT_PUBLIC_CONVEX_URL`: Convex deployment URL.
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk publishable key.
+- `CLERK_SECRET_KEY`: Clerk secret key.
+- `CLERK_JWT_ISSUER_DOMAIN`: Clerk Frontend API URL, for example `https://verb-noun-00.clerk.accounts.dev` in dev or `https://clerk.example.com` in production.
+- `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`: author allowlist. Comma-separated plural forms are also supported: `ANGST_SLOP_AUTHOR_CLERK_USER_IDS`, `ANGST_SLOP_AUTHOR_EMAILS`.
+- `CONVEX_DEPLOY_KEY`: Vercel-only deploy key for `npx convex deploy`.
+
+Also set these Convex deployment environment variables in each Convex deployment:
+
+- `CLERK_JWT_ISSUER_DOMAIN`
+- `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`
+
+## Clerk
+
+1. Create the Clerk application.
+2. Activate Clerk's Convex integration.
+3. Copy the Clerk Frontend API URL into `CLERK_JWT_ISSUER_DOMAIN`.
+4. Copy Clerk API keys into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
+5. Configure the production domain and redirect URLs for `/admin`.
+6. Sign in once as the author and record the Clerk user ID, or use the author's primary email for the allowlist.
+
+## Convex
+
+1. Run `npx convex dev` locally after `.env.local` is set.
+2. In Convex dashboard, set `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist for dev and production deployments.
+3. Run `npx convex deploy` once production env values are ready.
+4. Generate a production deploy key and add it to Vercel as `CONVEX_DEPLOY_KEY`.
+
+## Vercel
+
+1. Create/import the Vercel project from the Git repository.
+2. Set Build Command to:
+
+```sh
+npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd 'npm run build'
+```
+
+3. Add the Vercel env vars from the checklist.
+4. Add the production domain.
+5. Deploy production.
+
+## Verification
+
+Before deployment:
+
+```sh
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+After deployment:
+
+- Public homepage loads at `NEXT_PUBLIC_SITE_URL`.
+- A public story page and chapter reader load without login.
+- `/admin` redirects unauthenticated visitors to Clerk sign-in.
+- Signed-in author can open `/admin`.
+- Signed-in non-author receives the not-found boundary.
+- Draft and scheduled chapters do not appear publicly.

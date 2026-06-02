@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTagsContent, type TagWithCount } from "@/lib/content";
+import { publicMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicMetadata({
   title: "Tags",
+  path: "/tags",
   description:
     "Browse the archive by genre, trope, and content warning. Content warnings are listed in full so you can read with informed choices.",
-};
+});
 
 type Group = {
   id: string;

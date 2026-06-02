@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
 import { getTagContent, type TagKind } from "@/lib/content";
+import { missingPublicMetadata, publicMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +20,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { tagSlug } = await params;
   const content = await getTagContent(tagSlug);
   if (!content) {
-    return { title: "Tag not found" };
+    return missingPublicMetadata("Tag not found");
   }
   const { tag } = content;
-  return {
+  return publicMetadata({
     title: tag.label,
+    path: `/tags/${tag.slug}`,
     description:
       tag.note ?? `Stories tagged ${tag.label.toLowerCase()} in the archive.`,
-  };
+  });
 }
 
 export default async function TagPage({ params }: Params) {

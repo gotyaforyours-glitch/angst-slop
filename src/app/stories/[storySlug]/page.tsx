@@ -14,6 +14,11 @@ import {
   getStoryHubContent,
 } from "@/lib/content";
 import { formatDate, formatNumber } from "@/lib/format";
+import {
+  metadataExcerpt,
+  missingPublicMetadata,
+  publicMetadata,
+} from "@/lib/metadata";
 
 type Params = { params: Promise<{ storySlug: string }> };
 
@@ -28,13 +33,16 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { storySlug } = await params;
   const content = await getStoryHubContent(storySlug);
   if (!content) {
-    return { title: "Story not found" };
+    return missingPublicMetadata("Story not found");
   }
   const { story } = content;
-  return {
+  return publicMetadata({
     title: story.title,
-    description: story.synopsis,
-  };
+    path: `/stories/${story.slug}`,
+    description: metadataExcerpt(story.synopsis),
+    image: story.coverUrl,
+    imageAlt: story.coverUrl ? `${story.title} cover art` : story.title,
+  });
 }
 
 const revealStyle = (index: number): CSSProperties =>

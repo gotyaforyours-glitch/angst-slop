@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
 import { getSeriesContent } from "@/lib/content";
+import { missingPublicMetadata, publicMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -13,12 +14,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { seriesSlug } = await params;
   const series = await getSeriesContent(seriesSlug);
   if (!series) {
-    return { title: "Series not found" };
+    return missingPublicMetadata("Series not found");
   }
-  return {
+  return publicMetadata({
     title: series.title,
+    path: `/series/${series.slug}`,
     description: series.summary,
-  };
+  });
 }
 
 export default async function SeriesPage({ params }: Params) {

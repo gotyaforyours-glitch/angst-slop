@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
 import { getStatusContent } from "@/lib/content";
+import { publicMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicMetadata({
   title: "Ongoing stories",
+  path: "/ongoing",
   description:
     "Original angst serials still in progress. New chapters arrive as they are written.",
-};
+});
 
 export default async function OngoingPage() {
   const stories = await getStatusContent("ongoing");

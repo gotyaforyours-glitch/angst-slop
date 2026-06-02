@@ -1,10 +1,16 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { publicMetadata } from "@/lib/metadata";
 import { FeaturedCard, StoryRow } from "@/components/story-card";
 import { getHomeContent } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = publicMetadata({
+  path: "/",
+  title: "Angst Slop",
+});
 
 function revealStyle(index: number): CSSProperties {
   return { "--reveal-index": index } as CSSProperties;

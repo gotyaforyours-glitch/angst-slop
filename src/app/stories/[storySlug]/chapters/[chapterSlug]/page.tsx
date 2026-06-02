@@ -7,6 +7,11 @@ import { ChapterSelect } from "@/components/chapter-select";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { getReaderContent } from "@/lib/content";
 import { countWords, formatDate, formatReadingTime } from "@/lib/format";
+import {
+  metadataExcerpt,
+  missingPublicMetadata,
+  publicMetadata,
+} from "@/lib/metadata";
 
 type Params = {
   params: Promise<{ storySlug: string; chapterSlug: string }>;
@@ -14,27 +19,23 @@ type Params = {
 
 export const dynamic = "force-dynamic";
 
-function excerpt(text: string, max = 155): string {
-  if (text.length <= max) {
-    return text;
-  }
-  return `${text.slice(0, max).trimEnd()}...`;
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { storySlug, chapterSlug } = await params;
   const content = await getReaderContent(storySlug, chapterSlug);
   if (!content) {
-    return { title: "Chapter not found" };
+    return missingPublicMetadata("Chapter not found");
   }
   const { story, chapter } = content;
   const firstParagraph = chapter.blocks.find(
     (block) => block.type === "paragraph",
   );
-  return {
+  return publicMetadata({
     title: `${chapter.title} - ${story.title}`,
-    description: firstParagraph ? excerpt(firstParagraph.text) : story.synopsis,
-  };
+    path: `/stories/${story.slug}/chapters/${chapter.slug}`,
+    description: metadataExcerpt(firstParagraph?.text ?? story.synopsis),
+    image: story.coverUrl,
+    imageAlt: story.coverUrl ? `${story.title} cover art` : story.title,
+  });
 }
 
 export default async function ReaderPage({ params }: Params) {

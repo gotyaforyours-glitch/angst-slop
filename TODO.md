@@ -293,12 +293,12 @@ Add metadata for homepage, series pages, story hubs, and published chapters. Kee
 
 #### Acceptance criteria
 
-- [ ] Public pages have titles and descriptions.
-- [ ] Story hub metadata includes synopsis summary.
-- [ ] Published chapters are indexable.
-- [ ] Draft and scheduled chapters are not indexable.
-- [ ] Canonical URLs are stable.
-- [ ] Open Graph image uses cover art or placeholder.
+- [x] Public pages have titles and descriptions.
+- [x] Story hub metadata includes synopsis summary.
+- [x] Published chapters are indexable.
+- [x] Draft and scheduled chapters are not indexable.
+- [x] Canonical URLs are stable.
+- [x] Open Graph image uses cover art or placeholder.
 
 #### Implementation notes
 

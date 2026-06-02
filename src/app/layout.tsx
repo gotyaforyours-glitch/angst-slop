@@ -4,14 +4,17 @@ import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
+import { siteOrigin } from "@/lib/metadata";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: "Angst Slop - A quiet archive of original angst fiction",
     template: "%s - Angst Slop",
   },
   description:
     "A quiet archive of original angst fiction. Browse by tag, follow ongoing serials or finished stories, and read long chapters in a calm, distraction-free reader.",
+  applicationName: "Angst Slop",
 };
 
 export default function RootLayout({

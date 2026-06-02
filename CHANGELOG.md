@@ -13,3 +13,4 @@
 - Added Convex public queries for archive discovery and reader routes, with the local sample content retained only as a no-deployment fallback.
 - Switched public pages and shared story components to an async content data boundary so published-only filtering is enforced before rendering.
 - Disabled Next.js typed routes (`next.config.ts`) so runtime-resolved slugs do not require route casts.
+- Added canonical URLs, Open Graph/Twitter metadata, and a generated default social image for public archive pages, with story cover art used for story and chapter previews when available.

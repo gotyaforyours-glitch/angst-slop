@@ -1,6 +1,6 @@
 # TODO
 
-Source: `PRD.md`
+Source: `PRD.md`; `docs/ux-product-flow-audit-2026-06-02.md`; conversation
 
 ## Doing
 
@@ -357,3 +357,51 @@ Prepare the app for production deployment on Vercel with Convex and Clerk enviro
 
 - This is HITL because external project creation and credentials are required.
 - Keep deployment docs explicit about which variables are public and which are server-only.
+
+### 15. Add Admin Responsive Layout Regression Coverage
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: author dashboard reliability, mobile/tablet CMS usability
+
+#### What to build
+
+Add a focused visual/layout regression check for the protected admin shell using safe fixture data or an authenticated test harness. Cover the dashboard worklist, compact rail, story rows, and sortable chapter rows without mutating Convex data.
+
+#### Acceptance criteria
+
+- [ ] Test covers a 768px tablet viewport where story rows previously clipped the `Manage` actions.
+- [ ] Test covers a 390px mobile viewport with no horizontal overflow.
+- [ ] Test verifies compact nav links meet a 44px minimum target height.
+- [ ] Test verifies row metadata labels are visible in compact rows.
+- [ ] Test verifies sortable chapter status remains visible on compact screens.
+
+#### Implementation notes
+
+- Prefer a Playwright fixture or local mock route that does not require author credentials.
+- Keep screenshots in `test-results/`, not committed source.
+- Do not submit create, edit, upload, publish, schedule, or reorder mutations in this regression slice.
+
+### 16. Verify And Align The Live Clerk Admin Auth Surface
+
+- Type: HITL
+- Blocked by: None
+- User stories covered: secure CMS login, single-author workspace access, brand consistency
+
+#### What to build
+
+Use a configured author session to verify the real `/admin` dashboard and align the Clerk sign-in branding with `Unchi`.
+
+#### Acceptance criteria
+
+- [ ] Clerk sign-in no longer says `Sign in to Angst Slop`.
+- [ ] Signed-out `/admin` still redirects to Clerk sign-in.
+- [ ] Signed-in configured author reaches `/admin` without Convex `AUTHOR_REQUIRED` errors.
+- [ ] Signed-in configured author can browse dashboard, stories, series, tags, chapter queues, and a chapter editor without console errors.
+- [ ] Desktop and mobile screenshots are captured after the real author-session pass.
+
+#### Implementation notes
+
+- This is HITL because it may require Clerk dashboard branding/configuration and an author browser session.
+- Do not print Clerk secrets or auth tokens.
+- Treat create/edit/publish/upload/reorder as write-risk unless disposable test content and cleanup are explicit.

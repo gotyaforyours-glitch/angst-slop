@@ -1,3 +1,5 @@
+import type { HTMLAttributes } from "react";
+
 const STATUS_LABEL: Record<string, string> = {
   draft: "Draft",
   scheduled: "Scheduled",
@@ -6,6 +8,9 @@ const STATUS_LABEL: Record<string, string> = {
   completed: "Completed",
   hidden: "Hidden",
   archived: "Archived",
+  genre: "Genre",
+  trope: "Trope",
+  warning: "Warning",
 };
 
 /**
@@ -14,10 +19,25 @@ const STATUS_LABEL: Record<string, string> = {
  * = hidden/archived. Drafts and scheduled chapters stay visually distinct so a
  * private item is never mistaken for a public one.
  */
-export function CmsStatus({ status }: { status: string }) {
+type CmsStatusProps = HTMLAttributes<HTMLSpanElement> & {
+  status: string;
+  cellLabel?: string;
+};
+
+export function CmsStatus({
+  status,
+  cellLabel,
+  className,
+  ...spanProps
+}: CmsStatusProps) {
   return (
-    <span className={`cms-status is-${status}`}>
-      {STATUS_LABEL[status] ?? status}
+    <span
+      {...spanProps}
+      className={`cms-status is-${status}${className ? ` ${className}` : ""}`}
+      data-cell={cellLabel}
+    >
+      <span className="cms-status-dot" aria-hidden="true" />
+      <span className="cms-status-text">{STATUS_LABEL[status] ?? status}</span>
     </span>
   );
 }

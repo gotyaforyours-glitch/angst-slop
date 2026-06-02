@@ -354,9 +354,13 @@ function SeriesView({ series }: { series: CmsSeries[] }) {
                 </Link>
                 <div className="cms-c-sub">{item.summary || "No summary"}</div>
               </div>
-              <span className="cms-c-muted">{item.storyCount}</span>
-              <CmsStatus status={item.status} />
-              <span className="cms-c-muted">{formatDate(item.updatedAt)}</span>
+              <span className="cms-c-muted" data-cell="Stories">
+                {item.storyCount}
+              </span>
+              <CmsStatus status={item.status} cellLabel="Status" />
+              <span className="cms-c-muted" data-cell="Updated">
+                {formatDate(item.updatedAt)}
+              </span>
               <div className="cms-c-actions">
                 <Link className="cms-btn is-sm" href={`/admin/series/${item.slug}`}>
                   Edit
@@ -405,9 +409,13 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
                 </Link>
                 <div className="cms-c-sub">{tag.description || tag.authorNote || "No note"}</div>
               </div>
-              <CmsStatus status={tag.kind} />
-              <span className="cms-c-muted">{tag.storyCount}</span>
-              <span className="cms-c-muted">{formatDate(tag.updatedAt)}</span>
+              <CmsStatus status={tag.kind} cellLabel="Kind" />
+              <span className="cms-c-muted" data-cell="Stories">
+                {tag.storyCount}
+              </span>
+              <span className="cms-c-muted" data-cell="Updated">
+                {formatDate(tag.updatedAt)}
+              </span>
               <div className="cms-c-actions">
                 <Link className="cms-btn is-sm" href={`/admin/tags/${tag.slug}`}>
                   Edit
@@ -478,9 +486,13 @@ function ChapterRows({ chapters }: { chapters: CmsChapter[] }) {
               ) : null}
             </div>
           </div>
-          <span className="cms-c-muted">{formatWordCount(chapter.wordCount ?? 0)}</span>
-          <CmsStatus status={chapter.status} />
-          <span className="cms-c-muted">{formatDate(chapter.updatedAt)}</span>
+          <span className="cms-c-muted" data-cell="Words">
+            {formatWordCount(chapter.wordCount ?? 0)}
+          </span>
+          <CmsStatus status={chapter.status} cellLabel="Status" />
+          <span className="cms-c-muted" data-cell="Updated">
+            {formatDate(chapter.updatedAt)}
+          </span>
           <div className="cms-c-actions">
             <Link
               className="cms-btn is-sm"

@@ -34,7 +34,7 @@ export function StoriesRows({ stories }: { stories: CmsStory[] }) {
               <span>{story.featured ? "Featured" : "Not featured"}</span>
             </div>
           </div>
-          <div className="cms-c-counts">
+          <div className="cms-c-counts" data-cell="Chapters">
             <span>
               <b>{story.counts.published}</b> published
             </span>
@@ -45,8 +45,10 @@ export function StoriesRows({ stories }: { stories: CmsStory[] }) {
               <span>{story.counts.scheduled} scheduled</span>
             ) : null}
           </div>
-          <CmsStatus status={story.status} />
-          <span className="cms-c-muted">{formatDate(story.updatedAt)}</span>
+          <CmsStatus status={story.status} cellLabel="Status" />
+          <span className="cms-c-muted" data-cell="Updated">
+            {formatDate(story.updatedAt)}
+          </span>
           <div className="cms-c-actions">
             <Link
               className="cms-btn is-ghost is-sm"

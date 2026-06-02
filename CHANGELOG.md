@@ -47,3 +47,4 @@
 - Added automatic Clerk `convex` JWT template creation for production CMS Convex auth when the template is missing.
 - Polished the admin workspace UI with tighter product-style typography, compact summary spacing, corrected list grid columns, mobile touch targets, and setup-screen styles.
 - Fixed CMS dashboard alignment by removing the doubled page-header gutter and constraining wide table layouts.
+- Audited the admin workspace UX and tightened responsive row lists with compact labels, earlier tablet collapse, visible sortable chapter status, and safer slug prefix truncation.

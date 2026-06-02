@@ -94,7 +94,7 @@ function SortableRow({
           ) : null}
         </div>
       </div>
-      <CmsStatus status={chapter.status} />
+      <CmsStatus status={chapter.status} cellLabel="Status" />
       <div className="cms-sort-actions">
         <Link
           className="cms-btn is-ghost is-sm"

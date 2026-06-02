@@ -2755,9 +2755,6 @@ a.tag-warning:hover {
 }
 
 .cms-toolbar {
-  position: sticky;
-  top: 56px;
-  z-index: var(--z-header);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -3166,9 +3163,6 @@ a.tag-warning:hover {
     top: var(--cms-mobile-rail-h);
   }
 
-  .cms-toolbar {
-    top: calc(var(--cms-mobile-rail-h) + 56px);
-  }
 }
 
 @media (max-width: 1120px) {
@@ -3266,7 +3260,6 @@ a.tag-warning:hover {
   }
 
   .cms-toolbar {
-    top: var(--cms-mobile-rail-h);
     flex-wrap: wrap;
   }
 

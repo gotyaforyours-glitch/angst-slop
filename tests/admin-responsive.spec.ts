@@ -101,6 +101,31 @@ async function loadAdminFixture(page: Page) {
                   </div>
                 </li>
               </ol>
+
+              <div class="cms-editor-surface" data-testid="editor-surface">
+                <div class="cms-toolbar" role="toolbar" aria-label="Formatting">
+                  <div class="cms-tool-group">
+                    <button type="button" class="cms-tool cms-tool-b">B</button>
+                    <button type="button" class="cms-tool cms-tool-i">I</button>
+                  </div>
+                  <span class="cms-tool-sep" aria-hidden="true"></span>
+                  <div class="cms-tool-group">
+                    <button type="button" class="cms-tool">"</button>
+                    <button type="button" class="cms-tool">*</button>
+                  </div>
+                  <div class="cms-toolbar-end">
+                    <span>8 words</span>
+                    <button type="button" class="cms-btn is-sm">Save draft</button>
+                  </div>
+                </div>
+                <div class="cms-prose-wrap">
+                  <div class="cms-prose">
+                    <div class="ProseMirror ProseMirror-author">
+                      <p>Text should start below the toolbar.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </main>
         </div>
@@ -168,5 +193,24 @@ test("admin compact layout keeps labels, touch targets, and chapter status", asy
   await expect(sortStatus).toBeVisible();
   expect(await beforeContent(page, "[data-testid='sort-status']")).toBe(
     "Status",
+  );
+});
+
+test("chapter editor toolbar sits at surface top without covering prose", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1365, height: 768 });
+  await loadAdminFixture(page);
+
+  const surfaceBox = await page.getByTestId("editor-surface").boundingBox();
+  const toolbarBox = await page.locator(".cms-toolbar").boundingBox();
+  const proseBox = await page.locator(".cms-prose").boundingBox();
+
+  expect(surfaceBox).not.toBeNull();
+  expect(toolbarBox).not.toBeNull();
+  expect(proseBox).not.toBeNull();
+  expect(Math.abs(toolbarBox!.y - surfaceBox!.y)).toBeLessThanOrEqual(1);
+  expect(proseBox!.y).toBeGreaterThanOrEqual(
+    toolbarBox!.y + toolbarBox!.height - 1,
   );
 });

@@ -40,3 +40,4 @@
 - Fixed the favicon/not-found path so missing assets no longer render Clerk auth controls outside Clerk middleware and trip the global error shell.
 - Added the missing Clerk `convex` JWT template and gated CMS queries behind Convex auth readiness so the admin shell does not crash while author auth is syncing.
 - Hardened CMS navigation and workspace queries so they skip private Convex reads until Convex reports the signed-in author as authenticated.
+- Rendered the Clerk user menu customization from a client component so signed-in `Workspace` access appears inside the avatar menu.

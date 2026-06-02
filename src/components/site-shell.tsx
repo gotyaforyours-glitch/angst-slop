@@ -1,5 +1,5 @@
-import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { AuthNav } from "@/components/auth-nav";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
@@ -30,7 +30,9 @@ export function SiteShell({
           </Link>
           <div className="site-header-actions">
             <SiteNav />
-            {showAuth ? <AuthNav /> : null}
+            {showAuth ? (
+              <AuthNav clerkRuntimeUsable={isClerkRuntimeUsable()} />
+            ) : null}
           </div>
         </div>
       </header>
@@ -41,38 +43,3 @@ export function SiteShell({
 }
 
 export default SiteShell;
-
-function AuthNav() {
-  if (!isClerkRuntimeUsable()) {
-    return (
-      <div className="auth-nav" aria-label="Account">
-        <Link className="nav-link auth-action is-primary" href="/admin">
-          Login
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="auth-nav" aria-label="Account">
-      <Show when="signed-out">
-        <SignInButton forceRedirectUrl="/admin" fallbackRedirectUrl="/admin">
-          <button className="nav-link auth-action is-primary" type="button">
-            Login
-          </button>
-        </SignInButton>
-      </Show>
-      <Show when="signed-in">
-        <UserButton>
-          <UserButton.MenuItems>
-            <UserButton.Link
-              href="/admin"
-              label="Workspace"
-              labelIcon={<FoldedMark size={16} />}
-            />
-          </UserButton.MenuItems>
-        </UserButton>
-      </Show>
-    </div>
-  );
-}

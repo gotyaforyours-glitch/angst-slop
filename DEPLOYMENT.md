@@ -25,6 +25,10 @@ Set these in local `.env.local` and in Vercel Production/Preview as needed:
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk publishable key.
 - `CLERK_SECRET_KEY`: Clerk secret key.
 - `CLERK_JWT_ISSUER_DOMAIN`: Clerk Frontend API URL, for example `https://verb-noun-00.clerk.accounts.dev` in dev or `https://clerk.example.com` in production.
+- `NEXT_PUBLIC_CLERK_SIGN_IN_URL`: `/sign-in`.
+- `NEXT_PUBLIC_CLERK_SIGN_UP_URL`: `/sign-up`.
+- `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`: `/`.
+- `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL`: `/`.
 - `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`: author allowlist. Comma-separated plural forms are also supported: `ANGST_SLOP_AUTHOR_CLERK_USER_IDS`, `ANGST_SLOP_AUTHOR_EMAILS`.
 - `CONVEX_DEPLOY_KEY`: Vercel-only deploy key for `npx convex deploy`.
 

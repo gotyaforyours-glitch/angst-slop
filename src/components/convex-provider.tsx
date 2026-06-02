@@ -1,6 +1,6 @@
 "use client";
 
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
 import {
   ConvexProvider as ConvexReactProvider,
   ConvexReactClient,
@@ -35,11 +35,9 @@ export function ConvexProvider({
   }
 
   return (
-    <ClerkProvider publishableKey={publishableKey}>
-      <ConvexClerkProvider convexUrl={deploymentUrl}>
-        {children}
-      </ConvexClerkProvider>
-    </ClerkProvider>
+    <ConvexClerkProvider convexUrl={deploymentUrl}>
+      {children}
+    </ConvexClerkProvider>
   );
 }
 

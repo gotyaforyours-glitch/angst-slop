@@ -20,3 +20,4 @@
 - Added Vitest and Playwright coverage for serialization, ordering, visibility, scheduled publish behavior, public reader flows, CMS setup guard, and mobile reader layout.
 - Renamed the private workspace route from `/cms` to `/admin`.
 - Added deployment setup documentation, expanded auth environment examples, and unit coverage for CMS setup detection.
+- Initialized Clerk with the project app, added sign-in/sign-up routes and public auth controls, and preserved the account-free public archive while guarding `/admin`.

@@ -145,7 +145,7 @@ Integrate Clerk with Next.js and Convex so the single author can access the CMS 
 
 #### Acceptance criteria
 
-- [ ] Clerk project is configured.
+- [x] Clerk project is configured.
 - [x] Required environment variables are documented.
 - [x] CMS routes require authenticated author access.
 - [x] Public routes do not require login.
@@ -156,6 +156,7 @@ Integrate Clerk with Next.js and Convex so the single author can access the CMS 
 
 - This is HITL because Clerk and Convex deployment credentials must be created outside the codebase.
 - Keep the authorization model simple: one author, optional admin role only if needed for future maintenance.
+- Production Clerk instance setup remains under deployment prep.
 
 ### 7. Build CMS Dashboard Shell
 

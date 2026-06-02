@@ -1,7 +1,14 @@
+import {
+  Show,
+  SignInButton,
+  SignUpButton,
+  UserButton,
+} from "@clerk/nextjs";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
+import { configured } from "@/lib/cms-env";
 
 /**
  * Public archive chrome: sticky header with the brand mark and browse nav, the
@@ -20,7 +27,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <span className="brand-tag">Literary archive</span>
             </span>
           </Link>
-          <SiteNav />
+          <div className="site-header-actions">
+            <SiteNav />
+            <AuthNav />
+          </div>
         </div>
       </header>
       <div className="site-main">{children}</div>
@@ -30,3 +40,32 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 }
 
 export default SiteShell;
+
+function AuthNav() {
+  if (
+    !configured(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ||
+    !configured(process.env.CLERK_SECRET_KEY)
+  ) {
+    return null;
+  }
+
+  return (
+    <div className="auth-nav" aria-label="Account">
+      <Show when="signed-out">
+        <SignInButton>
+          <button className="nav-link auth-action" type="button">
+            Sign in
+          </button>
+        </SignInButton>
+        <SignUpButton>
+          <button className="nav-link auth-action is-primary" type="button">
+            Sign up
+          </button>
+        </SignUpButton>
+      </Show>
+      <Show when="signed-in">
+        <UserButton />
+      </Show>
+    </div>
+  );
+}

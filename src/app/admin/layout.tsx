@@ -80,6 +80,8 @@ export default async function CmsLayout({
 }
 
 function CmsSetupScreen({ missing }: { missing: string[] }) {
+  const needsProductionClerk = missing.includes("CLERK_PRODUCTION_INSTANCE");
+
   return (
     <div className="cms-shell cms-setup-shell">
       <main className="cms-main">
@@ -92,6 +94,13 @@ function CmsSetupScreen({ missing }: { missing: string[] }) {
                 Public archive routes stay open. The private CMS waits for
                 Convex, Clerk, and the configured author allowlist.
               </p>
+              {needsProductionClerk ? (
+                <p className="cms-page-copy">
+                  The current Vercel production URL is using Clerk development
+                  keys. Clerk production auth needs an owned domain with DNS
+                  records before the workspace can accept sign-ins.
+                </p>
+              ) : null}
             </div>
           </header>
 

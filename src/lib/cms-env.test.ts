@@ -10,6 +10,7 @@ const keys = [
   "ANGST_SLOP_AUTHOR_CLERK_USER_IDS",
   "ANGST_SLOP_AUTHOR_EMAIL",
   "ANGST_SLOP_AUTHOR_EMAILS",
+  "VERCEL_ENV",
 ] as const;
 
 const original = new Map<string, string | undefined>();
@@ -74,6 +75,21 @@ describe("cms setup env", () => {
     expect(status.missing).toEqual([]);
     expect(status.authorIds).toEqual(["user_one", "user_two"]);
     expect(status.authorEmails).toEqual(["author@example.com", "second@example.com"]);
+  });
+
+  it("rejects Clerk development keys in Vercel production", () => {
+    clearEnv();
+    process.env.VERCEL_ENV = "production";
+    process.env.NEXT_PUBLIC_CONVEX_URL = "https://honest-raven-123.convex.cloud";
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_abc";
+    process.env.CLERK_SECRET_KEY = "sk_test_abc";
+    process.env.CLERK_JWT_ISSUER_DOMAIN = "https://kind-bison-22.clerk.accounts.dev";
+    process.env.ANGST_SLOP_AUTHOR_EMAIL = "author@example.com";
+
+    const status = getCmsSetupStatus();
+
+    expect(status.ready).toBe(false);
+    expect(status.missing).toContain("CLERK_PRODUCTION_INSTANCE");
   });
 });
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
-import { configured } from "@/lib/cms-env";
+import { isClerkRuntimeUsable } from "@/lib/cms-env";
 
 /**
  * Public archive chrome: sticky header with the brand mark and browse nav, the
@@ -37,10 +37,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 export default SiteShell;
 
 function AuthNav() {
-  if (
-    !configured(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ||
-    !configured(process.env.CLERK_SECRET_KEY)
-  ) {
+  if (!isClerkRuntimeUsable()) {
     return null;
   }
 

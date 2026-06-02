@@ -1,13 +1,13 @@
 # Deployment Setup
 
-Repository-side status: Vercel and Convex projects linked; production Clerk auth and the author allowlist are configured outside the source tree.
+Repository-side status: Vercel and Convex projects linked. Convex production is configured; Clerk production auth is pending an owned domain and DNS records.
 
 ## Required Services
 
 - Convex project with development and production deployments.
 - Clerk application with the Convex integration activated.
 - Vercel project connected to the Git repository.
-- Custom production domain for Clerk production auth. Convex notes Clerk production auth should not use only a `vercel.app` URL.
+- Custom production domain for Clerk production auth. Clerk production deploy rejects provider domains such as `*.vercel.app`.
 
 Reference docs:
 
@@ -24,7 +24,8 @@ Reference docs:
 - Convex project: `hong-nhat-pham/angst-slop`.
 - Convex deployments: dev and production are provisioned; production schema and functions are deployed.
 - Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist are set.
-- Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
+- Vercel env: production `CONVEX_DEPLOY_KEY`, development Clerk variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
+- Admin auth: `/admin` intentionally shows the setup gate on Vercel Production while Clerk only has development keys. Replace the Vercel Clerk env values with production keys after `clerk deploy` succeeds on an owned domain.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
 
 ## Environment Checklist

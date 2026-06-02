@@ -1,12 +1,8 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { configured } from "@/lib/cms-env";
+import { isClerkRuntimeUsable } from "@/lib/cms-env";
 
-const isClerkConfigured =
-  configured(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
-  configured(process.env.CLERK_SECRET_KEY);
-
-const proxy = isClerkConfigured
+const proxy = isClerkRuntimeUsable()
   ? clerkMiddleware()
   : function proxyWithoutClerk() {
       return NextResponse.next();

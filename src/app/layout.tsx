@@ -1,7 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import "./globals.css";
-import { configured } from "@/lib/cms-env";
+import { isClerkRuntimeUsable } from "@/lib/cms-env";
 import { siteOrigin } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  const content = configured(publishableKey) ? (
+  const content = isClerkRuntimeUsable() ? (
     <ClerkProvider publishableKey={publishableKey}>{children}</ClerkProvider>
   ) : (
     children

@@ -29,6 +29,7 @@ export type Chapter = {
   status: ChapterStatus;
   publishedAt?: string;
   scheduledFor?: string;
+  wordCount?: number;
   blocks: ChapterBlock[];
 };
 

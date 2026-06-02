@@ -8,15 +8,16 @@ import { ChapterList } from "@/components/chapter-list";
 import { StoryRow } from "@/components/story-card";
 import { ArrowRight } from "@/components/icons";
 import {
-  getPublishedChapters,
-  getSeries,
-  getStoriesBySeries,
-  getStory,
-  getTag,
-} from "@/lib/sample-content";
-import { countWords, formatDate, formatNumber } from "@/lib/format";
+  chapterWordCount,
+  getFirstPublishedChapter,
+  getLatestPublishedChapter,
+  getStoryHubContent,
+} from "@/lib/content";
+import { formatDate, formatNumber } from "@/lib/format";
 
 type Params = { params: Promise<{ storySlug: string }> };
+
+export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<string, string> = {
   ongoing: "Ongoing",
@@ -25,10 +26,11 @@ const STATUS_LABEL: Record<string, string> = {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { storySlug } = await params;
-  const story = getStory(storySlug);
-  if (!story) {
+  const content = await getStoryHubContent(storySlug);
+  if (!content) {
     return { title: "Story not found" };
   }
+  const { story } = content;
   return {
     title: story.title,
     description: story.synopsis,
@@ -40,25 +42,21 @@ const revealStyle = (index: number): CSSProperties =>
 
 export default async function StoryHubPage({ params }: Params) {
   const { storySlug } = await params;
-  const story = getStory(storySlug);
-  if (!story) {
+  const content = await getStoryHubContent(storySlug);
+  if (!content) {
     notFound();
   }
 
-  const chapters = getPublishedChapters(story);
-  const first = chapters[0];
-  const latest = chapters[chapters.length - 1];
-  const series = story.seriesSlug ? getSeries(story.seriesSlug) : undefined;
+  const { story, siblings } = content;
+  const chapters = story.chapters;
+  const first = getFirstPublishedChapter(story);
+  const latest = getLatestPublishedChapter(story);
+  const series = story.series;
   const totalWords = chapters.reduce(
-    (sum, chapter) => sum + countWords(chapter.blocks),
+    (sum, chapter) => sum + chapterWordCount(chapter),
     0,
   );
-  const siblings = series
-    ? getStoriesBySeries(series.slug).filter((item) => item.slug !== story.slug)
-    : [];
-  const warningTags = story.warningSlugs
-    .map((slug) => getTag(slug))
-    .filter((tag): tag is NonNullable<typeof tag> => Boolean(tag));
+  const warningTags = story.warnings;
   const warningNotes = warningTags.filter((tag) => tag.note);
 
   return (
@@ -102,17 +100,17 @@ export default async function StoryHubPage({ params }: Params) {
         <div className="hub-body reveal" style={revealStyle(2)}>
           <p className="hub-synopsis">{story.synopsis}</p>
 
-          {story.tagSlugs.length > 0 ? (
+          {story.tags.length > 0 ? (
             <div>
               <p className="hub-field-label">Tagged</p>
-              <TagList slugs={story.tagSlugs} />
+              <TagList tags={story.tags} />
             </div>
           ) : null}
 
-          {warningTags.length > 0 ? (
+          {story.warnings.length > 0 ? (
             <div className="warnings">
               <p className="hub-field-label">Content warnings</p>
-              <TagList slugs={story.warningSlugs} />
+              <TagList tags={story.warnings} />
               {warningNotes.length > 0 ? (
                 <div className="warning-notes">
                   {warningNotes.map((tag) => (

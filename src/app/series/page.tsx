@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { SeriesCard } from "@/components/series-card";
 import { EmptyState } from "@/components/empty-state";
-import { getAllSeries } from "@/lib/sample-content";
+import { getSeriesIndexContent } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Series",
@@ -9,8 +11,8 @@ export const metadata: Metadata = {
     "Collections of linked stories that share a world, a house, or a thread of grief.",
 };
 
-export default function SeriesIndexPage() {
-  const allSeries = getAllSeries();
+export default async function SeriesIndexPage() {
+  const allSeries = await getSeriesIndexContent();
 
   return (
     <main className="page-frame">

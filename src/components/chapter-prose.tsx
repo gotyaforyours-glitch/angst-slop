@@ -1,4 +1,4 @@
-import type { ChapterBlock } from "@/lib/sample-content";
+import type { ChapterBlock } from "@/lib/content";
 
 /**
  * Renders stored chapter blocks as clean prose. This is the public reader:

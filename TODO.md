@@ -20,11 +20,11 @@ Create the Next.js App Router project structure with TypeScript, global styles, 
 
 #### Acceptance criteria
 
-- [ ] App runs locally with Next.js.
-- [ ] Global styles define the dark product palette and prose typography.
-- [ ] Base layout includes public navigation for latest, tags, ongoing, completed, and series.
-- [ ] Project is ready for Vercel deployment.
-- [ ] No Supabase, Neon, Vercel Postgres, or Vercel Blob dependencies are introduced.
+- [x] App runs locally with Next.js.
+- [x] Global styles define the dark product palette and prose typography.
+- [x] Base layout includes public navigation for latest, tags, ongoing, completed, and series.
+- [x] Project is ready for Vercel deployment.
+- [x] No Supabase, Neon, Vercel Postgres, or Vercel Blob dependencies are introduced.
 
 #### Implementation notes
 
@@ -44,12 +44,12 @@ Add Convex to the app and define the core schema for the single-author archive: 
 
 #### Acceptance criteria
 
-- [ ] Convex client and provider are configured.
-- [ ] Schema supports series containing multiple stories.
-- [ ] Schema supports stories containing ordered chapters.
-- [ ] Schema supports genre, trope, and warning tags.
-- [ ] Chapter metadata is stored separately from chapter content blocks.
-- [ ] Published public content can be queried independently from drafts.
+- [x] Convex client and provider are configured.
+- [x] Schema supports series containing multiple stories.
+- [x] Schema supports stories containing ordered chapters.
+- [x] Schema supports genre, trope, and warning tags.
+- [x] Chapter metadata is stored separately from chapter content blocks.
+- [x] Published public content can be queried independently from drafts.
 
 #### Implementation notes
 
@@ -69,12 +69,12 @@ Build public discovery pages backed by Convex queries. Include latest updates, f
 
 #### Acceptance criteria
 
-- [ ] Homepage shows latest updates and featured stories.
-- [ ] Readers can browse stories by tag.
-- [ ] Readers can browse ongoing stories.
-- [ ] Readers can browse completed stories.
-- [ ] Readers can reach series pages from discovery.
-- [ ] Draft and scheduled chapters do not affect public discovery counts or links.
+- [x] Homepage shows latest updates and featured stories.
+- [x] Readers can browse stories by tag.
+- [x] Readers can browse ongoing stories.
+- [x] Readers can browse completed stories.
+- [x] Readers can reach series pages from discovery.
+- [x] Draft and scheduled chapters do not affect public discovery counts or links.
 
 #### Implementation notes
 
@@ -94,12 +94,12 @@ Build public series pages and story hub pages. Story hubs show cover or placehol
 
 #### Acceptance criteria
 
-- [ ] Series page lists published stories in the series.
-- [ ] Story hub shows synopsis, ongoing/completed status, tags, and warnings.
-- [ ] Story hub shows only published chapters.
-- [ ] Story hub displays uploaded cover art when present.
-- [ ] Story hub displays dark purple placeholder art when no cover exists.
-- [ ] Story hub links cleanly to the first published chapter.
+- [x] Series page lists published stories in the series.
+- [x] Story hub shows synopsis, ongoing/completed status, tags, and warnings.
+- [x] Story hub shows only published chapters.
+- [x] Story hub displays uploaded cover art when present.
+- [x] Story hub displays dark purple placeholder art when no cover exists.
+- [x] Story hub links cleanly to the first published chapter.
 
 #### Implementation notes
 
@@ -118,14 +118,14 @@ Build the chapter reading page with clean rendered prose, sticky progress, previ
 
 #### Acceptance criteria
 
-- [ ] Chapter page renders published chapter blocks as prose.
-- [ ] Chapter page uses serif story text and sans UI.
-- [ ] Chapter page keeps prose width and line height comfortable.
-- [ ] Sticky progress indicator updates while scrolling.
-- [ ] Previous and next chapter links work.
-- [ ] Chapter selector jumps to another published chapter.
-- [ ] Draft and scheduled chapters are inaccessible publicly.
-- [ ] Reading page works on desktop and mobile.
+- [x] Chapter page renders published chapter blocks as prose.
+- [x] Chapter page uses serif story text and sans UI.
+- [x] Chapter page keeps prose width and line height comfortable.
+- [x] Sticky progress indicator updates while scrolling.
+- [x] Previous and next chapter links work.
+- [x] Chapter selector jumps to another published chapter.
+- [x] Draft and scheduled chapters are inaccessible publicly.
+- [x] Reading page works on desktop and mobile.
 
 #### Implementation notes
 

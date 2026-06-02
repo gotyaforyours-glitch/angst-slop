@@ -10,4 +10,6 @@
 - Enforced the published-only boundary on every public route: draft and scheduled chapters, and unknown story/chapter/tag/series slugs, return 404 and never appear in counts, links, or the reader.
 - Added empty states for unused tags and filters, a styled 404 page, active-state site navigation, and a colophon footer.
 - Reworked the design system in `globals.css`: serif display + system sans pairing, restrained dark palette, spacing scale, responsive 3-column hub, and reduced-motion support.
+- Added Convex public queries for archive discovery and reader routes, with the local sample content retained only as a no-deployment fallback.
+- Switched public pages and shared story components to an async content data boundary so published-only filtering is enforced before rendering.
 - Disabled Next.js typed routes (`next.config.ts`) so runtime-resolved slugs do not require route casts.

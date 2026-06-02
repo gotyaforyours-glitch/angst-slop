@@ -1,33 +1,26 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { FeaturedCard, StoryRow } from "@/components/story-card";
-import {
-  getFeaturedStories,
-  getLatestUpdates,
-  getPublishedChapters,
-  getPublishedStories,
-  getStoriesByStatus,
-  getAllSeries,
-} from "@/lib/sample-content";
+import { getHomeContent } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
 
 function revealStyle(index: number): CSSProperties {
   return { "--reveal-index": index } as CSSProperties;
 }
 
-export default function HomePage() {
-  const featured = getFeaturedStories();
-  const latest = getLatestUpdates();
-  const allStories = getPublishedStories();
-
-  const totalChapters = allStories.reduce(
-    (sum, story) => sum + getPublishedChapters(story).length,
-    0,
-  );
-  const ongoingCount = getStoriesByStatus("ongoing").length;
-  const completedCount = getStoriesByStatus("completed").length;
-  const seriesCount = getAllSeries().length;
-  const lastUpdated = latest[0]?.updatedAt;
+export default async function HomePage() {
+  const {
+    archive,
+    featured,
+    latest,
+    totalChapters,
+    ongoingCount,
+    completedCount,
+    seriesCount,
+    lastUpdated,
+  } = await getHomeContent();
 
   return (
     <main className="page-frame">
@@ -40,7 +33,8 @@ export default function HomePage() {
         </p>
         <p className="masthead-stat">
           <span>
-            {allStories.length} {allStories.length === 1 ? "story" : "stories"}
+            {archive.stories.length}{" "}
+            {archive.stories.length === 1 ? "story" : "stories"}
           </span>
           <span className="meta-sep" aria-hidden="true">
             /

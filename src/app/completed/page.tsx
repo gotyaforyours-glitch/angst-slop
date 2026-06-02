@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
-import { getStoriesByStatus } from "@/lib/sample-content";
+import { getStatusContent } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Completed stories",
@@ -9,8 +11,8 @@ export const metadata: Metadata = {
     "Finished original angst stories you can read from the first chapter to the last.",
 };
 
-export default function CompletedPage() {
-  const stories = getStoriesByStatus("completed");
+export default async function CompletedPage() {
+  const stories = await getStatusContent("completed");
 
   return (
     <main className="page-frame">

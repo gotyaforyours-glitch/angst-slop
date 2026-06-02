@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getStoriesBySeries, type Series } from "@/lib/sample-content";
+import type { SeriesWithStories } from "@/lib/content";
 
 /** Series panel: title, summary, story count, and a glimpse of its stories. */
-export function SeriesCard({ series }: { series: Series }) {
-  const stories = getStoriesBySeries(series.slug);
+export function SeriesCard({ series }: { series: SeriesWithStories }) {
+  const stories = series.stories;
   const href = `/series/${series.slug}`;
   const preview = stories.slice(0, 3);
 

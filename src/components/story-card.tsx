@@ -2,18 +2,13 @@ import Link from "next/link";
 import { CoverPlaceholder } from "./cover-placeholder";
 import { StatusBadge, TagList } from "./story-meta";
 import { ArrowRight } from "./icons";
-import {
-  getFirstPublishedChapter,
-  getPublishedChapters,
-  getSeries,
-  type Story,
-} from "@/lib/sample-content";
+import { getFirstPublishedChapter, type PublicStory } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
 /** Catalogue row: small folded-page cover, title, meta, synopsis, tags. */
-export function StoryRow({ story }: { story: Story }) {
-  const chapterCount = getPublishedChapters(story).length;
-  const series = story.seriesSlug ? getSeries(story.seriesSlug) : undefined;
+export function StoryRow({ story }: { story: PublicStory }) {
+  const chapterCount = story.chapters.length;
+  const series = story.series;
   const href = `/stories/${story.slug}`;
 
   return (
@@ -60,14 +55,14 @@ export function StoryRow({ story }: { story: Story }) {
           </span>
         </div>
         <p className="story-synopsis">{story.synopsis}</p>
-        <TagList slugs={[...story.tagSlugs, ...story.warningSlugs]} />
+        <TagList tags={[...story.tags, ...story.warnings]} />
       </div>
     </article>
   );
 }
 
 /** Featured panel: larger presence with cover and a direct reading link. */
-export function FeaturedCard({ story }: { story: Story }) {
+export function FeaturedCard({ story }: { story: PublicStory }) {
   const first = getFirstPublishedChapter(story);
   const href = `/stories/${story.slug}`;
 
@@ -93,7 +88,7 @@ export function FeaturedCard({ story }: { story: Story }) {
           </Link>
         </h3>
         <p className="story-synopsis">{story.synopsis}</p>
-        <TagList slugs={story.tagSlugs} />
+        <TagList tags={story.tags} />
         {first ? (
           <Link
             className="text-link"

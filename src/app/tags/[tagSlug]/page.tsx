@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
-import { getStoriesByTag, getTag, type TagKind } from "@/lib/sample-content";
+import { getTagContent, type TagKind } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 const KIND_LABEL: Record<TagKind, string> = {
   genre: "Genre",
@@ -15,10 +17,11 @@ type Params = { params: Promise<{ tagSlug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { tagSlug } = await params;
-  const tag = getTag(tagSlug);
-  if (!tag) {
+  const content = await getTagContent(tagSlug);
+  if (!content) {
     return { title: "Tag not found" };
   }
+  const { tag } = content;
   return {
     title: tag.label,
     description:
@@ -28,12 +31,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TagPage({ params }: Params) {
   const { tagSlug } = await params;
-  const tag = getTag(tagSlug);
-  if (!tag) {
+  const content = await getTagContent(tagSlug);
+  if (!content) {
     notFound();
   }
 
-  const stories = getStoriesByTag(tagSlug);
+  const { tag, stories } = content;
   const kindLabel = KIND_LABEL[tag.kind];
 
   return (

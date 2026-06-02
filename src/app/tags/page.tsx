@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTagsByKind, getTagStoryCount, type Tag } from "@/lib/sample-content";
+import { getTagsContent, type TagWithCount } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tags",
@@ -11,19 +13,13 @@ export const metadata: Metadata = {
 type Group = {
   id: string;
   heading: string;
-  tags: Tag[];
+  tags: TagWithCount[];
 };
 
-export default function TagsPage() {
+export default async function TagsPage() {
   // Genres and tropes appear when they are in use; the content-warning
   // vocabulary is shown in full so readers can see what the archive flags.
-  const genres = getTagsByKind("genre").filter(
-    (tag) => getTagStoryCount(tag.slug) > 0,
-  );
-  const tropes = getTagsByKind("trope").filter(
-    (tag) => getTagStoryCount(tag.slug) > 0,
-  );
-  const warnings = getTagsByKind("warning");
+  const { genres, tropes, warnings } = await getTagsContent();
 
   const groups: Group[] = [
     { id: "genres", heading: "Genres", tags: genres },
@@ -54,7 +50,6 @@ export default function TagsPage() {
             </h2>
             <div className="tag-cloud">
               {group.tags.map((tag) => {
-                const count = getTagStoryCount(tag.slug);
                 const isWarning = tag.kind === "warning";
                 return (
                   <Link
@@ -63,7 +58,7 @@ export default function TagsPage() {
                     href={`/tags/${tag.slug}`}
                   >
                     {tag.label}
-                    <span className="tag-count">{count}</span>
+                    <span className="tag-count">{tag.storyCount}</span>
                   </Link>
                 );
               })}

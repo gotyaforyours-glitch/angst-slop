@@ -5,17 +5,14 @@ import { ReaderProgress } from "@/components/reader-progress";
 import { ChapterProse } from "@/components/chapter-prose";
 import { ChapterSelect } from "@/components/chapter-select";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
-import {
-  getAdjacentChapters,
-  getPublishedChapter,
-  getPublishedChapters,
-  getStory,
-} from "@/lib/sample-content";
+import { getReaderContent } from "@/lib/content";
 import { countWords, formatDate, formatReadingTime } from "@/lib/format";
 
 type Params = {
   params: Promise<{ storySlug: string; chapterSlug: string }>;
 };
+
+export const dynamic = "force-dynamic";
 
 function excerpt(text: string, max = 155): string {
   if (text.length <= max) {
@@ -26,13 +23,11 @@ function excerpt(text: string, max = 155): string {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { storySlug, chapterSlug } = await params;
-  const story = getStory(storySlug);
-  const chapter = story
-    ? getPublishedChapter(story, chapterSlug)
-    : undefined;
-  if (!story || !chapter) {
+  const content = await getReaderContent(storySlug, chapterSlug);
+  if (!content) {
     return { title: "Chapter not found" };
   }
+  const { story, chapter } = content;
   const firstParagraph = chapter.blocks.find(
     (block) => block.type === "paragraph",
   );
@@ -44,19 +39,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ReaderPage({ params }: Params) {
   const { storySlug, chapterSlug } = await params;
-  const story = getStory(storySlug);
-  if (!story) {
+  const content = await getReaderContent(storySlug, chapterSlug);
+  if (!content) {
     notFound();
   }
 
-  const chapter = getPublishedChapter(story, chapterSlug);
-  if (!chapter) {
-    notFound();
-  }
-
-  const chapters = getPublishedChapters(story);
+  const { story, chapter, chapters, previous, next } = content;
   const index = chapters.findIndex((item) => item.slug === chapterSlug);
-  const { previous, next } = getAdjacentChapters(story, chapterSlug);
   const words = countWords(chapter.blocks);
 
   return (

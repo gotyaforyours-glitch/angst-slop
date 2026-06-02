@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTag, type StoryStatus } from "@/lib/sample-content";
+import type { StoryStatus, Tag } from "@/lib/content";
 
 const STATUS_LABEL: Record<string, string> = {
   ongoing: "Ongoing",
@@ -18,24 +18,20 @@ export function StatusBadge({ status }: { status: StoryStatus }) {
 }
 
 type TagListProps = {
-  slugs: string[];
+  tags: Tag[];
   /** Render plain spans instead of links (links are the default). */
   asText?: boolean;
 };
 
-/** Resolve slugs to tags and render them, styling warnings in rose. */
-export function TagList({ slugs, asText = false }: TagListProps) {
-  const resolved = slugs
-    .map((slug) => getTag(slug))
-    .filter((tag): tag is NonNullable<typeof tag> => Boolean(tag));
-
-  if (resolved.length === 0) {
+/** Render tags, styling warnings in rose. */
+export function TagList({ tags, asText = false }: TagListProps) {
+  if (tags.length === 0) {
     return null;
   }
 
   return (
     <div className="tag-row">
-      {resolved.map((tag) => {
+      {tags.map((tag) => {
         const className = `tag${tag.kind === "warning" ? " tag-warning" : ""}`;
         if (asText) {
           return (

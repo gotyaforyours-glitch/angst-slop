@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { Chapter } from "@/lib/sample-content";
-import { countWords, formatDate, formatWordCount } from "@/lib/format";
+import { chapterWordCount, type Chapter } from "@/lib/content";
+import { formatDate, formatWordCount } from "@/lib/format";
 
 type ChapterListProps = {
   storySlug: string;
@@ -16,7 +16,7 @@ export function ChapterList({
   return (
     <div className="chapter-list">
       {chapters.map((chapter, index) => {
-        const words = countWords(chapter.blocks);
+        const words = chapterWordCount(chapter);
         const isCurrent = chapter.slug === currentSlug;
         return (
           <Link

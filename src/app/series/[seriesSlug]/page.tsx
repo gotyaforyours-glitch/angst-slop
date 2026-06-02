@@ -3,13 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
-import { getSeries, getStoriesBySeries } from "@/lib/sample-content";
+import { getSeriesContent } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ seriesSlug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { seriesSlug } = await params;
-  const series = getSeries(seriesSlug);
+  const series = await getSeriesContent(seriesSlug);
   if (!series) {
     return { title: "Series not found" };
   }
@@ -21,12 +23,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function SeriesPage({ params }: Params) {
   const { seriesSlug } = await params;
-  const series = getSeries(seriesSlug);
+  const series = await getSeriesContent(seriesSlug);
   if (!series) {
     notFound();
   }
 
-  const stories = getStoriesBySeries(seriesSlug);
+  const stories = series.stories;
 
   return (
     <main className="page-frame">

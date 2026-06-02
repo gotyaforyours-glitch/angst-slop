@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = publicMetadata({
   path: "/",
-  title: "Angst Slop",
+  title: "Unchi",
 });
 
 function revealStyle(index: number): CSSProperties {
@@ -31,11 +31,11 @@ export default async function HomePage() {
   return (
     <main className="page-frame">
       <section className="masthead reveal" style={revealStyle(0)}>
-        <h1 className="masthead-title">Stories about the quiet kinds of damage.</h1>
+        <h1 className="masthead-title">Small poop that writes.</h1>
         <p className="masthead-copy">
-          An archive of original angst fiction, written slowly and meant to be
-          read the same way. No accounts, no noise. Choose a story and stay a
-          while.
+          Unchi is a tiny archive of original stories, written slowly and kept
+          simple. No accounts, no comments, no noise: choose a chapter and stay
+          awhile.
         </p>
         <p className="masthead-stat">
           <span>

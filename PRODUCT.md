@@ -12,7 +12,7 @@ The single author uses a private CMS to create series, story metadata, covers, t
 
 ## Product Purpose
 
-Angst Slop is a custom fiction archive and authoring system. Public success means the archive is readable, indexable, calm, and easy to browse. Author success means publishing workflows stay controlled, drafts remain private, and story organization remains clear.
+Unchi is a custom fiction archive and authoring system. Public success means the archive is readable, indexable, calm, and easy to browse. Author success means publishing workflows stay controlled, drafts remain private, and story organization remains clear.
 
 ## Brand Personality
 

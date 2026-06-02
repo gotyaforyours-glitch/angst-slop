@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link className="brand" href="/">
             <FoldedMark className="brand-mark" />
             <span className="brand-text">
-              <span className="brand-name">Angst Slop</span>
+              <span className="brand-name">Unchi</span>
               <span className="brand-tag">Literary archive</span>
             </span>
           </Link>

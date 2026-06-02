@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const SITE_NAME = "Angst Slop";
+const SITE_NAME = "Unchi";
 const DEFAULT_DESCRIPTION =
-  "A quiet archive of original angst fiction. Browse by tag, follow ongoing serials or finished stories, and read long chapters in a calm, distraction-free reader.";
+  "Unchi is a tiny archive of original stories, written slowly and kept simple. Browse by tag, follow ongoing serials or finished stories, and read in a calm, distraction-free reader.";
 const DEFAULT_SITE_URL = "https://angst-slop.vercel.app";
 const DEFAULT_OG_IMAGE = "/opengraph-image";
 
@@ -41,10 +41,12 @@ export function publicMetadata({
 }: PublicMetadataOptions): Metadata {
   const imageUrl = absoluteUrl(image ?? DEFAULT_OG_IMAGE);
   const resolvedTitle = title ?? SITE_NAME;
+  const pageTitle =
+    resolvedTitle === SITE_NAME ? { absolute: SITE_NAME } : resolvedTitle;
   const url = absoluteUrl(path);
 
   return {
-    title: resolvedTitle,
+    title: pageTitle,
     description,
     alternates: {
       canonical: url,

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Angst Slop";
+export const alt = "Unchi";
 export const size = {
   width: 1200,
   height: 630,
@@ -60,7 +60,7 @@ export default function Image() {
                 lineHeight: 1,
               }}
             >
-              Angst Slop
+              Unchi
             </div>
             <div
               style={{
@@ -71,7 +71,7 @@ export default function Image() {
                 maxWidth: 760,
               }}
             >
-              Original angst fiction in a quiet, reader-first archive.
+              Tiny original fiction in a quiet, reader-first archive.
             </div>
           </div>
           <div

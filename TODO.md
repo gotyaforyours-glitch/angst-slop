@@ -397,8 +397,8 @@ Use a configured author session to verify the real `/admin` dashboard and align 
 - [x] Clerk sign-in no longer says `Sign in to Angst Slop`.
 - [x] Signed-out `/admin` still redirects to Clerk sign-in.
 - [x] Signed-in configured author reaches `/admin` without Convex `AUTHOR_REQUIRED` errors.
-- [ ] Signed-in configured author can browse dashboard, stories, series, tags, chapter queues, and a chapter editor without console errors.
-- [ ] Desktop and mobile screenshots are captured after the real author-session pass.
+- [x] Signed-in configured author can browse dashboard, stories, series, tags, chapter queues, and a chapter editor without functional console errors.
+- [x] Desktop and mobile screenshots are captured after the real author-session pass.
 
 #### Implementation notes
 
@@ -407,3 +407,173 @@ Use a configured author session to verify the real `/admin` dashboard and align 
 - Treat create/edit/publish/upload/reorder as write-risk unless disposable test content and cleanup are explicit.
 - Production signed-out `/admin` redirect was rechecked on 2026-06-02 and returns `307` to `/sign-in?redirect_url=...`.
 - Signed-in author dashboard access was confirmed after commit `446d115`; keep the remaining browse-and-screenshot pass HITL.
+- 2026-06-03 signed-in browse evidence lives in `test-results/ux-product-flow-audit-2026-06-03/`.
+
+### 17. Guard Published Chapter Status Actions
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: safe publishing lifecycle, author confidence
+
+#### What to build
+
+Prevent already published chapters from being accidentally re-published or moved back to scheduled from the normal editor panel. Add explicit UI state and mutation guards for allowed transitions.
+
+#### Acceptance criteria
+
+- [ ] Published chapters do not show an enabled `Schedule` action unless the author explicitly chooses a republish/reschedule flow.
+- [ ] `Publish now` is hidden or disabled for already published chapters, or requires an explicit confirmation that explains the timestamp/latest-update effect.
+- [ ] Convex rejects scheduling a published chapter unless the request uses the new explicit transition.
+- [ ] Playwright or unit coverage proves published chapter controls cannot silently change public availability.
+
+#### Implementation notes
+
+- Audit source paths: `src/components/cms/chapter-editor.tsx`, `src/components/cms/cms-workspace.tsx`, `convex/cms.ts`.
+- Evidence: `docs/ux-product-flow-audit-2026-06-03.md`.
+
+### 18. Add Client-Side Chapter Draft Validation
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: chapter drafting, author workflow, error recovery
+
+#### What to build
+
+Validate chapter title, slug, and editor content before calling Convex. Render field-level errors with plain copy and keep raw Convex errors out of the main author workflow.
+
+#### Acceptance criteria
+
+- [ ] Blank `Save draft` on a new chapter does not call `cms:upsertChapterDraft`.
+- [ ] Missing title and slug show field-level errors.
+- [ ] Slug format conflicts and required errors use author-facing copy.
+- [ ] Error messages are connected with `aria-describedby` or `role="alert"`.
+- [ ] Test coverage covers blank new-chapter save and invalid slug.
+
+#### Implementation notes
+
+- Current audit reproduced raw `SLUG_REQUIRED` on `/admin/stories/test/chapters/new`.
+
+### 19. Preserve Content Warnings On Featured Direct-Start Cards
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: informed reader choices, public discovery
+
+#### What to build
+
+Make homepage featured cards show warning tags when a direct chapter link is present, or route warned stories through the story hub before reading.
+
+#### Acceptance criteria
+
+- [ ] Featured cards for warned stories expose the same warning labels readers need before clicking `Start reading`.
+- [ ] Direct `Start reading` remains available only when warning context is visible nearby, or changes to a story-hub action.
+- [ ] Public Playwright coverage catches warning visibility on the homepage.
+
+#### Implementation notes
+
+- Current `FeaturedCard` renders `story.tags` but not `story.warnings`.
+
+### 20. Clarify Scheduled Chapter Time And Editing State
+
+- Type: AFK
+- Blocked by: 17. Guard Published Chapter Status Actions
+- User stories covered: scheduled publishing, author confidence
+
+#### What to build
+
+Show exact scheduled date and time in queues and the chapter editor, prefill the schedule input for scheduled chapters, and label the timezone.
+
+#### Acceptance criteria
+
+- [ ] Scheduled chapter rows include time, not only date.
+- [ ] Chapter editor shows current scheduled time for scheduled chapters.
+- [ ] Timezone is explicit.
+- [ ] Tests cover formatting and editor prefill for scheduled chapters.
+
+#### Implementation notes
+
+- Current `formatDate()` is date-only UTC; add a scheduling-specific formatter instead of changing every public date.
+
+### 21. Raise Admin Touch Targets And Error Accessibility
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: mobile CMS usability, keyboard-accessible authoring
+
+#### What to build
+
+Bring important admin controls to mobile-safe target sizes and connect form/editor errors to fields and assistive-tech announcements.
+
+#### Acceptance criteria
+
+- [ ] Chapter reorder handle is at least 44x44 on coarse-pointer/mobile layouts.
+- [ ] Editor toolbar buttons are at least 44x44 on coarse-pointer/mobile layouts.
+- [ ] Compact row action buttons remain easy to tap without causing horizontal overflow.
+- [ ] Story, series, tag, and chapter errors use IDs plus `aria-describedby` or alert/status roles.
+- [ ] Responsive Playwright coverage checks these controls on 390px mobile.
+
+#### Implementation notes
+
+- The 2026-06-03 audit found 30x30 reorder handles and 32-34px editor tools.
+
+### 22. Scope Reader Progress And Scene Break Semantics To Prose
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: distraction-free reader, accessible reading
+
+#### What to build
+
+Measure reading progress against the chapter/prose region and expose scene breaks to assistive technology without changing the visual dots.
+
+#### Acceptance criteria
+
+- [ ] Progress reaches 100% at the end of the chapter prose, not after footer/navigation chrome.
+- [ ] Reader progress remains correct on mobile.
+- [ ] Scene breaks are announced as separators or equivalent accessible text.
+- [ ] Playwright coverage verifies progress behavior and scene-break DOM semantics.
+
+#### Implementation notes
+
+- Current `ReaderProgress` uses `documentElement.scrollHeight`.
+
+### 23. Decide Partial Convex Public Fallback Behavior
+
+- Type: HITL
+- Blocked by: None
+- User stories covered: public archive reliability, deployment readiness
+
+#### What to build
+
+Choose whether partially seeded Convex deployments should keep sample content until a public story exists or show an intentional empty archive state. Implement the chosen boundary.
+
+#### Acceptance criteria
+
+- [ ] Product decision documented: sample fallback policy for tags/series-without-public-stories.
+- [ ] Public routes behave consistently for empty, partial, and populated Convex archives.
+- [ ] Tests cover the chosen partial-data behavior.
+
+#### Implementation notes
+
+- Current fallback triggers only when tags, series, and stories are all empty.
+
+### 24. Split Heavy CMS/Public Queries For Scale
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: mobile performance, author dashboard reliability
+
+#### What to build
+
+Reduce full-archive/full-dashboard reads on routes that only need metadata, counts, or a single chapter.
+
+#### Acceptance criteria
+
+- [ ] Public reader query fetches only the requested chapter blocks plus navigation metadata.
+- [ ] CMS nav does not duplicate a full dashboard query just to render counts/navigation.
+- [ ] Dashboard/list routes do not fetch every chapter block unless needed by the editor.
+- [ ] Tests or query-level checks cover the split data contracts.
+
+#### Implementation notes
+
+- Source audit found public and CMS queries collecting more data than the current route needs.

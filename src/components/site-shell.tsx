@@ -10,7 +10,13 @@ import { isClerkRuntimeUsable } from "@/lib/cms-env";
  * main content slot, and the footer. Shared by the public route group and the
  * global not-found page so a 404 keeps the same frame as the rest of the site.
  */
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  children,
+  showAuth = true,
+}: {
+  children: React.ReactNode;
+  showAuth?: boolean;
+}) {
   return (
     <div className="site-shell">
       <header className="site-header">
@@ -24,7 +30,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="site-header-actions">
             <SiteNav />
-            <AuthNav />
+            {showAuth ? <AuthNav /> : null}
           </div>
         </div>
       </header>

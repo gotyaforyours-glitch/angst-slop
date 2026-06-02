@@ -30,6 +30,13 @@ test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   );
 });
 
+test("favicon route does not hit the not-found auth shell", async ({ request }) => {
+  const response = await request.get("/favicon.ico");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 test("mobile reader layout remains readable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/stories/all-the-rooms-stay-cold/chapters/the-kitchen-light");

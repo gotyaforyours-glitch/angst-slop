@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/empty-state";
 
 export default function NotFound() {
   return (
-    <SiteShell>
+    <SiteShell showAuth={false}>
       <main className="not-found-frame">
         <EmptyState
           title="We couldn't find that page"

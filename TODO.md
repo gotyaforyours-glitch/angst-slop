@@ -346,12 +346,12 @@ Prepare the app for production deployment on Vercel with Convex and Clerk enviro
 
 - [x] Vercel project is configured.
 - [x] Convex deployment is configured.
-- [ ] Clerk deployment is configured.
+- [x] Clerk deployment is configured.
 - [x] Environment variable checklist is documented.
 - [x] Production build succeeds.
-- [ ] Public homepage works on the deployed URL.
-- [ ] Public reader page works on the deployed URL.
-- [ ] CMS login works on the deployed URL.
+- [x] Public homepage works on the deployed URL.
+- [x] Public reader page works on the deployed URL.
+- [x] CMS login works on the deployed URL.
 
 #### Implementation notes
 

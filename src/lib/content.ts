@@ -108,6 +108,10 @@ function sampleArchive(): PublicArchive {
   };
 }
 
+function isEmptyArchive(archive: PublicArchive) {
+  return archive.tags.length === 0 && archive.series.length === 0 && archive.stories.length === 0;
+}
+
 export const getPublicArchive = cache(async (): Promise<PublicArchive> => {
   const convex = createConvexClient();
   if (!convex) {
@@ -115,6 +119,10 @@ export const getPublicArchive = cache(async (): Promise<PublicArchive> => {
   }
 
   const archive = await convex.query(getArchiveRef, {});
+  if (isEmptyArchive(archive)) {
+    return sampleArchive();
+  }
+
   return { ...archive, source: "convex" };
 });
 
@@ -204,7 +212,15 @@ export const getReaderContent = cache(
   async (storySlug: string, chapterSlug: string): Promise<ReaderContent | null> => {
     const convex = createConvexClient();
     if (convex) {
-      return convex.query(getReaderRef, { storySlug, chapterSlug });
+      const reader = await convex.query(getReaderRef, { storySlug, chapterSlug });
+      if (reader) {
+        return reader;
+      }
+
+      const archive = await convex.query(getArchiveRef, {});
+      if (!isEmptyArchive(archive)) {
+        return null;
+      }
     }
 
     const story = getSamplePublishedStories()

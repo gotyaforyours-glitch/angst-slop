@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 const SITE_NAME = "Unchi";
 const DEFAULT_DESCRIPTION =
-  "Unchi is a tiny archive of original stories, written slowly and kept simple. Browse by tag, follow ongoing serials or finished stories, and read in a calm, distraction-free reader.";
-const DEFAULT_SITE_URL = "https://angst-slop.vercel.app";
+  "Unchi is a tiny dump for adult angst erotica: BL, cucking, threesomes, and other bad ideas with feelings. Come for the mess, stay for the damage.";
+const DEFAULT_SITE_URL = "https://unchi.pattysunfish.cc";
 const DEFAULT_OG_IMAGE = "/opengraph-image";
 
 type PublicMetadataOptions = {

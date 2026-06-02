@@ -33,9 +33,9 @@ export default async function HomePage() {
       <section className="masthead reveal" style={revealStyle(0)}>
         <h1 className="masthead-title">Small poop that writes.</h1>
         <p className="masthead-copy">
-          Unchi is a tiny archive of original stories, written slowly and kept
-          simple. No accounts, no comments, no noise: choose a chapter and stay
-          awhile.
+          Unchi is a tiny dump for adult angst erotica: BL, cucking,
+          threesomes, and other bad ideas that somehow have feelings. Come for
+          the mess, stay for the damage.
         </p>
         <p className="masthead-stat">
           <span>

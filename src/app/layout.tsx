@@ -7,11 +7,11 @@ import { siteOrigin } from "@/lib/metadata";
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
-    default: "Unchi - A tiny archive of original fiction",
+    default: "Unchi - Adult angst erotica archive",
     template: "%s - Unchi",
   },
   description:
-    "Unchi is a tiny archive of original stories, written slowly and kept simple. Browse by tag, follow ongoing serials or finished stories, and read in a calm, distraction-free reader.",
+    "Unchi is a tiny dump for adult angst erotica: BL, cucking, threesomes, and other bad ideas with feelings. Come for the mess, stay for the damage.",
   applicationName: "Unchi",
 };
 

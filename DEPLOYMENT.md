@@ -32,7 +32,7 @@ Reference docs:
 
 Set these in local `.env.local` and in Vercel Production/Preview as needed:
 
-- `NEXT_PUBLIC_SITE_URL`: public origin, for example `https://angst.example.com`.
+- `NEXT_PUBLIC_SITE_URL`: public origin, currently `https://unchi.pattysunfish.cc`.
 - `NEXT_PUBLIC_CONVEX_URL`: Convex deployment URL.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk publishable key.
 - `CLERK_SECRET_KEY`: Clerk secret key.

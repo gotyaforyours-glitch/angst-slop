@@ -71,7 +71,7 @@ export default function Image() {
                 maxWidth: 760,
               }}
             >
-              Tiny original fiction in a quiet, reader-first archive.
+              Adult angst erotica, neatly filed and emotionally unwell.
             </div>
           </div>
           <div

@@ -15,8 +15,9 @@ export function SiteFooter() {
         <div className="footer-block">
           <span className="footer-name">Unchi</span>
           <p className="footer-note">
-            A tiny archive of original stories. No accounts, no comments, no
-            ratings. Only the words and the time it takes to read them.
+            A tiny dump of adult angst erotica. No accounts, no comments, no
+            ratings. Just BL, cucking, threesomes, and feelings with poor
+            boundaries.
           </p>
         </div>
         <nav className="footer-nav" aria-label="Archive sections">

@@ -50,3 +50,4 @@
 - Audited the admin workspace UX and tightened responsive row lists with compact labels, earlier tablet collapse, visible sortable chapter status, and safer slug prefix truncation.
 - Added admin responsive Playwright regression coverage and localized Clerk auth titles to the Unchi brand.
 - Added more breathing room to CMS form sections so legends, dividers, fields, toggles, and cover controls group more clearly.
+- Tightened CMS story/chapter alignment so manage actions, editor controls, and publishing panels stay readable across desktop and mobile widths.

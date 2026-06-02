@@ -1,6 +1,6 @@
 # Deployment Setup
 
-Repository-side status: Vercel project linked; production deployment still needs Convex and Clerk credentials outside the source tree.
+Repository-side status: Vercel and Convex projects linked; production deployment still needs Clerk production auth and author allowlist outside the source tree.
 
 ## Required Services
 
@@ -21,6 +21,10 @@ Reference docs:
 - Vercel project: `nhat-pham-hongs-projects/angst-slop`.
 - Local Vercel link: configured through `.vercel/project.json`, which is intentionally gitignored.
 - Build command: source-controlled in `vercel.json` so Vercel deploys Convex before running the Next.js build.
+- Convex project: `hong-nhat-pham/angst-slop`.
+- Convex deployments: dev and production are provisioned; production schema and functions are deployed.
+- Convex env: `CLERK_JWT_ISSUER_DOMAIN` is set. Author allowlist remains pending until the author account exists in Clerk.
+- Vercel env: production `CONVEX_DEPLOY_KEY` is set as a sensitive variable.
 - Git integration: pending because this checkout does not currently have a git remote.
 
 ## Environment Checklist
@@ -55,10 +59,11 @@ Also set these Convex deployment environment variables in each Convex deployment
 
 ## Convex
 
-1. Run `npx convex dev` locally after `.env.local` is set.
-2. In Convex dashboard, set `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist for dev and production deployments.
-3. Run `npx convex deploy` once production env values are ready.
-4. Generate a production deploy key and add it to Vercel as `CONVEX_DEPLOY_KEY`.
+1. Run `npx convex dev` locally after `.env.local` is set. Done for this checkout.
+2. Set `CLERK_JWT_ISSUER_DOMAIN` on dev and production deployments. Done.
+3. Set `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL` on dev and production deployments after the author signs in through Clerk.
+4. Run `npx convex deploy` once production env values are ready. Done for schema/functions.
+5. Generate a production deploy key and add it to Vercel as `CONVEX_DEPLOY_KEY`. Done for Vercel Production.
 
 ## Vercel
 

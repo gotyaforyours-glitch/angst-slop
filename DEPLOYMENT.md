@@ -1,13 +1,13 @@
 # Deployment Setup
 
-Repository-side status: Vercel and Convex projects linked. Convex production is configured; Clerk production auth is pending an owned domain and DNS records.
+Repository-side status: Vercel, Convex, and Clerk production auth are configured. Clerk production uses the owned domain `pattysunfish.cc`; the public app is deployed at `https://unchi.pattysunfish.cc`.
 
 ## Required Services
 
 - Convex project with development and production deployments.
 - Clerk application with the Convex integration activated.
 - Vercel project connected to the Git repository.
-- Custom production domain for Clerk production auth. Clerk production deploy rejects provider domains such as `*.vercel.app`.
+- Custom production domain for Clerk production auth. Clerk production deploy rejects provider domains such as `*.vercel.app`. Current Clerk production domain: `pattysunfish.cc`.
 
 Reference docs:
 
@@ -24,8 +24,8 @@ Reference docs:
 - Convex project: `hong-nhat-pham/angst-slop`.
 - Convex deployments: dev and production are provisioned; production schema and functions are deployed.
 - Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist are set.
-- Vercel env: production `CONVEX_DEPLOY_KEY`, development Clerk variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
-- Admin auth: `/admin` intentionally shows the setup gate on Vercel Production while Clerk only has development keys. Replace the Vercel Clerk env values with production keys after `clerk deploy` succeeds on an owned domain.
+- Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
+- Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
 
 ## Environment Checklist
@@ -36,7 +36,7 @@ Set these in local `.env.local` and in Vercel Production/Preview as needed:
 - `NEXT_PUBLIC_CONVEX_URL`: Convex deployment URL.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk publishable key.
 - `CLERK_SECRET_KEY`: Clerk secret key.
-- `CLERK_JWT_ISSUER_DOMAIN`: Clerk Frontend API URL, for example `https://verb-noun-00.clerk.accounts.dev` in dev or `https://clerk.example.com` in production.
+- `CLERK_JWT_ISSUER_DOMAIN`: Clerk Frontend API URL, currently `https://clerk.pattysunfish.cc` in production.
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL`: `/sign-in`.
 - `NEXT_PUBLIC_CLERK_SIGN_UP_URL`: `/sign-up`.
 - `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`: `/`.
@@ -62,7 +62,7 @@ Also set these Convex deployment environment variables in each Convex deployment
 
 1. Run `npx convex dev` locally after `.env.local` is set. Done for this checkout.
 2. Set `CLERK_JWT_ISSUER_DOMAIN` on dev and production deployments. Done.
-3. Set `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL` on dev and production deployments after the author signs in through Clerk.
+3. Set `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL` on dev and production deployments. Done with email allowlisting for production.
 4. Run `npx convex deploy` once production env values are ready. Done for schema/functions.
 5. Generate a production deploy key and add it to Vercel as `CONVEX_DEPLOY_KEY`. Done for Vercel Production.
 

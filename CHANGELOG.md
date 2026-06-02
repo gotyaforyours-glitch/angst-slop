@@ -31,3 +31,4 @@
 - Added Clerk environment values and the author allowlist for live auth setup.
 - Blocked Clerk development-mode auth on Vercel Production so `/admin` shows a stable setup gate instead of a broken sign-in surface.
 - Kept the public `Login` control visible when Clerk production auth is not ready by routing it to the admin setup gate.
+- Deployed Clerk production auth on `pattysunfish.cc`, updated Vercel and Convex production env values, and verified `/admin` redirects to production Clerk sign-in on `unchi.pattysunfish.cc`.

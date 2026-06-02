@@ -2,7 +2,18 @@
 
 Last updated: 2026-06-02
 
-## Current Unresolved Error
+## Status
+
+Resolved. The signed-in author confirmed that `https://unchi.pattysunfish.cc/admin` loaded the dashboard after commit `446d115`.
+
+Final working state:
+
+- `/admin` renders the admin shell and dashboard.
+- `POST /api/admin/convex-token` mints Clerk's standard `convex` JWT template.
+- If production Clerk reports that the `convex` template is missing, the token route creates the standard template and retries.
+- Convex uses Clerk's standard OIDC config with `applicationID: "convex"`.
+
+## Error Timeline
 
 Production URL: `https://unchi.pattysunfish.cc/admin`
 
@@ -64,6 +75,13 @@ This means the token handoff reached Convex and Convex recognized a user, but th
    - The query failed with `AUTHOR_REQUIRED`, so the session-token fallback moved the app past authentication but failed author authorization.
    - Local Clerk's existing `convex` JWT template includes `aud`, `email`, `name`, and `picture` claims. The production fix should restore that standard template path instead of relying on the normal session JWT.
 
+8. Commit `446d115` - `Create missing Clerk Convex JWT template`.
+   - Restored Convex auth config to Clerk's standard `domain` plus `applicationID: "convex"` setup.
+   - Changed the token route to create Clerk's standard `convex` JWT template when production reports it missing, then retry token minting.
+   - Removed the normal session-token fallback that caused Convex author authorization to fail.
+   - Production deploy confirmed Convex pushed to `kindred-raccoon-222.convex.cloud`.
+   - Signed-in author confirmed the admin dashboard loads.
+
 ## Verification Already Run
 
 Local verification after `159e199`:
@@ -76,15 +94,33 @@ npm run build
 npm run test:e2e
 ```
 
-Live verification after `159e199`:
+Live verification after `159e199` and before the final fix:
 
 - `https://unchi.pattysunfish.cc` aliases to deployment `angst-slop-9ns0wxs6i-nhat-pham-hongs-projects.vercel.app`.
 - Signed-out `HEAD /admin` returns `307` to `/sign-in`.
 - Signed-out `POST /api/admin/convex-token` returns `401 {"error":"AUTH_REQUIRED"}`.
 - Recent Vercel logs no longer show the old `/api/admin/convex-token` 500.
 
-## Next Debugging Steps
+Local verification after `446d115`:
 
-- Capture the signed-in browser console and network error for `/admin`; the current screen is the global client/page error boundary, not the earlier Convex unauthenticated fallback.
-- Check Convex logs for authenticated `cms:getDashboard` failures, especially `AUTH_REQUIRED`, `AUTHOR_REQUIRED`, or Clerk JWT template validation issues.
+```sh
+npm run test
+npm run typecheck
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+Live verification after `446d115`:
+
+- Production Vercel deploy `angst-slop-832mwp97w-nhat-pham-hongs-projects.vercel.app` reached `Ready`.
+- Convex production deploy completed for `kindred-raccoon-222.convex.cloud`.
+- Signed-out `HEAD /admin` still redirects to `/sign-in`.
+- Signed-out `POST /api/admin/convex-token` still returns `401 {"error":"AUTH_REQUIRED"}`.
+- Signed-in author confirmed the dashboard loads.
+
+## Future Debugging Steps
+
+- If `/admin` regresses, check Vercel logs for `/api/admin/convex-token` and Convex logs for `cms:getDashboard`.
+- Distinguish token-route failures from Convex query failures. A token-route failure appears in Vercel logs; a query authorization failure appears in Convex logs.
 - If browser access remains opaque, add a temporary redacted admin diagnostics endpoint or client error boundary logging that reports auth/query status without exposing JWTs.

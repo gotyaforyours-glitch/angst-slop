@@ -1,6 +1,6 @@
 # Deployment Setup
 
-Repository-side status: Vercel and Convex projects linked; production deployment still needs Clerk production auth and author allowlist outside the source tree.
+Repository-side status: Vercel and Convex projects linked; production Clerk auth and the author allowlist are configured outside the source tree.
 
 ## Required Services
 
@@ -23,9 +23,9 @@ Reference docs:
 - Build command: source-controlled in `vercel.json` so Vercel deploys Convex before running the Next.js build.
 - Convex project: `hong-nhat-pham/angst-slop`.
 - Convex deployments: dev and production are provisioned; production schema and functions are deployed.
-- Convex env: `CLERK_JWT_ISSUER_DOMAIN` is set. Author allowlist remains pending until the author account exists in Clerk.
-- Vercel env: production `CONVEX_DEPLOY_KEY` is set as a sensitive variable.
-- Git integration: pending because this checkout does not currently have a git remote.
+- Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author allowlist are set.
+- Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk variables, auth redirects, site URL, and the author allowlist are set as sensitive variables.
+- Git integration: connected to GitHub; pushes to `main` create production deployments.
 
 ## Environment Checklist
 

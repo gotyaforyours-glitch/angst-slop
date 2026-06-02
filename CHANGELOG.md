@@ -26,3 +26,4 @@
 - Configured the Vercel project link and added source-controlled Vercel build settings for Convex-backed production builds.
 - Provisioned Convex dev and production deployments, deployed the production schema/functions, and added the Convex production deploy key to Vercel.
 - Connected the GitHub repository to Vercel so pushes to `main` trigger production deployments.
+- Configured production Clerk auth and the author allowlist so the live admin workspace can leave the setup gate.

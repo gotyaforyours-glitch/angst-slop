@@ -6,6 +6,7 @@ import { FoldedMark } from "@/components/icons";
 import { IconExternal } from "@/components/cms/cms-icons";
 import { CmsNavLive } from "@/components/cms/cms-nav-live";
 import { ConvexProvider } from "@/components/convex-provider";
+import { isAllowedCmsAuthor } from "@/lib/cms-auth";
 import { getCmsSetupStatus } from "@/lib/cms-env";
 
 export const metadata: Metadata = {
@@ -28,16 +29,14 @@ export default async function CmsLayout({
     return session.redirectToSignIn({ returnBackUrl: "/admin" });
   }
 
-  if (setup.authorIds.length > 0 && !setup.authorIds.includes(session.userId)) {
-    notFound();
+  let email: string | undefined;
+  if (!setup.authorIds.includes(session.userId) && setup.authorEmails.length > 0) {
+    const user = await currentUser();
+    email = user?.primaryEmailAddress?.emailAddress;
   }
 
-  if (setup.authorEmails.length > 0 && setup.authorIds.length === 0) {
-    const user = await currentUser();
-    const email = user?.primaryEmailAddress?.emailAddress.toLowerCase();
-    if (!email || !setup.authorEmails.includes(email)) {
-      notFound();
-    }
+  if (!isAllowedCmsAuthor({ userId: session.userId, email }, setup)) {
+    notFound();
   }
 
   return (

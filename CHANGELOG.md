@@ -35,3 +35,4 @@
 - Deployed Clerk production auth on `pattysunfish.cc`, updated Vercel and Convex production env values, and verified `/admin` redirects to production Clerk sign-in on `unchi.pattysunfish.cc`.
 - Added an explicit signed-in `Workspace` link and made public `Login` return to `/admin`.
 - Added the Clerk subject ID to the production author allowlist so Convex CMS queries authorize the signed-in author after `/admin` renders.
+- Fixed the admin server guard so the configured author ID and author email are both accepted when both are present.

@@ -28,3 +28,4 @@
 - Connected the GitHub repository to Vercel so pushes to `main` trigger production deployments.
 - Added Clerk environment values and the author allowlist for live auth setup.
 - Blocked Clerk development-mode auth on Vercel Production so `/admin` shows a stable setup gate instead of a broken sign-in surface.
+- Kept the public `Login` control visible when Clerk production auth is not ready by routing it to the admin setup gate.

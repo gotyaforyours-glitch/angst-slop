@@ -38,7 +38,13 @@ export default SiteShell;
 
 function AuthNav() {
   if (!isClerkRuntimeUsable()) {
-    return null;
+    return (
+      <div className="auth-nav" aria-label="Account">
+        <Link className="nav-link auth-action is-primary" href="/admin">
+          Login
+        </Link>
+      </div>
+    );
   }
 
   return (

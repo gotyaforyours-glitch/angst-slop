@@ -44,6 +44,33 @@ describe("issueCmsConvexToken", () => {
     expect(result).toEqual({ status: 200, token: "convex.jwt" });
   });
 
+  it("falls back to the Clerk session token when the convex template is missing", async () => {
+    const getToken = vi
+      .fn()
+      .mockRejectedValueOnce({
+        clerkError: true,
+        status: 404,
+        errors: [
+          {
+            code: "resource_not_found",
+            message: "JWT template not found",
+            longMessage: "No JWT template exists with name: convex",
+          },
+        ],
+      })
+      .mockResolvedValueOnce("session.jwt");
+
+    const result = await issueCmsConvexToken({
+      userId: "user_author",
+      getToken,
+      setup: readySetup,
+    });
+
+    expect(getToken).toHaveBeenNthCalledWith(1, { template: "convex" });
+    expect(getToken).toHaveBeenNthCalledWith(2);
+    expect(result).toEqual({ status: 200, token: "session.jwt" });
+  });
+
   it("accepts the configured author email when the subject differs", async () => {
     const result = await issueCmsConvexToken({
       userId: "user_new",

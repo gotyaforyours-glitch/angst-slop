@@ -44,3 +44,4 @@
 - Moved CMS Convex token minting behind a same-origin server route so a signed-in author session can recover when browser-side Clerk token refresh does not hand Convex the author JWT.
 - Kept the CMS rail visible after server-side author auth and retried the Convex token handoff before showing the unavailable state.
 - Removed the client-side Clerk auth gate from the admin Convex provider so server-authorized sessions always request the same-origin Convex JWT.
+- Added a Clerk session-token fallback for production CMS Convex auth when the Clerk `convex` JWT template is missing.

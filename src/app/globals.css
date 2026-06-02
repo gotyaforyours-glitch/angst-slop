@@ -228,6 +228,7 @@ svg {
   border: 0;
   background: transparent;
   cursor: pointer;
+  font-family: var(--font-display);
 }
 
 .auth-action.is-primary {

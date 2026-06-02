@@ -22,3 +22,4 @@
 - Added deployment setup documentation, expanded auth environment examples, and unit coverage for CMS setup detection.
 - Initialized Clerk with the project app, added sign-in/sign-up routes and public auth controls, and preserved the account-free public archive while guarding `/admin`.
 - Simplified the public auth controls to a single `Login` action for the one-author setup while leaving signup and recovery inside Clerk's login flow.
+- Switched the public `Login` control to the archive's serif display type.

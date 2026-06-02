@@ -1797,6 +1797,14 @@ a.tag-warning:hover {
   max-width: 880px;
 }
 
+.cms-content-chapter-form {
+  padding-top: clamp(14px, 2vw, 22px);
+}
+
+.cms-content-chapter-form .cms-topbar {
+  margin-bottom: 10px;
+}
+
 .cms-setup-shell {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2919,7 +2927,7 @@ a.tag-warning:hover {
 /* Side panel: status, schedule, publishing actions */
 .cms-editor-side {
   position: sticky;
-  top: 72px;
+  top: 16px;
   display: grid;
   gap: 16px;
   align-self: start;

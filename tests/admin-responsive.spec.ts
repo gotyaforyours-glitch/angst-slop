@@ -33,7 +33,30 @@ async function loadAdminFixture(page: Page) {
             </nav>
           </aside>
           <main class="cms-main">
-            <div class="cms-content">
+            <div class="cms-content cms-content-chapter-form">
+              <div class="cms-topbar">
+                <div class="cms-topbar-titles">
+                  <nav class="cms-eyebrow" aria-label="Breadcrumb">
+                    <a href="#">Stories</a>
+                    <span class="cms-eyebrow-sep" aria-hidden="true">/</span>
+                    <a href="#">Test</a>
+                    <span class="cms-eyebrow-sep" aria-hidden="true">/</span>
+                    <a href="#">Chapters</a>
+                  </nav>
+                  <h1 class="cms-topbar-title">Edit chapter</h1>
+                </div>
+              </div>
+              <div class="cms-editor" data-testid="chapter-editor">
+                <div class="cms-editor-main">
+                  <div class="cms-editor-meta" data-testid="chapter-fields">
+                    <div class="cms-field">
+                      <label class="cms-label">Chapter title</label>
+                      <input class="cms-input" value="Hello world" />
+                    </div>
+                  </div>
+                </div>
+                <aside class="cms-editor-side" aria-label="Publishing"></aside>
+              </div>
               <div class="cms-rows cms-rows--stories" data-testid="story-list">
                 <div class="cms-rows__head">
                   <span>Story</span>
@@ -213,4 +236,21 @@ test("chapter editor toolbar sits at surface top without covering prose", async 
   expect(proseBox!.y).toBeGreaterThanOrEqual(
     toolbarBox!.y + toolbarBox!.height - 1,
   );
+});
+
+test("chapter form starts close to the title and side panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 768 });
+  await loadAdminFixture(page);
+
+  const topbarBox = await page.locator(".cms-topbar").boundingBox();
+  const fieldsBox = await page.getByTestId("chapter-fields").boundingBox();
+  const sideBox = await page.locator(".cms-editor-side").boundingBox();
+
+  expect(topbarBox).not.toBeNull();
+  expect(fieldsBox).not.toBeNull();
+  expect(sideBox).not.toBeNull();
+  expect(fieldsBox!.y - (topbarBox!.y + topbarBox!.height)).toBeLessThanOrEqual(
+    12,
+  );
+  expect(Math.abs(sideBox!.y - fieldsBox!.y)).toBeLessThanOrEqual(1);
 });

@@ -697,7 +697,7 @@ function ChapterFormView({
       };
 
   return (
-    <div className="cms-content">
+    <div className="cms-content cms-content-chapter-form">
       <CmsTopbar
         title={chapter ? "Edit chapter" : "New chapter"}
         crumbs={[

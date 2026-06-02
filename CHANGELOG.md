@@ -52,3 +52,4 @@
 - Added more breathing room to CMS form sections so legends, dividers, fields, toggles, and cover controls group more clearly.
 - Tightened CMS story/chapter alignment so manage actions, editor controls, and publishing panels stay readable across desktop and mobile widths.
 - Fixed the chapter editor toolbar so it sits at the top of the writing surface instead of overlapping prose.
+- Reduced awkward spacing on chapter edit pages so the title, fields, and publishing panel sit together more naturally.

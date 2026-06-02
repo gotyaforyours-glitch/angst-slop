@@ -15,7 +15,15 @@ Reload to try again, or go back.
 
 The admin rail is no longer visible in this state. The screenshot was reported after the Clerk session-token fallback was deployed.
 
-Recent Vercel logs around 22:18-22:20 ICT show `GET /admin`, admin subroute prefetches, and `POST /api/admin/convex-token` as info-level requests. No server-side 500 appeared in that fetched window. This suggests the earlier token-route crash is fixed and the new issue is likely a client-side render/runtime error or a Convex-authenticated query failure after token handoff.
+Recent Vercel logs around 22:18-22:20 ICT show `GET /admin`, admin subroute prefetches, and `POST /api/admin/convex-token` as info-level requests. No server-side 500 appeared in that fetched window.
+
+Production Convex logs then showed authenticated `cms:getDashboard` calls failing with:
+
+```text
+AUTHOR_REQUIRED: signed-in user is not the configured author.
+```
+
+This means the token handoff reached Convex and Convex recognized a user, but the session-token fallback did not provide an identity that matched the configured author allowlist.
 
 ## What Was Tried
 
@@ -50,6 +58,12 @@ Recent Vercel logs around 22:18-22:20 ICT show `GET /admin`, admin subroute pref
    - CMS Convex functions still enforce `ANGST_SLOP_AUTHOR_CLERK_USER_ID` / `ANGST_SLOP_AUTHOR_EMAIL`.
    - Production deploy confirmed Convex pushed to `kindred-raccoon-222.convex.cloud`.
 
+7. Follow-up finding after `159e199`.
+   - Vercel token-route 500s stopped.
+   - Convex `cms:getDashboard` began running with `identityType: "user"`.
+   - The query failed with `AUTHOR_REQUIRED`, so the session-token fallback moved the app past authentication but failed author authorization.
+   - Local Clerk's existing `convex` JWT template includes `aud`, `email`, `name`, and `picture` claims. The production fix should restore that standard template path instead of relying on the normal session JWT.
+
 ## Verification Already Run
 
 Local verification after `159e199`:
@@ -72,5 +86,5 @@ Live verification after `159e199`:
 ## Next Debugging Steps
 
 - Capture the signed-in browser console and network error for `/admin`; the current screen is the global client/page error boundary, not the earlier Convex unauthenticated fallback.
-- Check Convex logs for authenticated `cms:getDashboard` failures, especially `AUTH_REQUIRED`, `AUTHOR_REQUIRED`, or Custom JWT validation issues.
+- Check Convex logs for authenticated `cms:getDashboard` failures, especially `AUTH_REQUIRED`, `AUTHOR_REQUIRED`, or Clerk JWT template validation issues.
 - If browser access remains opaque, add a temporary redacted admin diagnostics endpoint or client error boundary logging that reports auth/query status without exposing JWTs.

@@ -8,10 +8,8 @@ if (!clerkIssuerDomain) {
 export default {
   providers: [
     {
-      type: "customJwt",
-      issuer: clerkIssuerDomain,
-      jwks: `${clerkIssuerDomain}/.well-known/jwks.json`,
-      algorithm: "RS256",
+      domain: clerkIssuerDomain,
+      applicationID: "convex",
     },
   ],
 } satisfies AuthConfig;

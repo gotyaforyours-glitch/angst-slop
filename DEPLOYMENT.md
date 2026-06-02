@@ -5,8 +5,8 @@ Repository-side status: Vercel, Convex, and Clerk production auth are configured
 ## Required Services
 
 - Convex project with development and production deployments.
-- Clerk application with production auth configured; activate the Convex integration when the dashboard supports it.
-- Optional Clerk JWT template named `convex` with `aud: "convex"`. The CMS token route prefers it, but Convex is configured as a Clerk Custom JWT provider so it can fall back to Clerk's normal session JWT when the production Clerk instance has not activated the Convex integration template.
+- Clerk application with production auth configured.
+- Clerk JWT template named `convex` with `aud: "convex"` and standard user claims. The CMS token route can create the standard Convex template once if production Clerk reports it is missing.
 - Vercel project connected to the Git repository.
 - Custom production domain for Clerk production auth. Clerk production deploy rejects provider domains such as `*.vercel.app`. Current Clerk production domain: `pattysunfish.cc`.
 
@@ -27,7 +27,7 @@ Reference docs:
 - Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author email/user-id allowlist are set.
 - Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author email/user-id allowlist are set as sensitive variables.
 - Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist.
-- Convex CMS auth: `/api/admin/convex-token` mints Clerk's `convex` JWT template for the signed-in configured author when available, then falls back to a normal Clerk session JWT if Clerk reports that the template is missing. Convex validates the Clerk issuer and JWKS through its Custom JWT provider, and each CMS query/mutation still enforces the configured author ID/email allowlist.
+- Convex CMS auth: `/api/admin/convex-token` mints Clerk's `convex` JWT template for the signed-in configured author. If production Clerk reports that the template is missing, the route creates the standard Convex template and retries token minting. Each CMS query/mutation still enforces the configured author ID/email allowlist.
 - Empty content fallback: if the configured Convex deployment has no tags, series, or stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. As soon as Convex has any archive content, Convex is authoritative.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
 
@@ -55,7 +55,7 @@ Also set these Convex deployment environment variables in each Convex deployment
 ## Clerk
 
 1. Create the Clerk application.
-2. Activate Clerk's Convex integration when available.
+2. Activate Clerk's Convex integration, or let the CMS token route create the standard `convex` JWT template on first author access.
 3. Copy the Clerk Frontend API URL into `CLERK_JWT_ISSUER_DOMAIN`.
 4. Copy Clerk API keys into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 5. Configure the production domain and redirect URLs for `/admin`.

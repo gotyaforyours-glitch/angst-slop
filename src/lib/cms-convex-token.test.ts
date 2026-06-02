@@ -44,7 +44,7 @@ describe("issueCmsConvexToken", () => {
     expect(result).toEqual({ status: 200, token: "convex.jwt" });
   });
 
-  it("falls back to the Clerk session token when the convex template is missing", async () => {
+  it("creates the Clerk convex template and retries when the template is missing", async () => {
     const getToken = vi
       .fn()
       .mockRejectedValueOnce({
@@ -58,17 +58,45 @@ describe("issueCmsConvexToken", () => {
           },
         ],
       })
-      .mockResolvedValueOnce("session.jwt");
+      .mockResolvedValueOnce("convex.jwt");
+    const createConvexTemplate = vi.fn().mockResolvedValue(true);
 
     const result = await issueCmsConvexToken({
       userId: "user_author",
       getToken,
+      createConvexTemplate,
       setup: readySetup,
     });
 
     expect(getToken).toHaveBeenNthCalledWith(1, { template: "convex" });
-    expect(getToken).toHaveBeenNthCalledWith(2);
-    expect(result).toEqual({ status: 200, token: "session.jwt" });
+    expect(createConvexTemplate).toHaveBeenCalledOnce();
+    expect(getToken).toHaveBeenNthCalledWith(2, { template: "convex" });
+    expect(result).toEqual({ status: 200, token: "convex.jwt" });
+  });
+
+  it("returns unavailable when the missing convex template cannot be created", async () => {
+    const getToken = vi.fn().mockRejectedValue({
+      clerkError: true,
+      status: 404,
+      errors: [
+        {
+          code: "resource_not_found",
+          message: "JWT template not found",
+        },
+      ],
+    });
+    const createConvexTemplate = vi.fn().mockResolvedValue(false);
+
+    const result = await issueCmsConvexToken({
+      userId: "user_author",
+      getToken,
+      createConvexTemplate,
+      setup: readySetup,
+    });
+
+    expect(createConvexTemplate).toHaveBeenCalledOnce();
+    expect(getToken).toHaveBeenCalledOnce();
+    expect(result).toEqual({ status: 503, error: "CONVEX_TOKEN_UNAVAILABLE" });
   });
 
   it("accepts the configured author email when the subject differs", async () => {

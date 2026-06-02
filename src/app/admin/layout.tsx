@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
 import { FoldedMark } from "@/components/icons";
+import { CmsAuthBoundary } from "@/components/cms/cms-auth-boundary";
 import { IconExternal } from "@/components/cms/cms-icons";
 import { CmsNavLive } from "@/components/cms/cms-nav-live";
 import { ConvexProvider } from "@/components/convex-provider";
@@ -41,39 +42,41 @@ export default async function CmsLayout({
 
   return (
     <ConvexProvider>
-      <div className="cms-shell">
-        <aside className="cms-rail">
-          <div className="cms-rail-head">
-            <Link className="cms-brand" href="/admin">
-              <FoldedMark className="cms-brand-mark" size={20} />
-              <span className="cms-brand-text">
-                <span className="cms-brand-name">Unchi</span>
-                <span className="cms-brand-tag">Workspace</span>
-              </span>
-            </Link>
-          </div>
-
-          <CmsNavLive />
-
-          <div className="cms-rail-foot">
-            <Link href="/" target="_blank" rel="noreferrer">
-              <IconExternal />
-              View public archive
-            </Link>
-            <div className="cms-identity">
-              <span className="cms-identity-avatar" aria-hidden="true">
-                A
-              </span>
-              <span className="cms-identity-text">
-                <span className="cms-identity-name">Author</span>
-                <span className="cms-identity-role">Signed in</span>
-              </span>
+      <CmsAuthBoundary>
+        <div className="cms-shell">
+          <aside className="cms-rail">
+            <div className="cms-rail-head">
+              <Link className="cms-brand" href="/admin">
+                <FoldedMark className="cms-brand-mark" size={20} />
+                <span className="cms-brand-text">
+                  <span className="cms-brand-name">Unchi</span>
+                  <span className="cms-brand-tag">Workspace</span>
+                </span>
+              </Link>
             </div>
-          </div>
-        </aside>
 
-        <main className="cms-main">{children}</main>
-      </div>
+            <CmsNavLive />
+
+            <div className="cms-rail-foot">
+              <Link href="/" target="_blank" rel="noreferrer">
+                <IconExternal />
+                View public archive
+              </Link>
+              <div className="cms-identity">
+                <span className="cms-identity-avatar" aria-hidden="true">
+                  A
+                </span>
+                <span className="cms-identity-text">
+                  <span className="cms-identity-name">Author</span>
+                  <span className="cms-identity-role">Signed in</span>
+                </span>
+              </div>
+            </div>
+          </aside>
+
+          <main className="cms-main">{children}</main>
+        </div>
+      </CmsAuthBoundary>
     </ConvexProvider>
   );
 }

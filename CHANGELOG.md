@@ -38,3 +38,4 @@
 - Added the Clerk subject ID to the production author allowlist so Convex CMS queries authorize the signed-in author after `/admin` renders.
 - Fixed the admin server guard so the configured author ID and author email are both accepted when both are present.
 - Fixed the favicon/not-found path so missing assets no longer render Clerk auth controls outside Clerk middleware and trip the global error shell.
+- Added the missing Clerk `convex` JWT template and gated CMS queries behind Convex auth readiness so the admin shell does not crash while author auth is syncing.

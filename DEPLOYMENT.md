@@ -6,6 +6,7 @@ Repository-side status: Vercel, Convex, and Clerk production auth are configured
 
 - Convex project with development and production deployments.
 - Clerk application with the Convex integration activated.
+- Clerk JWT template named `convex` with `aud: "convex"` so `ConvexProviderWithClerk` can send authenticated CMS queries.
 - Vercel project connected to the Git repository.
 - Custom production domain for Clerk production auth. Clerk production deploy rejects provider domains such as `*.vercel.app`. Current Clerk production domain: `pattysunfish.cc`.
 
@@ -26,6 +27,7 @@ Reference docs:
 - Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author email/user-id allowlist are set.
 - Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author email/user-id allowlist are set as sensitive variables.
 - Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist.
+- Convex CMS auth: signed-in author sessions must be able to request Clerk's `convex` JWT template before CMS queries run.
 - Empty content fallback: if the configured Convex deployment has no tags, series, or stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. As soon as Convex has any archive content, Convex is authoritative.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
 

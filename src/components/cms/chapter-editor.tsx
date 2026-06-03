@@ -9,6 +9,12 @@ import {
   serializeTiptapDocument,
   type SerializedChapterBlock,
 } from "@/lib/chapter-serialization";
+import {
+  chapterDraftServerError,
+  hasChapterDraftErrors,
+  validateChapterDraft,
+  type ChapterDraftValidationErrors,
+} from "@/lib/chapter-draft-validation";
 import { canUseStandardPublishingActions } from "@/lib/cms-rules";
 import { CmsStatus } from "./cms-status";
 import {
@@ -68,6 +74,7 @@ export function ChapterEditor({
   const [summary, setSummary] = useState(data.summary);
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
   const [scheduleAt, setScheduleAt] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ChapterDraftValidationErrors>({});
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -75,6 +82,11 @@ export function ChapterEditor({
   const [words, setWords] = useState(() => countSerializedWords(data.blocks));
   const canPublishOrSchedule = canUseStandardPublishingActions(data.status);
   const saveLabel = data.status === "published" ? "Save changes" : "Save draft";
+  const titleErrorId = `${baseId}-title-error`;
+  const slugErrorId = `${baseId}-slug-error`;
+  const contentErrorId = `${baseId}-content-error`;
+  const saveErrorId = `${baseId}-save-error`;
+  const scheduleErrorId = `${baseId}-schedule-error`;
 
   const initialDocument = useMemo(
     () => blocksToTiptapDocument(data.blocks),
@@ -93,6 +105,7 @@ export function ChapterEditor({
     },
     onUpdate({ editor: currentEditor }) {
       setWords(countSerializedWords(serializeTiptapDocument(currentEditor.getJSON())));
+      clearFieldError("content");
       setSavedNote(null);
     },
   });
@@ -102,7 +115,18 @@ export function ChapterEditor({
   function onTitleChange(value: string) {
     setTitle(value);
     if (!slugEdited) setSlug(slugify(value));
+    clearFieldError("title");
+    if (!slugEdited) clearFieldError("slug");
     setSavedNote(null);
+  }
+
+  function clearFieldError(field: keyof ChapterDraftValidationErrors) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
   }
 
   async function persistDraft(note?: string) {
@@ -111,20 +135,46 @@ export function ChapterEditor({
     }
     const blocks = serializeTiptapDocument(editor?.getJSON());
     const wordCount = countSerializedWords(blocks);
+    const nextFieldErrors = validateChapterDraft({ title, slug, blocks });
+    setFieldErrors(nextFieldErrors);
+    if (hasChapterDraftErrors(nextFieldErrors)) {
+      setSaveError(null);
+      return false;
+    }
     await onSave({ title, slug, summary, blocks, wordCount });
     setWords(wordCount);
     if (note) {
       setSavedNote(note);
     }
+    return true;
+  }
+
+  function applyDraftError(error: unknown, target: "save" | "schedule") {
+    const friendly = chapterDraftServerError(error);
+    if (friendly.field) {
+      setFieldErrors((current) => ({
+        ...current,
+        [friendly.field as keyof ChapterDraftValidationErrors]: friendly.message,
+      }));
+      setSaveError(null);
+      if (target === "schedule") setScheduleError(null);
+      return;
+    }
+    if (target === "schedule") {
+      setScheduleError(friendly.message);
+      return;
+    }
+    setSaveError(friendly.message);
   }
 
   async function handleSave() {
     setBusy(true);
     setSaveError(null);
+    setSavedNote(null);
     try {
       await persistDraft("Saved.");
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Save failed.");
+      applyDraftError(error, "save");
     } finally {
       setBusy(false);
     }
@@ -144,15 +194,17 @@ export function ChapterEditor({
       return;
     }
     setScheduleError(null);
+    setSavedNote(null);
     setBusy(true);
     try {
-      await persistDraft();
+      const saved = await persistDraft();
+      if (!saved) {
+        return;
+      }
       await onSchedule(new Date(scheduleAt).toISOString());
       setSavedNote("Saved and scheduled. The chapter stays private until that time.");
     } catch (error) {
-      setScheduleError(
-        error instanceof Error ? error.message : "Scheduling failed.",
-      );
+      applyDraftError(error, "schedule");
     } finally {
       setBusy(false);
     }
@@ -165,12 +217,16 @@ export function ChapterEditor({
     }
     setBusy(true);
     setSaveError(null);
+    setSavedNote(null);
     try {
-      await persistDraft();
+      const saved = await persistDraft();
+      if (!saved) {
+        return;
+      }
       await onPublish();
       setSavedNote("Saved and published.");
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Publish failed.");
+      applyDraftError(error, "save");
     } finally {
       setBusy(false);
     }
@@ -189,17 +245,28 @@ export function ChapterEditor({
             </label>
             <input
               id={`${baseId}-title`}
-              className="cms-input"
+              className={`cms-input${fieldErrors.title ? " is-error" : ""}`}
               value={title}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="The Kitchen Light"
+              aria-invalid={fieldErrors.title ? true : undefined}
+              aria-describedby={fieldErrors.title ? titleErrorId : undefined}
             />
+            {fieldErrors.title ? (
+              <p id={titleErrorId} className="cms-error" role="alert">
+                <IconAlert size={13} />
+                {fieldErrors.title}
+              </p>
+            ) : null}
           </div>
           <div className="cms-field">
             <label className="cms-label" htmlFor={`${baseId}-slug`}>
-              Slug
+              Slug{" "}
+              <span className="cms-required" aria-hidden="true">
+                *
+              </span>
             </label>
-            <div className="cms-slug">
+            <div className={`cms-slug${fieldErrors.slug ? " is-error" : ""}`}>
               <span className="cms-slug-prefix">…/{storySlug}/</span>
               <input
                 id={`${baseId}-slug`}
@@ -207,11 +274,20 @@ export function ChapterEditor({
                 onChange={(e) => {
                   setSlugEdited(true);
                   setSlug(e.target.value);
+                  clearFieldError("slug");
                 }}
                 placeholder="the-kitchen-light"
                 spellCheck={false}
+                aria-invalid={fieldErrors.slug ? true : undefined}
+                aria-describedby={fieldErrors.slug ? slugErrorId : undefined}
               />
             </div>
+            {fieldErrors.slug ? (
+              <p id={slugErrorId} className="cms-error" role="alert">
+                <IconAlert size={13} />
+                {fieldErrors.slug}
+              </p>
+            ) : null}
           </div>
           <div className="cms-field">
             <label className="cms-label" htmlFor={`${baseId}-summary`}>
@@ -302,6 +378,12 @@ export function ChapterEditor({
               </p>
             ) : null}
           </div>
+          {fieldErrors.content ? (
+            <p id={contentErrorId} className="cms-error cms-editor-error" role="alert">
+              <IconAlert size={13} />
+              {fieldErrors.content}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -322,7 +404,7 @@ export function ChapterEditor({
           </div>
         </dl>
         {saveError ? (
-          <p className="cms-error">
+          <p id={saveErrorId} className="cms-error" role="alert">
             <IconAlert size={13} />
             {saveError}
           </p>
@@ -352,9 +434,10 @@ export function ChapterEditor({
                   setScheduleError(null);
                 }}
                 aria-invalid={scheduleError ? true : undefined}
+                aria-describedby={scheduleError ? scheduleErrorId : undefined}
               />
               {scheduleError ? (
-                <p className="cms-error">
+                <p id={scheduleErrorId} className="cms-error" role="alert">
                   <IconAlert size={13} />
                   {scheduleError}
                 </p>

@@ -2920,6 +2920,11 @@ a.tag-warning:hover {
   pointer-events: none;
 }
 
+.cms-editor-error {
+  margin: 0;
+  padding: 0 16px 14px;
+}
+
 .cms-side-stat-list {
   margin: 0;
 }

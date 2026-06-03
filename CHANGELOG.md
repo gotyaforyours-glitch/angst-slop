@@ -54,3 +54,4 @@
 - Fixed the chapter editor toolbar so it sits at the top of the writing surface instead of overlapping prose.
 - Reduced awkward spacing on chapter edit pages so the title, fields, and publishing panel sit together more naturally.
 - Guarded published chapters against standard `Publish now` and `Schedule` actions in the editor and Convex mutations.
+- Added client-side chapter draft validation with field-level author-facing errors before Convex saves run.

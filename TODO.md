@@ -443,11 +443,11 @@ Validate chapter title, slug, and editor content before calling Convex. Render f
 
 #### Acceptance criteria
 
-- [ ] Blank `Save draft` on a new chapter does not call `cms:upsertChapterDraft`.
-- [ ] Missing title and slug show field-level errors.
-- [ ] Slug format conflicts and required errors use author-facing copy.
-- [ ] Error messages are connected with `aria-describedby` or `role="alert"`.
-- [ ] Test coverage covers blank new-chapter save and invalid slug.
+- [x] Blank `Save draft` on a new chapter does not call `cms:upsertChapterDraft`.
+- [x] Missing title and slug show field-level errors.
+- [x] Slug format conflicts and required errors use author-facing copy.
+- [x] Error messages are connected with `aria-describedby` or `role="alert"`.
+- [x] Test coverage covers blank new-chapter save and invalid slug.
 
 #### Implementation notes
 

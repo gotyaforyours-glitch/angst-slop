@@ -3233,9 +3233,19 @@ a.tag-warning:hover {
     padding-top: 2px;
   }
 
+  .cms-c-actions .cms-btn,
+  .cms-sort-actions .cms-btn {
+    min-height: 44px;
+  }
+
   .cms-sort-row {
-    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     gap: 10px;
+  }
+
+  .cms-drag-handle {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .cms-sort-body {
@@ -3274,6 +3284,11 @@ a.tag-warning:hover {
 
   .cms-toolbar {
     flex-wrap: wrap;
+  }
+
+  .cms-tool {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .cms-toolbar-end {

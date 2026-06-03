@@ -45,6 +45,10 @@ export function TagForm({ mode, initial, slugConflict = false, onSubmit }: TagFo
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const baseId = useId();
+  const nameErrorId = `${baseId}-name-error`;
+  const slugErrorId = `${baseId}-slug-error`;
+  const slugHintId = `${baseId}-slug-hint`;
+  const submitErrorId = `${baseId}-submit-error`;
 
   function update<K extends keyof TagFormValues>(key: K, value: TagFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -121,9 +125,10 @@ export function TagForm({ mode, initial, slugConflict = false, onSubmit }: TagFo
               onChange={(e) => onNameChange(e.target.value)}
               placeholder={isWarning ? "Grief" : "Literary angst"}
               aria-invalid={errors.name ? true : undefined}
+              aria-describedby={errors.name ? nameErrorId : undefined}
             />
             {errors.name ? (
-              <p className="cms-error">
+              <p id={nameErrorId} className="cms-error" role="alert">
                 <IconAlert size={13} />
                 {errors.name}
               </p>
@@ -147,15 +152,16 @@ export function TagForm({ mode, initial, slugConflict = false, onSubmit }: TagFo
               placeholder="literary-angst"
               spellCheck={false}
               aria-invalid={slugError ? true : undefined}
+              aria-describedby={slugError ? slugErrorId : slugHintId}
             />
           </div>
           {slugError ? (
-            <p className="cms-error">
+            <p id={slugErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {slugError}
             </p>
           ) : (
-            <p className="cms-hint">The public browse URL for this tag.</p>
+            <p id={slugHintId} className="cms-hint">The public browse URL for this tag.</p>
           )}
         </div>
 
@@ -201,10 +207,18 @@ export function TagForm({ mode, initial, slugConflict = false, onSubmit }: TagFo
           Cancel
         </Link>
         {savedNote ? (
-          <span className="cms-form-status cms-form-foot-spacer">{savedNote}</span>
+          <span className="cms-form-status cms-form-foot-spacer" role="status">
+            {savedNote}
+          </span>
         ) : null}
         {submitError ? (
-          <span className="cms-error cms-form-foot-spacer">{submitError}</span>
+          <span
+            id={submitErrorId}
+            className="cms-error cms-form-foot-spacer"
+            role="alert"
+          >
+            {submitError}
+          </span>
         ) : null}
       </div>
     </form>

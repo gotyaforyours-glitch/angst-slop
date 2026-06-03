@@ -217,6 +217,17 @@ test("admin compact layout keeps labels, touch targets, and chapter status", asy
   expect(await beforeContent(page, "[data-testid='sort-status']")).toBe(
     "Status",
   );
+
+  const dragHandleBox = await page.locator(".cms-drag-handle").boundingBox();
+  expect(dragHandleBox?.width).toBeGreaterThanOrEqual(44);
+  expect(dragHandleBox?.height).toBeGreaterThanOrEqual(44);
+
+  const toolbarButtonBox = await page.locator(".cms-tool").first().boundingBox();
+  expect(toolbarButtonBox?.width).toBeGreaterThanOrEqual(44);
+  expect(toolbarButtonBox?.height).toBeGreaterThanOrEqual(44);
+
+  const rowActionBox = await page.locator(".cms-sort-actions .cms-btn").boundingBox();
+  expect(rowActionBox?.height).toBeGreaterThanOrEqual(44);
 });
 
 test("chapter editor toolbar sits at surface top without covering prose", async ({

@@ -80,6 +80,11 @@ export function StoryMetadataForm({
   const [coverFile, setCoverFile] = useState<File | undefined>();
   const fileInput = useRef<HTMLInputElement>(null);
   const baseId = useId();
+  const titleErrorId = `${baseId}-title-error`;
+  const slugErrorId = `${baseId}-slug-error`;
+  const slugHintId = `${baseId}-slug-hint`;
+  const synopsisErrorId = `${baseId}-synopsis-error`;
+  const submitErrorId = `${baseId}-submit-error`;
 
   useEffect(() => {
     const coverUrl = values.coverUrl;
@@ -169,9 +174,10 @@ export function StoryMetadataForm({
             placeholder="All the Rooms Stay Cold"
             required
             aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? titleErrorId : undefined}
           />
           {errors.title ? (
-            <p className="cms-error">
+            <p id={titleErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {errors.title}
             </p>
@@ -207,15 +213,16 @@ export function StoryMetadataForm({
               placeholder="all-the-rooms-stay-cold"
               spellCheck={false}
               aria-invalid={slugError ? true : undefined}
+              aria-describedby={slugError ? slugErrorId : slugHintId}
             />
           </div>
           {slugError ? (
-            <p className="cms-error">
+            <p id={slugErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {slugError}
             </p>
           ) : (
-            <p className="cms-hint">
+            <p id={slugHintId} className="cms-hint">
               The public URL. Changing it after publishing breaks existing links.
             </p>
           )}
@@ -233,9 +240,10 @@ export function StoryMetadataForm({
             placeholder="One or two sentences shown on the archive and story page."
             rows={3}
             aria-invalid={errors.synopsis ? true : undefined}
+            aria-describedby={errors.synopsis ? synopsisErrorId : undefined}
           />
           {errors.synopsis ? (
-            <p className="cms-error">
+            <p id={synopsisErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {errors.synopsis}
             </p>
@@ -420,10 +428,18 @@ export function StoryMetadataForm({
           Cancel
         </Link>
         {savedNote ? (
-          <span className="cms-form-status cms-form-foot-spacer">{savedNote}</span>
+          <span className="cms-form-status cms-form-foot-spacer" role="status">
+            {savedNote}
+          </span>
         ) : null}
         {submitError ? (
-          <span className="cms-error cms-form-foot-spacer">{submitError}</span>
+          <span
+            id={submitErrorId}
+            className="cms-error cms-form-foot-spacer"
+            role="alert"
+          >
+            {submitError}
+          </span>
         ) : null}
       </div>
     </form>

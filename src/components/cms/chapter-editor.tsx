@@ -428,7 +428,11 @@ export function ChapterEditor({
               This chapter is already public. Saving updates the text and metadata
               without changing its publish time.
             </p>
-            {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+            {savedNote ? (
+              <p className="cms-form-status" role="status">
+                {savedNote}
+              </p>
+            ) : null}
           </div>
         ) : onPublish || onSchedule ? (
           <>
@@ -476,13 +480,21 @@ export function ChapterEditor({
               <button type="button" className="cms-btn" onClick={handleSchedule} disabled={busy}>
                 Schedule
               </button>
-              {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+              {savedNote ? (
+                <p className="cms-form-status" role="status">
+                  {savedNote}
+                </p>
+              ) : null}
             </div>
           </>
         ) : (
           <div className="cms-side-block">
             <p className="cms-hint">Save the draft before publishing or scheduling.</p>
-            {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+            {savedNote ? (
+              <p className="cms-form-status" role="status">
+                {savedNote}
+              </p>
+            ) : null}
           </div>
         )}
       </aside>

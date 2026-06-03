@@ -49,6 +49,10 @@ export function SeriesForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const baseId = useId();
+  const titleErrorId = `${baseId}-title-error`;
+  const slugErrorId = `${baseId}-slug-error`;
+  const slugHintId = `${baseId}-slug-hint`;
+  const submitErrorId = `${baseId}-submit-error`;
 
   function update<K extends keyof SeriesFormValues>(key: K, value: SeriesFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -103,9 +107,10 @@ export function SeriesForm({
             onChange={(e) => onTitleChange(e.target.value)}
             placeholder="Weather in the House"
             aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? titleErrorId : undefined}
           />
           {errors.title ? (
-            <p className="cms-error">
+            <p id={titleErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {errors.title}
             </p>
@@ -128,15 +133,16 @@ export function SeriesForm({
               placeholder="weather-in-the-house"
               spellCheck={false}
               aria-invalid={slugError ? true : undefined}
+              aria-describedby={slugError ? slugErrorId : slugHintId}
             />
           </div>
           {slugError ? (
-            <p className="cms-error">
+            <p id={slugErrorId} className="cms-error" role="alert">
               <IconAlert size={13} />
               {slugError}
             </p>
           ) : (
-            <p className="cms-hint">The public URL for this series.</p>
+            <p id={slugHintId} className="cms-hint">The public URL for this series.</p>
           )}
         </div>
 
@@ -183,10 +189,18 @@ export function SeriesForm({
           Cancel
         </Link>
         {savedNote ? (
-          <span className="cms-form-status cms-form-foot-spacer">{savedNote}</span>
+          <span className="cms-form-status cms-form-foot-spacer" role="status">
+            {savedNote}
+          </span>
         ) : null}
         {submitError ? (
-          <span className="cms-error cms-form-foot-spacer">{submitError}</span>
+          <span
+            id={submitErrorId}
+            className="cms-error cms-form-foot-spacer"
+            role="alert"
+          >
+            {submitError}
+          </span>
         ) : null}
       </div>
     </form>

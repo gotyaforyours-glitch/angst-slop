@@ -57,3 +57,4 @@
 - Added client-side chapter draft validation with field-level author-facing errors before Convex saves run.
 - Added content-warning tags to homepage featured cards before direct `Start reading` links.
 - Clarified scheduled chapter timing in CMS rows and editor controls with exact time, timezone, and prefilled schedule values.
+- Raised mobile CMS touch targets and connected CMS form errors/status messages to accessible field or live-region markup.

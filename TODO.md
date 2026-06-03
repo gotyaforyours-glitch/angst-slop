@@ -506,11 +506,11 @@ Bring important admin controls to mobile-safe target sizes and connect form/edit
 
 #### Acceptance criteria
 
-- [ ] Chapter reorder handle is at least 44x44 on coarse-pointer/mobile layouts.
-- [ ] Editor toolbar buttons are at least 44x44 on coarse-pointer/mobile layouts.
-- [ ] Compact row action buttons remain easy to tap without causing horizontal overflow.
-- [ ] Story, series, tag, and chapter errors use IDs plus `aria-describedby` or alert/status roles.
-- [ ] Responsive Playwright coverage checks these controls on 390px mobile.
+- [x] Chapter reorder handle is at least 44x44 on coarse-pointer/mobile layouts.
+- [x] Editor toolbar buttons are at least 44x44 on coarse-pointer/mobile layouts.
+- [x] Compact row action buttons remain easy to tap without causing horizontal overflow.
+- [x] Story, series, tag, and chapter errors use IDs plus `aria-describedby` or alert/status roles.
+- [x] Responsive Playwright coverage checks these controls on 390px mobile.
 
 #### Implementation notes
 

@@ -9,6 +9,7 @@ import {
   serializeTiptapDocument,
   type SerializedChapterBlock,
 } from "@/lib/chapter-serialization";
+import { canUseStandardPublishingActions } from "@/lib/cms-rules";
 import { CmsStatus } from "./cms-status";
 import {
   IconAlert,
@@ -72,6 +73,8 @@ export function ChapterEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [words, setWords] = useState(() => countSerializedWords(data.blocks));
+  const canPublishOrSchedule = canUseStandardPublishingActions(data.status);
+  const saveLabel = data.status === "published" ? "Save changes" : "Save draft";
 
   const initialDocument = useMemo(
     () => blocksToTiptapDocument(data.blocks),
@@ -285,7 +288,7 @@ export function ChapterEditor({
                 disabled={!editor || busy}
               >
                 <IconCheck />
-                Save draft
+                {saveLabel}
               </button>
             </div>
           </div>
@@ -325,7 +328,15 @@ export function ChapterEditor({
           </p>
         ) : null}
 
-        {onPublish || onSchedule ? (
+        {!canPublishOrSchedule ? (
+          <div className="cms-side-block">
+            <p className="cms-hint">
+              This chapter is already public. Saving updates the text and metadata
+              without changing its publish time.
+            </p>
+            {savedNote ? <p className="cms-form-status">{savedNote}</p> : null}
+          </div>
+        ) : onPublish || onSchedule ? (
           <>
             <div className="cms-side-block">
               <label className="cms-side-label" htmlFor={`${baseId}-schedule`}>

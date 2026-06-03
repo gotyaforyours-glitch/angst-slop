@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { cmsRefs, type StorySaveArgs } from "@/lib/cms-api";
+import { canUseStandardPublishingActions } from "@/lib/cms-rules";
 import type {
   CmsChapter,
   CmsDashboard,
@@ -695,6 +696,9 @@ function ChapterFormView({
         status: "draft",
         blocks: [],
       };
+  const canPublishOrSchedule = chapter
+    ? canUseStandardPublishingActions(chapter.status)
+    : false;
 
   return (
     <div className="cms-content cms-content-chapter-form">
@@ -712,8 +716,8 @@ function ChapterFormView({
         storySlug={story.slug}
         data={data}
         onSave={onSave}
-        onPublish={onPublish}
-        onSchedule={onSchedule}
+        onPublish={canPublishOrSchedule ? onPublish : undefined}
+        onSchedule={canPublishOrSchedule ? onSchedule : undefined}
       />
     </div>
   );

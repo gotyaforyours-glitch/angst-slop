@@ -44,6 +44,26 @@ export function isScheduleTimeValid(timestamp: number, now = Date.now()) {
   return Number.isFinite(timestamp) && timestamp > now;
 }
 
+export function canUseStandardPublishingActions(status: ContentStatus) {
+  return status !== "published";
+}
+
+export function assertCanPublishNow(status: ContentStatus) {
+  if (!canUseStandardPublishingActions(status)) {
+    throw new Error(
+      "PUBLISHED_CHAPTER_PUBLISH_FORBIDDEN: published chapters cannot be published again from the standard editor.",
+    );
+  }
+}
+
+export function assertCanScheduleChapter(status: ContentStatus) {
+  if (!canUseStandardPublishingActions(status)) {
+    throw new Error(
+      "PUBLISHED_CHAPTER_SCHEDULE_FORBIDDEN: published chapters cannot be scheduled from the standard editor.",
+    );
+  }
+}
+
 export function publishScheduledChapter<T extends OrderedChapterLike>(
   chapter: T,
   now = Date.now(),

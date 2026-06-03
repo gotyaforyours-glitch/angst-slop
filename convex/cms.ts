@@ -12,6 +12,11 @@ import type {
   UserIdentity,
 } from "convex/server";
 import { v, type GenericId, type Value } from "convex/values";
+import {
+  assertCanPublishNow,
+  assertCanScheduleChapter,
+  type ContentStatus,
+} from "../src/lib/cms-rules";
 
 type QueryCtx = GenericQueryCtx<GenericDataModel>;
 type MutationCtx = GenericMutationCtx<GenericDataModel>;
@@ -469,6 +474,11 @@ export const publishChapterNow = mutationGeneric({
   },
   handler: async (ctx, args) => {
     await requireAuthorUser(ctx);
+    const chapter = await getDoc(ctx, args.chapterId);
+    if (!chapter) {
+      throw new Error("CHAPTER_NOT_FOUND: chapter was not found.");
+    }
+    assertCanPublishNow(chapterStatus(chapter));
     await publishChapter(ctx, args.chapterId, Date.now());
     return { ok: true };
   },
@@ -490,6 +500,7 @@ export const scheduleChapter = mutationGeneric({
     if (!chapter) {
       throw new Error("CHAPTER_NOT_FOUND: chapter was not found.");
     }
+    assertCanScheduleChapter(chapterStatus(chapter));
     const storyId = optionalId(chapter, "storyId") as GenericId<"stories"> | undefined;
     if (!storyId) {
       throw new Error("STORY_NOT_FOUND: chapter story was not found.");
@@ -995,6 +1006,10 @@ function bySortOrder(first: Doc, second: Doc) {
 
 function isPublicStoryStatus(status: string) {
   return status === "ongoing" || status === "completed";
+}
+
+function chapterStatus(chapter: Doc) {
+  return enumString(chapter, "status", "draft") as ContentStatus;
 }
 
 function normalizeSlug(value: string) {

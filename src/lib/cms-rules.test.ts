@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   applyChapterOrder,
+  assertCanPublishNow,
+  assertCanScheduleChapter,
+  canUseStandardPublishingActions,
   isScheduleTimeValid,
   publicChapters,
   publishScheduledChapter,
@@ -54,6 +57,24 @@ describe("cms rules", () => {
     expect(isScheduleTimeValid(2000, 1000)).toBe(true);
     expect(isScheduleTimeValid(1000, 1000)).toBe(false);
     expect(isScheduleTimeValid(999, 1000)).toBe(false);
+  });
+
+  it("does not expose standard publish actions for already published chapters", () => {
+    expect(canUseStandardPublishingActions("draft")).toBe(true);
+    expect(canUseStandardPublishingActions("scheduled")).toBe(true);
+    expect(canUseStandardPublishingActions("hidden")).toBe(true);
+    expect(canUseStandardPublishingActions("published")).toBe(false);
+  });
+
+  it("rejects standard publish and schedule transitions for published chapters", () => {
+    expect(() => assertCanPublishNow("published")).toThrow(
+      "PUBLISHED_CHAPTER_PUBLISH_FORBIDDEN",
+    );
+    expect(() => assertCanScheduleChapter("published")).toThrow(
+      "PUBLISHED_CHAPTER_SCHEDULE_FORBIDDEN",
+    );
+    expect(() => assertCanPublishNow("draft")).not.toThrow();
+    expect(() => assertCanScheduleChapter("scheduled")).not.toThrow();
   });
 
   it("publishes a scheduled chapter only after its scheduled time", () => {

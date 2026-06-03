@@ -421,10 +421,10 @@ Prevent already published chapters from being accidentally re-published or moved
 
 #### Acceptance criteria
 
-- [ ] Published chapters do not show an enabled `Schedule` action unless the author explicitly chooses a republish/reschedule flow.
-- [ ] `Publish now` is hidden or disabled for already published chapters, or requires an explicit confirmation that explains the timestamp/latest-update effect.
-- [ ] Convex rejects scheduling a published chapter unless the request uses the new explicit transition.
-- [ ] Playwright or unit coverage proves published chapter controls cannot silently change public availability.
+- [x] Published chapters do not show an enabled `Schedule` action unless the author explicitly chooses a republish/reschedule flow.
+- [x] `Publish now` is hidden or disabled for already published chapters, or requires an explicit confirmation that explains the timestamp/latest-update effect.
+- [x] Convex rejects scheduling a published chapter unless the request uses the new explicit transition.
+- [x] Playwright or unit coverage proves published chapter controls cannot silently change public availability.
 
 #### Implementation notes
 

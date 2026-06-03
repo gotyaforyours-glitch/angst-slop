@@ -549,13 +549,14 @@ Choose whether partially seeded Convex deployments should keep sample content un
 
 #### Acceptance criteria
 
-- [ ] Product decision documented: sample fallback policy for tags/series-without-public-stories.
-- [ ] Public routes behave consistently for empty, partial, and populated Convex archives.
-- [ ] Tests cover the chosen partial-data behavior.
+- [x] Product decision documented: sample fallback policy for tags/series-without-public-stories.
+- [x] Public routes behave consistently for empty, partial, and populated Convex archives.
+- [x] Tests cover the chosen partial-data behavior.
 
 #### Implementation notes
 
 - Current fallback triggers only when tags, series, and stories are all empty.
+- Decision: sample fallback stays active until Convex has at least one public story. Seeded tags or series alone do not disable sample archive or sample reader URLs.
 
 ### 24. Split Heavy CMS/Public Queries For Scale
 

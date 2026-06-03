@@ -108,8 +108,8 @@ function sampleArchive(): PublicArchive {
   };
 }
 
-function isEmptyArchive(archive: PublicArchive) {
-  return archive.tags.length === 0 && archive.series.length === 0 && archive.stories.length === 0;
+export function shouldUseSampleArchive(archive: PublicArchive) {
+  return archive.stories.length === 0;
 }
 
 export const getPublicArchive = cache(async (): Promise<PublicArchive> => {
@@ -119,7 +119,7 @@ export const getPublicArchive = cache(async (): Promise<PublicArchive> => {
   }
 
   const archive = await convex.query(getArchiveRef, {});
-  if (isEmptyArchive(archive)) {
+  if (shouldUseSampleArchive(archive)) {
     return sampleArchive();
   }
 
@@ -218,7 +218,7 @@ export const getReaderContent = cache(
       }
 
       const archive = await convex.query(getArchiveRef, {});
-      if (!isEmptyArchive(archive)) {
+      if (!shouldUseSampleArchive(archive)) {
         return null;
       }
     }

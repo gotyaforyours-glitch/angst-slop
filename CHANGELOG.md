@@ -55,3 +55,4 @@
 - Reduced awkward spacing on chapter edit pages so the title, fields, and publishing panel sit together more naturally.
 - Guarded published chapters against standard `Publish now` and `Schedule` actions in the editor and Convex mutations.
 - Added client-side chapter draft validation with field-level author-facing errors before Convex saves run.
+- Added content-warning tags to homepage featured cards before direct `Start reading` links.

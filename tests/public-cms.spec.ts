@@ -14,6 +14,14 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /All the Rooms Stay Cold/i }).first()).toBeVisible();
 
+  const featured = page
+    .locator(".featured-card")
+    .filter({ has: page.getByRole("link", { name: /All the Rooms Stay Cold/i }) })
+    .first();
+  await expect(featured.getByRole("link", { name: "Grief" })).toBeVisible();
+  await expect(featured.getByRole("link", { name: "Family conflict" })).toBeVisible();
+  await expect(featured.getByRole("link", { name: /Start reading/i })).toBeVisible();
+
   await page.goto("/stories/all-the-rooms-stay-cold");
   await expect(page.getByRole("heading", { name: /All the Rooms Stay Cold/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /The Kitchen Light/i })).toBeVisible();

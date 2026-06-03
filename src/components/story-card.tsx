@@ -88,7 +88,7 @@ export function FeaturedCard({ story }: { story: PublicStory }) {
           </Link>
         </h3>
         <p className="story-synopsis">{story.synopsis}</p>
-        <TagList tags={story.tags} />
+        <TagList tags={[...story.tags, ...story.warnings]} />
         {first ? (
           <Link
             className="text-link"

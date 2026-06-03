@@ -465,9 +465,9 @@ Make homepage featured cards show warning tags when a direct chapter link is pre
 
 #### Acceptance criteria
 
-- [ ] Featured cards for warned stories expose the same warning labels readers need before clicking `Start reading`.
-- [ ] Direct `Start reading` remains available only when warning context is visible nearby, or changes to a story-hub action.
-- [ ] Public Playwright coverage catches warning visibility on the homepage.
+- [x] Featured cards for warned stories expose the same warning labels readers need before clicking `Start reading`.
+- [x] Direct `Start reading` remains available only when warning context is visible nearby, or changes to a story-hub action.
+- [x] Public Playwright coverage catches warning visibility on the homepage.
 
 #### Implementation notes
 

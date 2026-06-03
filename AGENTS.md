@@ -3,3 +3,4 @@
 - Published chapter transitions: standard CMS editor must not expose or server-accept `Publish now` or `Schedule` for already published chapters. Add an explicit republish/reschedule flow before allowing that state change.
 - Chapter editor saves: validate title, slug, and non-empty prose on the client before calling Convex; map raw Convex chapter errors to field-level author copy.
 - Public direct-start links: if a card links straight to a chapter for a warned story, show the warning tags near that action or route through the story hub instead.
+- CMS scheduled timestamps: use a scheduling-specific formatter with exact time and timezone; do not reuse public date-only formatting for author scheduling state.

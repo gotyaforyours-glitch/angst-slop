@@ -485,10 +485,10 @@ Show exact scheduled date and time in queues and the chapter editor, prefill the
 
 #### Acceptance criteria
 
-- [ ] Scheduled chapter rows include time, not only date.
-- [ ] Chapter editor shows current scheduled time for scheduled chapters.
-- [ ] Timezone is explicit.
-- [ ] Tests cover formatting and editor prefill for scheduled chapters.
+- [x] Scheduled chapter rows include time, not only date.
+- [x] Chapter editor shows current scheduled time for scheduled chapters.
+- [x] Timezone is explicit.
+- [x] Tests cover formatting and editor prefill for scheduled chapters.
 
 #### Implementation notes
 

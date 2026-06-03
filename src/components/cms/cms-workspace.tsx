@@ -13,7 +13,11 @@ import type {
   CmsStory,
   CmsTag,
 } from "@/lib/cms-types";
-import { formatDate, formatWordCount } from "@/lib/format";
+import {
+  formatDate,
+  formatScheduledDateTime,
+  formatWordCount,
+} from "@/lib/format";
 import { CmsEmpty } from "./cms-empty";
 import { CmsStatus } from "./cms-status";
 import { CmsTopbar } from "./cms-topbar";
@@ -482,7 +486,7 @@ function ChapterRows({ chapters }: { chapters: CmsChapter[] }) {
                   <span className="meta-sep" aria-hidden="true">
                     /
                   </span>
-                  <span>Scheduled {formatDate(chapter.scheduledFor)}</span>
+                  <span>Scheduled {formatScheduledDateTime(chapter.scheduledFor)}</span>
                 </>
               ) : null}
             </div>

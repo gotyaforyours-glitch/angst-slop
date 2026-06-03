@@ -21,7 +21,11 @@ import {
 import { CmsStatus } from "./cms-status";
 import { IconGrip } from "./cms-icons";
 import type { CmsChapter } from "@/lib/cms-types";
-import { formatDate, formatWordCount } from "@/lib/format";
+import {
+  formatDate,
+  formatScheduledDateTime,
+  formatWordCount,
+} from "@/lib/format";
 
 type SortableChaptersProps = {
   storySlug: string;
@@ -89,7 +93,7 @@ function SortableRow({
               <span className="meta-sep" aria-hidden="true">
                 /
               </span>
-              <span>Scheduled {formatDate(chapter.scheduledFor)}</span>
+              <span>Scheduled {formatScheduledDateTime(chapter.scheduledFor)}</span>
             </>
           ) : null}
         </div>

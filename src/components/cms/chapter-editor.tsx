@@ -16,6 +16,11 @@ import {
   type ChapterDraftValidationErrors,
 } from "@/lib/chapter-draft-validation";
 import { canUseStandardPublishingActions } from "@/lib/cms-rules";
+import {
+  formatDateTimeLocalInput,
+  formatScheduledDateTime,
+  localTimeZoneLabel,
+} from "@/lib/format";
 import { CmsStatus } from "./cms-status";
 import {
   IconAlert,
@@ -73,7 +78,9 @@ export function ChapterEditor({
   const [slug, setSlug] = useState(data.slug);
   const [summary, setSummary] = useState(data.summary);
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
-  const [scheduleAt, setScheduleAt] = useState("");
+  const [scheduleAt, setScheduleAt] = useState(() =>
+    data.scheduledFor ? formatDateTimeLocalInput(data.scheduledFor) : "",
+  );
   const [fieldErrors, setFieldErrors] = useState<ChapterDraftValidationErrors>({});
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
@@ -82,6 +89,11 @@ export function ChapterEditor({
   const [words, setWords] = useState(() => countSerializedWords(data.blocks));
   const canPublishOrSchedule = canUseStandardPublishingActions(data.status);
   const saveLabel = data.status === "published" ? "Save changes" : "Save draft";
+  const timeZoneLabel = useMemo(() => localTimeZoneLabel(), []);
+  const currentSchedule =
+    data.status === "scheduled" && data.scheduledFor
+      ? formatScheduledDateTime(data.scheduledFor)
+      : undefined;
   const titleErrorId = `${baseId}-title-error`;
   const slugErrorId = `${baseId}-slug-error`;
   const contentErrorId = `${baseId}-content-error`;
@@ -424,6 +436,9 @@ export function ChapterEditor({
               <label className="cms-side-label" htmlFor={`${baseId}-schedule`}>
                 Schedule for
               </label>
+              {currentSchedule ? (
+                <p className="cms-hint">Current schedule: {currentSchedule}</p>
+              ) : null}
               <input
                 id={`${baseId}-schedule`}
                 type="datetime-local"
@@ -446,6 +461,7 @@ export function ChapterEditor({
                   The current draft is saved before scheduling.
                 </p>
               )}
+              <p className="cms-hint">Times use {timeZoneLabel}.</p>
             </div>
 
             <div className="cms-side-actions">

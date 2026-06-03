@@ -32,6 +32,36 @@ export function formatDateShort(iso: string): string {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)}`;
 }
 
+/** CMS scheduling format with exact time and timezone. */
+export function formatScheduledDateTime(
+  iso: string,
+  timeZone?: string,
+): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone,
+    timeZoneName: "short",
+  }).format(new Date(iso));
+}
+
+export function formatDateTimeLocalInput(
+  iso: string,
+  timezoneOffsetMinutes = new Date(iso).getTimezoneOffset(),
+): string {
+  const date = new Date(iso);
+  const localTime = date.getTime() - timezoneOffsetMinutes * 60_000;
+  return new Date(localTime).toISOString().slice(0, 16);
+}
+
+export function localTimeZoneLabel(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "local time";
+}
+
 /** Group thousands with commas without relying on the host locale. */
 export function formatNumber(value: number): string {
   return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");

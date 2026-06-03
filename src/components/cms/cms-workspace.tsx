@@ -50,6 +50,14 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
     cmsRefs.getDashboard,
     isAuthenticated ? {} : "skip",
   );
+  const chapterBlocksArgs =
+    props.view === "chapterForm" && props.chapterSlug
+      ? { storySlug: props.storySlug, chapterSlug: props.chapterSlug }
+      : null;
+  const chapterBlocks = useQuery(
+    cmsRefs.getChapterBlocks,
+    isAuthenticated && chapterBlocksArgs ? chapterBlocksArgs : "skip",
+  );
   const router = useRouter();
   const upsertSeries = useMutation(cmsRefs.upsertSeries);
   const upsertTag = useMutation(cmsRefs.upsertTag);
@@ -213,10 +221,13 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       ? story.chapters.find((item) => item.slug === props.chapterSlug)
       : undefined;
     if (props.chapterSlug && !chapter) return <MissingCms />;
+    if (props.chapterSlug && chapterBlocks === undefined) return <LoadingCms />;
+    if (props.chapterSlug && chapterBlocks === null) return <MissingCms />;
     return (
       <ChapterFormView
         story={story}
         chapter={chapter}
+        chapterBlocks={chapterBlocks?.blocks}
         onSave={(payload) => saveChapter(payload, story.slug, chapter?.id)}
         onPublish={
           chapter
@@ -670,12 +681,14 @@ function StoryChaptersView({
 function ChapterFormView({
   story,
   chapter,
+  chapterBlocks,
   onSave,
   onPublish,
   onSchedule,
 }: {
   story: CmsStory;
   chapter?: CmsChapter;
+  chapterBlocks?: ChapterEditorData["blocks"];
   onSave: ComponentProps<typeof ChapterEditor>["onSave"];
   onPublish?: ComponentProps<typeof ChapterEditor>["onPublish"];
   onSchedule?: ComponentProps<typeof ChapterEditor>["onSchedule"];
@@ -691,7 +704,7 @@ function ChapterFormView({
             : (chapter.status as ChapterEditorData["status"]),
         scheduledFor: chapter.scheduledFor,
         publishedAt: chapter.publishedAt,
-        blocks: chapter.blocks,
+        blocks: chapterBlocks ?? [],
       }
     : {
         title: "",

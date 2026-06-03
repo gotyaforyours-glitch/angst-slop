@@ -7,3 +7,4 @@
 - CMS forms: required field errors need stable IDs plus `aria-describedby` or `role="alert"`; save confirmations need `role="status"`.
 - Reader progress: measure against the prose region, not full document chrome; scene breaks must keep accessible separator semantics.
 - Public sample fallback: keep sample archive/reader URLs active until Convex has at least one public story; tags or series alone must not disable fallback.
+- Query boundaries: public reader and CMS editor should fetch chapter blocks through chapter-scoped queries; nav counts must not depend on the full CMS dashboard.

@@ -570,10 +570,10 @@ Reduce full-archive/full-dashboard reads on routes that only need metadata, coun
 
 #### Acceptance criteria
 
-- [ ] Public reader query fetches only the requested chapter blocks plus navigation metadata.
-- [ ] CMS nav does not duplicate a full dashboard query just to render counts/navigation.
-- [ ] Dashboard/list routes do not fetch every chapter block unless needed by the editor.
-- [ ] Tests or query-level checks cover the split data contracts.
+- [x] Public reader query fetches only the requested chapter blocks plus navigation metadata.
+- [x] CMS nav does not duplicate a full dashboard query just to render counts/navigation.
+- [x] Dashboard/list routes do not fetch every chapter block unless needed by the editor.
+- [x] Tests or query-level checks cover the split data contracts.
 
 #### Implementation notes
 

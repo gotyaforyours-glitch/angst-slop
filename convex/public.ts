@@ -95,13 +95,13 @@ export const getReader = queryGeneric({
       return null;
     }
 
-    const blockDocs = (await ctx.db.query("chapterBlocks").collect()) as Doc[];
-    const blocks = blockDocs
-      .filter(
-        (doc) =>
-          idString(doc, "storyId") === String(storyDoc._id) &&
-          idString(doc, "chapterId") === String(chapterDoc._id),
+    const blockDocs = (await ctx.db
+      .query("chapterBlocks")
+      .withIndex("by_chapter_order", (query) =>
+        query.eq("chapterId", chapterDoc._id as GenericId<"chapters">),
       )
+      .collect()) as Doc[];
+    const blocks = blockDocs
       .sort(bySortOrder)
       .map(blockFromDoc)
       .filter((block): block is ChapterBlockDto => Boolean(block));

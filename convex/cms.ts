@@ -68,20 +68,18 @@ const publishScheduledChapterRef = makeFunctionReference<
 export const getDashboard = queryGeneric({
   handler: async (ctx) => {
     const identity = await requireAuthorIdentity(ctx);
-    const [seriesDocs, tagDocs, storyDocs, chapterDocs, blockDocs, coverDocs] =
+    const [seriesDocs, tagDocs, storyDocs, chapterDocs, coverDocs] =
       await Promise.all([
         collect(ctx, "series"),
         collect(ctx, "tags"),
         collect(ctx, "stories"),
         collect(ctx, "chapters"),
-        collect(ctx, "chapterBlocks"),
         collect(ctx, "coverAssets"),
       ]);
 
     const seriesById = new Map(seriesDocs.map((doc) => [String(doc._id), doc]));
     const tagById = new Map(tagDocs.map((doc) => [String(doc._id), doc]));
     const chaptersByStory = groupBy(chapterDocs, (doc) => idString(doc, "storyId"));
-    const blocksByChapter = groupBy(blockDocs, (doc) => idString(doc, "chapterId"));
     const coverById = new Map(coverDocs.map((doc) => [String(doc._id), doc]));
     const coverUrls = await buildCoverUrls(ctx, coverDocs);
 
@@ -123,7 +121,6 @@ export const getDashboard = queryGeneric({
           ctx,
           story,
           chaptersByStory.get(String(story._id)) ?? [],
-          blocksByChapter,
           seriesById,
           tagById,
           coverById,
@@ -164,6 +161,50 @@ export const getDashboard = queryGeneric({
           (chapter) => chapter.status === "published",
         ).length,
       },
+    };
+  },
+});
+
+export const getNavCounts = queryGeneric({
+  handler: async (ctx) => {
+    await requireAuthorIdentity(ctx);
+    const chapterDocs = await collect(ctx, "chapters");
+    return {
+      drafts: chapterDocs.filter(
+        (chapter) => stringField(chapter, "status") === "draft",
+      ).length,
+      scheduled: chapterDocs.filter(
+        (chapter) => stringField(chapter, "status") === "scheduled",
+      ).length,
+    };
+  },
+});
+
+export const getChapterBlocks = queryGeneric({
+  args: {
+    storySlug: v.string(),
+    chapterSlug: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await requireAuthorIdentity(ctx);
+    const story = await findBySlug(ctx, "stories", normalizeSlug(args.storySlug));
+    if (!story) {
+      return null;
+    }
+    const chapter = (await chaptersForStory(ctx, String(story._id))).find(
+      (item) => stringField(item, "slug") === normalizeSlug(args.chapterSlug),
+    );
+    if (!chapter) {
+      return null;
+    }
+    const blocks = (await ctx.db
+      .query("chapterBlocks")
+      .withIndex("by_chapter_order", (query) =>
+        query.eq("chapterId", chapter._id as GenericId<"chapters">),
+      )
+      .collect()) as Doc[];
+    return {
+      blocks: blocks.sort(bySortOrder).map(blockFromDoc),
     };
   },
 });
@@ -568,7 +609,6 @@ async function storyDto(
   ctx: QueryCtx,
   story: Doc,
   chapters: Doc[],
-  blocksByChapter: Map<string, Doc[]>,
   seriesById: Map<string, Doc>,
   tagById: Map<string, Doc>,
   coverById: Map<string, Doc>,
@@ -596,9 +636,7 @@ async function storyDto(
     scheduledFor: isoOptional(chapter, "scheduledFor"),
     publishedAt: isoOptional(chapter, "publishedAt"),
     updatedAt: isoField(chapter, "updatedAt"),
-    blocks: (blocksByChapter.get(String(chapter._id)) ?? [])
-      .sort(bySortOrder)
-      .map(blockFromDoc),
+    blocks: [],
   }));
 
   return {

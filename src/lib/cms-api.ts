@@ -51,6 +51,16 @@ export const cmsRefs = {
   getDashboard: makeFunctionReference<"query", EmptyArgs, CmsDashboard>(
     "cms:getDashboard",
   ),
+  getNavCounts: makeFunctionReference<
+    "query",
+    EmptyArgs,
+    { drafts: number; scheduled: number }
+  >("cms:getNavCounts"),
+  getChapterBlocks: makeFunctionReference<
+    "query",
+    { storySlug: string; chapterSlug: string },
+    { blocks: SerializedChapterBlock[] } | null
+  >("cms:getChapterBlocks"),
   upsertSeries: makeFunctionReference<"mutation", SeriesSaveArgs, { id: string; slug: string }>(
     "cms:upsertSeries",
   ),

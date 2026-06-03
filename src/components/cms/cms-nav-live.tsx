@@ -6,16 +6,16 @@ import { CmsNav } from "./cms-nav";
 
 export function CmsNavLive() {
   const { isAuthenticated } = useConvexAuth();
-  const dashboard = useQuery(
-    cmsRefs.getDashboard,
+  const counts = useQuery(
+    cmsRefs.getNavCounts,
     isAuthenticated ? {} : "skip",
   );
 
   return (
     <CmsNav
       counts={{
-        drafts: dashboard?.totals.drafts ?? 0,
-        scheduled: dashboard?.totals.scheduled ?? 0,
+        drafts: counts?.drafts ?? 0,
+        scheduled: counts?.scheduled ?? 0,
       }}
     />
   );

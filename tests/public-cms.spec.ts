@@ -38,6 +38,14 @@ test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   );
 });
 
+test("sign-up route is locked to sign-in", async ({ page }) => {
+  await page.goto("/sign-up");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.locator("body")).toContainText(/Sign in|Admin setup required/i);
+  await expect(page.getByRole("link", { name: /sign up/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /sign up/i })).toHaveCount(0);
+});
+
 test("favicon route does not hit the not-found auth shell", async ({ request }) => {
   const response = await request.get("/favicon.ico");
 

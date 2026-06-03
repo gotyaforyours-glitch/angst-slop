@@ -26,7 +26,7 @@ Reference docs:
 - Convex deployments: dev and production are provisioned; production schema and functions are deployed.
 - Convex env: `CLERK_JWT_ISSUER_DOMAIN` and the author email/user-id allowlist are set.
 - Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author email/user-id allowlist are set as sensitive variables.
-- Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist.
+- Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist. The app-level `/sign-up` route redirects back to sign-in; new author accounts should be created or invited through Clerk before their email/user ID is added to the app and Convex allowlists.
 - Convex CMS auth: `/api/admin/convex-token` mints Clerk's `convex` JWT template for the signed-in configured author. If production Clerk reports that the template is missing, the route creates the standard Convex template and retries token minting. Each CMS query/mutation still enforces the configured author ID/email allowlist.
 - Empty content fallback: if the configured Convex deployment has no tags, series, or stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. As soon as Convex has any archive content, Convex is authoritative.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
@@ -41,7 +41,7 @@ Set these in local `.env.local` and in Vercel Production/Preview as needed:
 - `CLERK_SECRET_KEY`: Clerk secret key.
 - `CLERK_JWT_ISSUER_DOMAIN`: Clerk Frontend API URL, currently `https://clerk.pattysunfish.cc` in production.
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL`: `/sign-in`.
-- `NEXT_PUBLIC_CLERK_SIGN_UP_URL`: `/sign-up`.
+- `NEXT_PUBLIC_CLERK_SIGN_UP_URL`: `/sign-up` for Clerk compatibility. The route is intentionally locked and redirects to `/sign-in`.
 - `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`: `/`.
 - `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL`: `/`.
 - `ANGST_SLOP_AUTHOR_CLERK_USER_ID` or `ANGST_SLOP_AUTHOR_EMAIL`: author allowlist. Set the user ID in production so server-side Clerk checks and Convex JWT checks share the same stable subject. Comma-separated plural forms are also supported: `ANGST_SLOP_AUTHOR_CLERK_USER_IDS`, `ANGST_SLOP_AUTHOR_EMAILS`.
@@ -59,7 +59,8 @@ Also set these Convex deployment environment variables in each Convex deployment
 3. Copy the Clerk Frontend API URL into `CLERK_JWT_ISSUER_DOMAIN`.
 4. Copy Clerk API keys into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 5. Configure the production domain and redirect URLs for `/admin`.
-6. Sign in once as the author and record the Clerk user ID, or use the author's primary email for the allowlist.
+6. Keep public sign-up closed. Add future authors through Clerk first, then add their Clerk user ID or primary email to the app and Convex allowlists.
+7. Sign in once as the author and record the Clerk user ID, or use the author's primary email for the allowlist.
 
 ## Convex
 

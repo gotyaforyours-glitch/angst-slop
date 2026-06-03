@@ -1,9 +1,5 @@
-import { SignUp } from "@clerk/nextjs";
+import { redirect } from "next/navigation";
 
 export default function SignUpPage() {
-  return (
-    <main className="auth-page">
-      <SignUp />
-    </main>
-  );
+  redirect("/sign-in");
 }

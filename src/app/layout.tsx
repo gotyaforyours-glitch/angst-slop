@@ -13,14 +13,6 @@ const clerkLocalization = {
       subtitleCombined: "Use the author account to open the private workspace.",
     },
   },
-  signUp: {
-    start: {
-      title: "Create your Unchi author account",
-      titleCombined: "Create your Unchi author account",
-      subtitle: "Use this only for the configured author workspace.",
-      subtitleCombined: "Use this only for the configured author workspace.",
-    },
-  },
 };
 
 export const metadata: Metadata = {

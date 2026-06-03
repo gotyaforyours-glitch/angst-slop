@@ -12,8 +12,14 @@ export default proxy;
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
+    {
+      source: "/admin/:path*",
+      missing: [{ type: "header", key: "x-clerk-request-data" }],
+    },
+    {
+      source: "/api/admin/:path*",
+      missing: [{ type: "header", key: "x-clerk-request-data" }],
+    },
     "/__clerk/(.*)",
   ],
 };

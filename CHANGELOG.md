@@ -62,3 +62,4 @@
 - Kept sample archive fallback active for partial Convex deployments until at least one public story exists.
 - Split heavy public/CMS reads so nav counts and editor chapter blocks no longer require full dashboard or archive block payloads.
 - Added CMS-managed social accounts with public footer links, inline edit/show/hide/remove controls, and Convex-backed visible account filtering.
+- Fixed local Clerk development routing so public pages and `/sign-in` render normally while `/admin` still redirects through Clerk without proxy re-entry loops.

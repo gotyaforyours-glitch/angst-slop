@@ -65,3 +65,42 @@ test("mobile reader layout remains readable", async ({ page }) => {
   const screenshot = await page.screenshot({ fullPage: false });
   expect(screenshot.length).toBeGreaterThan(10_000);
 });
+
+test("reader progress tracks prose and scene breaks are announced", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 360 });
+  await page.goto("/stories/all-the-rooms-stay-cold/chapters/the-kitchen-light");
+
+  await expect(
+    page.locator('.scene-break[role="separator"][aria-label="Scene break"]'),
+  ).toHaveCount(1);
+
+  const progressScale = () =>
+    page.locator(".reader-progress-bar").evaluate((node) => {
+      const transform = getComputedStyle(node).transform;
+      if (transform === "none") return 1;
+      return new DOMMatrixReadOnly(transform).a;
+    });
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(progressScale).toBeLessThan(0.1);
+
+  const proseEndScroll = await page.evaluate(() => {
+    const prose = document.querySelector<HTMLElement>(".reader-prose");
+    if (!prose) return 0;
+    const rect = prose.getBoundingClientRect();
+    const top = rect.top + window.scrollY;
+    const end = Math.max(0, top + rect.height - window.innerHeight);
+    window.scrollTo(0, end);
+    return end;
+  });
+
+  await expect.poll(progressScale).toBeGreaterThan(0.99);
+
+  const pageEndScroll = await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    return window.scrollY;
+  });
+
+  expect(pageEndScroll).toBeGreaterThan(proseEndScroll);
+  await expect.poll(progressScale).toBeGreaterThan(0.99);
+});

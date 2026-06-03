@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Thin reading-progress bar fixed to the top edge; tracks page scroll. */
+/** Thin reading-progress bar fixed to the top edge; tracks chapter prose scroll. */
 export function ReaderProgress() {
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -11,9 +11,19 @@ export function ReaderProgress() {
 
     const update = () => {
       frame = 0;
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - doc.clientHeight;
-      const progress = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+      const target = document.querySelector<HTMLElement>("[data-reader-progress-target]");
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      let progress = 0;
+
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        const top = rect.top + scrollTop;
+        const bottom = top + rect.height;
+        const end = Math.max(top, bottom - window.innerHeight);
+        progress = end > top ? (scrollTop - top) / (end - top) : scrollTop >= top ? 1 : 0;
+      }
+
+      progress = Math.min(1, Math.max(0, progress));
       if (barRef.current) {
         barRef.current.style.transform = `scaleX(${progress})`;
       }

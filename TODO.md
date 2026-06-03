@@ -528,10 +528,10 @@ Measure reading progress against the chapter/prose region and expose scene break
 
 #### Acceptance criteria
 
-- [ ] Progress reaches 100% at the end of the chapter prose, not after footer/navigation chrome.
-- [ ] Reader progress remains correct on mobile.
-- [ ] Scene breaks are announced as separators or equivalent accessible text.
-- [ ] Playwright coverage verifies progress behavior and scene-break DOM semantics.
+- [x] Progress reaches 100% at the end of the chapter prose, not after footer/navigation chrome.
+- [x] Reader progress remains correct on mobile.
+- [x] Scene breaks are announced as separators or equivalent accessible text.
+- [x] Playwright coverage verifies progress behavior and scene-break DOM semantics.
 
 #### Implementation notes
 

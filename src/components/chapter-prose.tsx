@@ -7,7 +7,7 @@ import type { RichTextSpan } from "@/lib/sample-content";
  */
 export function ChapterProse({ blocks }: { blocks: ChapterBlock[] }) {
   return (
-    <div className="reader-prose">
+    <div className="reader-prose" data-reader-progress-target>
       {blocks.map((block, index) => {
         if (block.type === "paragraph") {
           return <p key={index}>{renderSpans(block.spans, block.text)}</p>;
@@ -20,10 +20,15 @@ export function ChapterProse({ blocks }: { blocks: ChapterBlock[] }) {
           );
         }
         return (
-          <div key={index} className="scene-break" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+          <div
+            key={index}
+            className="scene-break"
+            role="separator"
+            aria-label="Scene break"
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
           </div>
         );
       })}

@@ -5,3 +5,4 @@
 - Public direct-start links: if a card links straight to a chapter for a warned story, show the warning tags near that action or route through the story hub instead.
 - CMS scheduled timestamps: use a scheduling-specific formatter with exact time and timezone; do not reuse public date-only formatting for author scheduling state.
 - CMS forms: required field errors need stable IDs plus `aria-describedby` or `role="alert"`; save confirmations need `role="status"`.
+- Reader progress: measure against the prose region, not full document chrome; scene breaks must keep accessible separator semantics.

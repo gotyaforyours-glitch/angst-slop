@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { PublicSocialAccount } from "@/lib/content";
 
 const footerLinks = [
   { href: "/", label: "Latest" },
@@ -8,7 +9,11 @@ const footerLinks = [
   { href: "/series", label: "Series" },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({
+  socialAccounts = [],
+}: {
+  socialAccounts?: PublicSocialAccount[];
+}) {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
@@ -27,6 +32,24 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
+        {socialAccounts.length > 0 ? (
+          <nav className="footer-social" aria-label="Social accounts">
+            <span className="footer-social-title">Connect</span>
+            <div className="footer-social-links">
+              {socialAccounts.map((account) => (
+                <a
+                  key={`${account.platform}-${account.url}`}
+                  href={account.url}
+                  target="_blank"
+                  rel="me noreferrer"
+                >
+                  <span>{account.label}</span>
+                  {account.handle ? <small>{account.handle}</small> : null}
+                </a>
+              ))}
+            </div>
+          </nav>
+        ) : null}
       </div>
     </footer>
   );

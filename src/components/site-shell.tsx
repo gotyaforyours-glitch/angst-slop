@@ -4,6 +4,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
 import { isClerkRuntimeUsable } from "@/lib/cms-env";
+import type { PublicSocialAccount } from "@/lib/content";
 
 /**
  * Public archive chrome: sticky header with the brand mark and browse nav, the
@@ -13,9 +14,11 @@ import { isClerkRuntimeUsable } from "@/lib/cms-env";
 export function SiteShell({
   children,
   showAuth = true,
+  socialAccounts = [],
 }: {
   children: React.ReactNode;
   showAuth?: boolean;
+  socialAccounts?: PublicSocialAccount[];
 }) {
   return (
     <div className="site-shell">
@@ -37,7 +40,7 @@ export function SiteShell({
         </div>
       </header>
       <div className="site-main">{children}</div>
-      <SiteFooter />
+      <SiteFooter socialAccounts={socialAccounts} />
     </div>
   );
 }

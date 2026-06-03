@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ComponentProps } from "react";
+import { useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { cmsRefs, type StorySaveArgs } from "@/lib/cms-api";
+import { cmsRefs, type SocialAccountSaveArgs, type StorySaveArgs } from "@/lib/cms-api";
 import { canUseStandardPublishingActions } from "@/lib/cms-rules";
 import type {
   CmsChapter,
   CmsDashboard,
   CmsSeries,
+  CmsSocialAccount,
   CmsStory,
   CmsTag,
 } from "@/lib/cms-types";
@@ -29,6 +30,10 @@ import {
   type StoryStatusValue,
 } from "./story-metadata-form";
 import { TagForm, type TagFormValues } from "./tag-form";
+import {
+  SocialAccountForm,
+  type SocialAccountFormValues,
+} from "./social-account-form";
 import { SortableChapters } from "./sortable-chapters";
 import { ChapterEditor, type ChapterEditorData } from "./chapter-editor";
 
@@ -37,7 +42,7 @@ type ChapterSavePayload = Parameters<
 >[0];
 
 type CmsWorkspaceProps =
-  | { view: "dashboard" | "stories" | "series" | "tags" | "chapters" | "drafts" | "scheduled" }
+  | { view: "dashboard" | "stories" | "series" | "tags" | "social" | "chapters" | "drafts" | "scheduled" }
   | { view: "seriesForm"; seriesSlug?: string }
   | { view: "storyForm"; storySlug?: string }
   | { view: "storyChapters"; storySlug: string }
@@ -68,6 +73,8 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   const reorderChapters = useMutation(cmsRefs.reorderChapters);
   const publishChapterNow = useMutation(cmsRefs.publishChapterNow);
   const scheduleChapter = useMutation(cmsRefs.scheduleChapter);
+  const upsertSocialAccount = useMutation(cmsRefs.upsertSocialAccount);
+  const deleteSocialAccount = useMutation(cmsRefs.deleteSocialAccount);
 
   if (!dashboard) {
     return <LoadingCms />;
@@ -87,6 +94,19 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   async function saveTag(values: TagFormValues, id?: string) {
     const result = await upsertTag({ id, ...values });
     router.push(`/admin/tags/${result.slug}`);
+  }
+
+  async function saveSocial(values: SocialAccountFormValues, id?: string) {
+    const args: SocialAccountSaveArgs = {
+      id,
+      platform: values.platform,
+      label: values.label,
+      url: values.url,
+      handle: values.handle,
+      visible: values.visible,
+      sortOrder: values.sortOrder,
+    };
+    await upsertSocialAccount(args);
   }
 
   async function uploadCover(file: File | undefined) {
@@ -160,6 +180,30 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   }
   if (props.view === "tags") {
     return <TagsView tags={dashboard.tags} />;
+  }
+  if (props.view === "social") {
+    return (
+      <SocialView
+        accounts={dashboard.socialAccounts}
+        onSave={saveSocial}
+        onToggle={(account) =>
+          saveSocial(
+            {
+              platform: account.platform,
+              label: account.label,
+              url: account.url,
+              handle: account.handle,
+              visible: !account.visible,
+              sortOrder: account.sortOrder,
+            },
+            account.id,
+          )
+        }
+        onDelete={async (id) => {
+          await deleteSocialAccount({ id });
+        }}
+      />
+    );
   }
   if (props.view === "chapters") {
     return <ChaptersView title="Chapters" chapters={dashboard.chapters} />;
@@ -448,6 +492,171 @@ function TagsView({ tags }: { tags: CmsTag[] }) {
           Add genre, trope, and warning labels before assigning them to stories.
         </CmsEmpty>
       )}
+    </div>
+  );
+}
+
+function SocialView({
+  accounts,
+  onSave,
+  onToggle,
+  onDelete,
+}: {
+  accounts: CmsSocialAccount[];
+  onSave: (values: SocialAccountFormValues, id?: string) => Promise<void>;
+  onToggle: (account: CmsSocialAccount) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  return (
+    <div className="cms-content">
+      <CmsTopbar title="Social" />
+      <div className="cms-split">
+        <section className="cms-section" aria-labelledby="social-list-title">
+          <div className="cms-section-head">
+            <h2 id="social-list-title" className="cms-section-title">
+              Accounts
+            </h2>
+            <span className="cms-section-aside">
+              {accounts.filter((account) => account.visible).length} public
+            </span>
+          </div>
+          {accounts.length > 0 ? (
+            <div className="cms-rows cms-rows--social">
+              <div className="cms-rows__head">
+                <span>Account</span>
+                <span>Visibility</span>
+                <span>Updated</span>
+                <span className="cms-rowhead-end">Manage</span>
+              </div>
+              {accounts.map((account) => (
+                <SocialAccountRow
+                  key={`${account.id}-${account.updatedAt}-${account.visible}`}
+                  account={account}
+                  onSave={(values) => onSave(values, account.id)}
+                  onToggle={() => onToggle(account)}
+                  onDelete={() => onDelete(account.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <CmsEmpty title="No social accounts">
+              Add accounts here and visible ones will appear in the public footer.
+            </CmsEmpty>
+          )}
+        </section>
+        <section className="cms-section" aria-labelledby="social-form-title">
+          <h2 id="social-form-title" className="sr-only">
+            Add social account
+          </h2>
+          <SocialAccountForm onSubmit={(values) => onSave(values)} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function SocialAccountRow({
+  account,
+  onSave,
+  onToggle,
+  onDelete,
+}: {
+  account: CmsSocialAccount;
+  onSave: (values: SocialAccountFormValues) => Promise<void>;
+  onToggle: () => Promise<void>;
+  onDelete: () => Promise<void>;
+}) {
+  const baseId = useId();
+  const [values, setValues] = useState<SocialAccountFormValues>({
+    platform: account.platform,
+    label: account.label,
+    url: account.url,
+    handle: account.handle,
+    visible: account.visible,
+    sortOrder: account.sortOrder,
+  });
+  const [status, setStatus] = useState<string | null>(null);
+
+  function update<K extends keyof SocialAccountFormValues>(
+    key: K,
+    value: SocialAccountFormValues[K],
+  ) {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    setStatus(null);
+  }
+
+  async function save() {
+    setStatus(null);
+    try {
+      await onSave(values);
+      setStatus("Saved.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Save failed.");
+    }
+  }
+
+  return (
+    <div className="cms-rows__row">
+      <div className="cms-social-edit">
+        <label className="sr-only" htmlFor={`${baseId}-label`}>
+          Label
+        </label>
+        <input
+          id={`${baseId}-label`}
+          className="cms-input"
+          value={values.label}
+          onChange={(event) => update("label", event.target.value)}
+        />
+        <label className="sr-only" htmlFor={`${baseId}-url`}>
+          URL
+        </label>
+        <input
+          id={`${baseId}-url`}
+          className="cms-input"
+          value={values.url}
+          onChange={(event) => update("url", event.target.value)}
+        />
+        <div className="cms-social-edit-meta">
+          <label className="sr-only" htmlFor={`${baseId}-platform`}>
+            Platform
+          </label>
+          <input
+            id={`${baseId}-platform`}
+            className="cms-input"
+            value={values.platform}
+            onChange={(event) => update("platform", event.target.value)}
+            placeholder="Platform"
+          />
+          <label className="sr-only" htmlFor={`${baseId}-handle`}>
+            Handle
+          </label>
+          <input
+            id={`${baseId}-handle`}
+            className="cms-input"
+            value={values.handle}
+            onChange={(event) => update("handle", event.target.value)}
+            placeholder="@handle"
+          />
+        </div>
+      </div>
+      <CmsStatus
+        status={account.visible ? "published" : "hidden"}
+        cellLabel="Visibility"
+      />
+      <span className="cms-c-muted" data-cell="Updated">
+        {status ?? formatDate(account.updatedAt)}
+      </span>
+      <div className="cms-c-actions">
+        <button type="button" className="cms-btn is-sm" onClick={save}>
+          Save
+        </button>
+        <button type="button" className="cms-btn is-sm" onClick={onToggle}>
+          {account.visible ? "Hide" : "Show"}
+        </button>
+        <button type="button" className="cms-btn is-sm is-danger" onClick={onDelete}>
+          Remove
+        </button>
+      </div>
     </div>
   );
 }

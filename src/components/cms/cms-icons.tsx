@@ -159,3 +159,11 @@ export const IconEye = (p: IconProps) => (
     <circle cx="8" cy="8" r="1.75" />
   </Svg>
 );
+
+export const IconConnect = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6.25 5.5 4.75 4a2.1 2.1 0 0 0-3 3l2 2a2.1 2.1 0 0 0 3 0" />
+    <path d="M9.75 10.5 11.25 12a2.1 2.1 0 0 0 3-3l-2-2a2.1 2.1 0 0 0-3 0" />
+    <path d="M5.75 10.25 10.25 5.75" />
+  </Svg>
+);

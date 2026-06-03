@@ -5,6 +5,17 @@ export type CmsStoryStatus = "draft" | "ongoing" | "completed" | "hidden" | "arc
 export type CmsChapterStatus = "draft" | "scheduled" | "published" | "hidden" | "archived";
 export type CmsTagKind = "genre" | "trope" | "warning";
 
+export type CmsSocialAccount = {
+  id: string;
+  platform: string;
+  label: string;
+  url: string;
+  handle: string;
+  visible: boolean;
+  sortOrder: number;
+  updatedAt: string;
+};
+
 export type CmsSeries = {
   id: string;
   title: string;
@@ -79,6 +90,7 @@ export type CmsDashboard = {
   stories: CmsStory[];
   series: CmsSeries[];
   tags: CmsTag[];
+  socialAccounts: CmsSocialAccount[];
   drafts: CmsChapter[];
   scheduled: CmsChapter[];
   chapters: CmsChapter[];

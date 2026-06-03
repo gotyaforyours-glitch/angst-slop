@@ -41,6 +41,14 @@ export type PublicArchive = {
   tags: Tag[];
   series: Series[];
   stories: PublicStory[];
+  socialAccounts: PublicSocialAccount[];
+};
+
+export type PublicSocialAccount = {
+  platform: string;
+  label: string;
+  url: string;
+  handle?: string;
 };
 
 export type ReaderContent = {
@@ -105,6 +113,7 @@ function sampleArchive(): PublicArchive {
     tags: sampleTags,
     series: getSampleSeries(),
     stories: getSamplePublishedStories().map(enrichSampleStory),
+    socialAccounts: [],
   };
 }
 

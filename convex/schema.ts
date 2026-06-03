@@ -192,4 +192,18 @@ export default defineSchema({
     .index("by_chapter", ["chapterId"])
     .index("by_story_status", ["storyId", "status"])
     .index("by_status_scheduled_for", ["status", "scheduledFor"]),
+
+  socialAccounts: defineTable({
+    authorId: v.id("users"),
+    platform: v.string(),
+    label: v.string(),
+    url: v.string(),
+    handle: v.optional(v.string()),
+    visible: v.boolean(),
+    sortOrder: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_author", ["authorId"])
+    .index("by_visible_order", ["visible", "sortOrder"]),
 });

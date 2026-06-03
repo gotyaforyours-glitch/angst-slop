@@ -47,6 +47,16 @@ export type ChapterSaveArgs = {
   wordCount: number;
 };
 
+export type SocialAccountSaveArgs = {
+  id?: string;
+  platform: string;
+  label: string;
+  url: string;
+  handle?: string;
+  visible: boolean;
+  sortOrder?: number;
+};
+
 export const cmsRefs = {
   getDashboard: makeFunctionReference<"query", EmptyArgs, CmsDashboard>(
     "cms:getDashboard",
@@ -103,4 +113,14 @@ export const cmsRefs = {
     { chapterId: string; scheduledFor: number },
     { ok: true; scheduledPublishId: string }
   >("cms:scheduleChapter"),
+  upsertSocialAccount: makeFunctionReference<
+    "mutation",
+    SocialAccountSaveArgs,
+    { id: string }
+  >("cms:upsertSocialAccount"),
+  deleteSocialAccount: makeFunctionReference<
+    "mutation",
+    { id: string },
+    { ok: true }
+  >("cms:deleteSocialAccount"),
 } satisfies Record<string, FunctionReference<"query" | "mutation">>;

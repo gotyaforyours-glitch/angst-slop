@@ -64,6 +64,14 @@ type ArchiveDto = {
   tags: TagDto[];
   series: SeriesDto[];
   stories: StoryDto[];
+  socialAccounts: SocialAccountDto[];
+};
+
+type SocialAccountDto = {
+  platform: string;
+  label: string;
+  url: string;
+  handle?: string;
 };
 
 export const getArchive = queryGeneric({
@@ -129,11 +137,15 @@ export const getReader = queryGeneric({
 });
 
 async function buildArchive(ctx: QueryCtx) {
-  const [tagDocs, seriesDocs, storyDocs, chapterDocs] = await Promise.all([
+  const [tagDocs, seriesDocs, storyDocs, chapterDocs, socialDocs] = await Promise.all([
     ctx.db.query("tags").collect() as Promise<Doc[]>,
     ctx.db.query("series").collect() as Promise<Doc[]>,
     ctx.db.query("stories").collect() as Promise<Doc[]>,
     ctx.db.query("chapters").collect() as Promise<Doc[]>,
+    ctx.db
+      .query("socialAccounts")
+      .withIndex("by_visible_order", (query) => query.eq("visible", true))
+      .collect() as Promise<Doc[]>,
   ]);
 
   const tagEntries = tagDocs.map((doc) => [String(doc._id), tagFromDoc(doc)] as const);
@@ -183,9 +195,19 @@ async function buildArchive(ctx: QueryCtx) {
       tags,
       series,
       stories,
+      socialAccounts: socialDocs.sort(bySortOrder).map(socialFromDoc),
     } satisfies ArchiveDto,
     storyDocsBySlug,
     chapterDocsByStorySlug,
+  };
+}
+
+function socialFromDoc(doc: Doc): SocialAccountDto {
+  return {
+    platform: stringField(doc, "platform"),
+    label: stringField(doc, "label"),
+    url: stringField(doc, "url"),
+    handle: optionalStringField(doc, "handle"),
   };
 }
 

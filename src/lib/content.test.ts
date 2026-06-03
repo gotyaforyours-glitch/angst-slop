@@ -7,6 +7,7 @@ describe("public archive fallback policy", () => {
     tags: [],
     series: [],
     stories: [],
+    socialAccounts: [],
   };
 
   it("uses sample content for empty Convex archives", () => {

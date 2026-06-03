@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconChapters,
+  IconConnect,
   IconDashboard,
   IconDrafts,
   IconScheduled,
@@ -38,6 +39,7 @@ const groups: NavGroup[] = [
       { href: "/admin/stories", label: "Stories", icon: IconStories },
       { href: "/admin/chapters", label: "Chapters", icon: IconChapters },
       { href: "/admin/tags", label: "Tags", icon: IconTags },
+      { href: "/admin/social", label: "Social", icon: IconConnect },
     ],
   },
   {

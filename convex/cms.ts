@@ -68,13 +68,14 @@ const publishScheduledChapterRef = makeFunctionReference<
 export const getDashboard = queryGeneric({
   handler: async (ctx) => {
     const identity = await requireAuthorIdentity(ctx);
-    const [seriesDocs, tagDocs, storyDocs, chapterDocs, coverDocs] =
+    const [seriesDocs, tagDocs, storyDocs, chapterDocs, coverDocs, socialDocs] =
       await Promise.all([
         collect(ctx, "series"),
         collect(ctx, "tags"),
         collect(ctx, "stories"),
         collect(ctx, "chapters"),
         collect(ctx, "coverAssets"),
+        collect(ctx, "socialAccounts"),
       ]);
 
     const seriesById = new Map(seriesDocs.map((doc) => [String(doc._id), doc]));
@@ -144,6 +145,7 @@ export const getDashboard = queryGeneric({
       stories: sortedStories,
       series: cmsSeries,
       tags: cmsTags,
+      socialAccounts: socialDocs.sort(bySortOrder).map(socialDto),
       drafts: chapters.filter((chapter) => chapter.status === "draft"),
       scheduled: chapters
         .filter((chapter) => chapter.status === "scheduled")
@@ -162,6 +164,67 @@ export const getDashboard = queryGeneric({
         ).length,
       },
     };
+  },
+});
+
+export const upsertSocialAccount = mutationGeneric({
+  args: {
+    id: v.optional(v.id("socialAccounts")),
+    platform: v.string(),
+    label: v.string(),
+    url: v.string(),
+    handle: v.optional(v.string()),
+    visible: v.boolean(),
+    sortOrder: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { userId } = await requireAuthorUser(ctx);
+    const now = Date.now();
+    const label = requiredText(args.label, "LABEL_REQUIRED: social label is required.");
+    const url = requiredUrl(args.url);
+    const platform = cleanOptional(args.platform) ?? label;
+    const existing = args.id ? await getDoc(ctx, args.id) : null;
+    if (existing && idString(existing, "authorId") !== String(userId)) {
+      throw new Error("SOCIAL_NOT_FOUND: social account was not found.");
+    }
+
+    const patch = {
+      authorId: userId,
+      platform,
+      label,
+      url,
+      handle: cleanOptional(args.handle),
+      visible: args.visible,
+      sortOrder:
+        typeof args.sortOrder === "number"
+          ? args.sortOrder
+          : optionalNumberField(existing, "sortOrder") ?? now,
+      updatedAt: now,
+    };
+
+    if (args.id) {
+      await ctx.db.patch(args.id, stripUndefined(patch));
+      return { id: args.id };
+    }
+
+    const id = await ctx.db.insert("socialAccounts", {
+      ...stripUndefined(patch),
+      createdAt: now,
+    });
+    return { id };
+  },
+});
+
+export const deleteSocialAccount = mutationGeneric({
+  args: { id: v.id("socialAccounts") },
+  handler: async (ctx, args) => {
+    const { userId } = await requireAuthorUser(ctx);
+    const existing = await getDoc(ctx, args.id);
+    if (!existing || idString(existing, "authorId") !== String(userId)) {
+      throw new Error("SOCIAL_NOT_FOUND: social account was not found.");
+    }
+    await ctx.db.delete(args.id);
+    return { ok: true };
   },
 });
 
@@ -1070,6 +1133,32 @@ function requiredText(value: string, message: string) {
     throw new Error(message);
   }
   return trimmed;
+}
+
+function requiredUrl(value: string) {
+  const trimmed = requiredText(value, "URL_REQUIRED: social URL is required.");
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error("INVALID_URL: use a full http or https URL.");
+    }
+    return url.toString();
+  } catch {
+    throw new Error("INVALID_URL: use a full http or https URL.");
+  }
+}
+
+function socialDto(doc: Doc) {
+  return {
+    id: String(doc._id),
+    platform: stringField(doc, "platform"),
+    label: stringField(doc, "label"),
+    url: stringField(doc, "url"),
+    handle: optionalStringField(doc, "handle") ?? "",
+    visible: doc.visible === true,
+    sortOrder: optionalNumberField(doc, "sortOrder") ?? doc._creationTime,
+    updatedAt: isoField(doc, "updatedAt"),
+  };
 }
 
 function stringField(doc: Doc | null | undefined, key: string) {

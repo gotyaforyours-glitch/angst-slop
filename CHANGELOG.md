@@ -61,3 +61,4 @@
 - Scoped reader progress to the chapter prose region and exposed scene breaks as accessible separators.
 - Kept sample archive fallback active for partial Convex deployments until at least one public story exists.
 - Split heavy public/CMS reads so nav counts and editor chapter blocks no longer require full dashboard or archive block payloads.
+- Added CMS-managed social accounts with public footer links, inline edit/show/hide/remove controls, and Convex-backed visible account filtering.

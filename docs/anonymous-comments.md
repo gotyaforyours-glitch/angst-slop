@@ -28,9 +28,9 @@ account-free, has no reader profiles, and still has no ratings.
 
 ## Implementation Status
 
-As of 2026-06-04, story-scoped public comments are implemented on story hubs.
-Chapter comments, admin moderation, and expanded spam guardrails remain in
-`TODO.md` items 26-28.
+As of 2026-06-04, story-scoped public comments are implemented on story hubs,
+and chapter-scoped public comments are implemented on chapter reader pages.
+Admin moderation and expanded spam guardrails remain in `TODO.md` items 27-28.
 
 ## Admin Experience
 

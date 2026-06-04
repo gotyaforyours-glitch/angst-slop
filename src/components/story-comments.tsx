@@ -1,13 +1,49 @@
+import type { ReactNode } from "react";
 import type { PublicComment } from "@/lib/comments";
 import { formatExactTimestamp } from "@/lib/format";
-import { StoryCommentForm } from "./story-comment-form";
+import { ChapterCommentForm, StoryCommentForm } from "./story-comment-form";
 
 type StoryCommentsProps = {
   storySlug: string;
   comments: PublicComment[];
 };
 
+type ChapterCommentsProps = {
+  storySlug: string;
+  chapterSlug: string;
+  comments: PublicComment[];
+};
+
+type CommentThreadProps = {
+  comments: PublicComment[];
+  form: ReactNode;
+};
+
 export function StoryComments({ storySlug, comments }: StoryCommentsProps) {
+  return (
+    <CommentThread
+      comments={comments}
+      form={<StoryCommentForm storySlug={storySlug} />}
+    />
+  );
+}
+
+export function ChapterComments({
+  storySlug,
+  chapterSlug,
+  comments,
+}: ChapterCommentsProps) {
+  return (
+    <CommentThread
+      comments={comments}
+      form={
+        <ChapterCommentForm storySlug={storySlug} chapterSlug={chapterSlug} />
+      }
+    />
+  );
+}
+
+function CommentThread({ comments, form }: CommentThreadProps) {
   const count = comments.length;
 
   return (
@@ -22,7 +58,7 @@ export function StoryComments({ storySlug, comments }: StoryCommentsProps) {
           ) : null}
         </div>
 
-        <StoryCommentForm storySlug={storySlug} />
+        {form}
 
         {count > 0 ? (
           <ol className="comment-list">

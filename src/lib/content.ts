@@ -62,6 +62,7 @@ export type ReaderContent = {
   chapters: Chapter[];
   previous?: Chapter;
   next?: Chapter;
+  comments: PublicComment[];
 };
 
 export type { PublicComment };
@@ -89,6 +90,12 @@ const submitStoryCommentRef = makeFunctionReference<
   { storySlug: string; body: string },
   { id: string; createdAt: string }
 >("public:submitStoryComment");
+
+const submitChapterCommentRef = makeFunctionReference<
+  "mutation",
+  { storySlug: string; chapterSlug: string; body: string },
+  { id: string; createdAt: string }
+>("public:submitChapterComment");
 
 function configuredConvexUrl() {
   const value = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
@@ -248,14 +255,16 @@ export const getStoryComments = cache(
   },
 );
 
-export type SubmitStoryCommentResult =
+export type SubmitCommentResult =
   | { ok: true; id: string; createdAt: string }
   | { ok: false; message: string };
+
+export type SubmitStoryCommentResult = SubmitCommentResult;
 
 export async function submitStoryComment(
   storySlug: string,
   body: string,
-): Promise<SubmitStoryCommentResult> {
+): Promise<SubmitCommentResult> {
   const convex = createConvexClient();
   if (!convex) {
     const validation = validateCommentBody(body);
@@ -284,6 +293,49 @@ export async function submitStoryCommentWithClient(
   try {
     const comment = await convex.mutation(submitStoryCommentRef, {
       storySlug,
+      body: validation.body,
+    });
+    return { ok: true, id: comment.id, createdAt: comment.createdAt };
+  } catch (error) {
+    return { ok: false, message: publicCommentErrorMessage(error) };
+  }
+}
+
+export async function submitChapterComment(
+  storySlug: string,
+  chapterSlug: string,
+  body: string,
+): Promise<SubmitCommentResult> {
+  const convex = createConvexClient();
+  if (!convex) {
+    const validation = validateCommentBody(body);
+    if (!validation.ok) {
+      return { ok: false, message: validation.message };
+    }
+    return {
+      ok: false,
+      message: "Comments are available once the live archive is connected.",
+    };
+  }
+
+  return submitChapterCommentWithClient(convex, storySlug, chapterSlug, body);
+}
+
+export async function submitChapterCommentWithClient(
+  convex: Pick<ConvexHttpClient, "mutation">,
+  storySlug: string,
+  chapterSlug: string,
+  body: string,
+): Promise<SubmitCommentResult> {
+  const validation = validateCommentBody(body);
+  if (!validation.ok) {
+    return { ok: false, message: validation.message };
+  }
+
+  try {
+    const comment = await convex.mutation(submitChapterCommentRef, {
+      storySlug,
+      chapterSlug,
       body: validation.body,
     });
     return { ok: true, id: comment.id, createdAt: comment.createdAt };
@@ -328,6 +380,7 @@ export const getReaderContent = cache(
       chapters,
       previous: index > 0 ? chapters[index - 1] : undefined,
       next: index >= 0 && index < chapters.length - 1 ? chapters[index + 1] : undefined,
+      comments: [],
     };
   },
 );

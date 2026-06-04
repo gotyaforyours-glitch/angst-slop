@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ReaderProgress } from "@/components/reader-progress";
 import { ChapterProse } from "@/components/chapter-prose";
 import { ChapterSelect } from "@/components/chapter-select";
+import { ChapterComments } from "@/components/story-comments";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { getReaderContent } from "@/lib/content";
 import { countWords, formatDate, formatReadingTime } from "@/lib/format";
@@ -45,7 +46,7 @@ export default async function ReaderPage({ params }: Params) {
     notFound();
   }
 
-  const { story, chapter, chapters, previous, next } = content;
+  const { story, chapter, chapters, previous, next, comments } = content;
   const index = chapters.findIndex((item) => item.slug === chapterSlug);
   const words = countWords(chapter.blocks);
 
@@ -117,6 +118,12 @@ export default async function ReaderPage({ params }: Params) {
               ) : null}
             </div>
           </nav>
+
+          <ChapterComments
+            storySlug={story.slug}
+            chapterSlug={chapter.slug}
+            comments={comments}
+          />
         </div>
       </main>
     </>

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
+  submitChapterCommentAction,
   submitStoryCommentAction,
   type StoryCommentFormState,
 } from "@/lib/comment-actions";
@@ -12,14 +13,44 @@ type StoryCommentFormProps = {
   storySlug: string;
 };
 
+type ChapterCommentFormProps = {
+  storySlug: string;
+  chapterSlug: string;
+};
+
+type CommentFormProps =
+  | ({ targetType: "story" } & StoryCommentFormProps)
+  | ({ targetType: "chapter" } & ChapterCommentFormProps);
+
 const initialStoryCommentFormState: StoryCommentFormState = {
   status: "idle",
 };
 
 export function StoryCommentForm({ storySlug }: StoryCommentFormProps) {
+  return <CommentForm targetType="story" storySlug={storySlug} />;
+}
+
+export function ChapterCommentForm({
+  storySlug,
+  chapterSlug,
+}: ChapterCommentFormProps) {
+  return (
+    <CommentForm
+      targetType="chapter"
+      storySlug={storySlug}
+      chapterSlug={chapterSlug}
+    />
+  );
+}
+
+function CommentForm(props: CommentFormProps) {
   const router = useRouter();
+  const action =
+    props.targetType === "story"
+      ? submitStoryCommentAction.bind(null, props.storySlug)
+      : submitChapterCommentAction.bind(null, props.storySlug, props.chapterSlug);
   const [state, formAction, isPending] = useActionState(
-    submitStoryCommentAction.bind(null, storySlug),
+    action,
     initialStoryCommentFormState,
   );
   const formRef = useRef<HTMLFormElement>(null);

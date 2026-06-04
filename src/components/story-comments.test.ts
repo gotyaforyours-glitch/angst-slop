@@ -3,9 +3,20 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { StoryComments } from "./story-comments";
+import { ChapterComments, StoryComments } from "./story-comments";
 
 vi.mock("./story-comment-form", () => ({
+  ChapterCommentForm: ({
+    storySlug,
+    chapterSlug,
+  }: {
+    storySlug: string;
+    chapterSlug: string;
+  }) =>
+    createElement("form", {
+      "data-chapter-slug": chapterSlug,
+      "data-story-slug": storySlug,
+    }),
   StoryCommentForm: ({ storySlug }: { storySlug: string }) =>
     createElement("form", { "data-story-slug": storySlug }),
 }));
@@ -41,5 +52,27 @@ describe("StoryComments", () => {
     expect(source).toContain('state.status === "success"');
     expect(source).toContain("formRef.current?.reset()");
     expect(source).toContain("router.refresh()");
+  });
+
+  it("renders chapter comments as a separate target", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChapterComments, {
+        storySlug: "all-the-rooms-stay-cold",
+        chapterSlug: "the-kitchen-light",
+        comments: [
+          {
+            id: "chapter-comment-1",
+            body: "The kitchen light line stayed.",
+            createdAt: "2026-06-04T10:12:13.000Z",
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain('data-story-slug="all-the-rooms-stay-cold"');
+    expect(html).toContain('data-chapter-slug="the-kitchen-light"');
+    expect(html).toContain("The kitchen light line stayed.");
+    expect(html).toContain("4 Jun 2026, 10:12:13 UTC");
+    expect(html).not.toMatch(/Anonymous/i);
   });
 });

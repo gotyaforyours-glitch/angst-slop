@@ -619,11 +619,11 @@ Reuse the comment data contract and UI for individual chapter threads. Chapter c
 
 #### Acceptance criteria
 
-- [ ] Public chapter reader queries load only visible comments for the current published chapter.
-- [ ] Chapter comments render after previous/next navigation and do not affect reader progress measurement.
-- [ ] Story comments and chapter comments remain separate threads.
-- [ ] Comment form behavior matches story comments: no login, no display name, timestamp-only display, link rejection.
-- [ ] Tests cover chapter comment submission, separate story/chapter threads, and reader progress staying scoped to prose.
+- [x] Public chapter reader queries load only visible comments for the current published chapter.
+- [x] Chapter comments render after previous/next navigation and do not affect reader progress measurement.
+- [x] Story comments and chapter comments remain separate threads.
+- [x] Comment form behavior matches story comments: no login, no display name, timestamp-only display, link rejection.
+- [x] Tests cover chapter comment submission, separate story/chapter threads, and reader progress staying scoped to prose.
 
 #### Implementation notes
 

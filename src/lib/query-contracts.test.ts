@@ -69,4 +69,25 @@ describe("query split contracts", () => {
     expect(commentsQuery).toContain('stringField(comment, "targetType") === "story"');
     expect(publicSource).toContain("readableStoryStatus");
   });
+
+  it("keeps public chapter comments chapter-scoped and outside prose progress", () => {
+    const publicSource = readProjectFile("convex/public.ts");
+    const readerPageSource = readProjectFile(
+      "src/app/(site)/stories/[storySlug]/chapters/[chapterSlug]/page.tsx",
+    );
+    const proseSource = readProjectFile("src/components/chapter-prose.tsx");
+
+    expect(publicSource).toContain("visibleChapterComments");
+    expect(publicSource).toContain('"by_chapter_status_created"');
+    expect(publicSource).toContain('stringField(comment, "targetType") === "chapter"');
+    expect(publicSource).toContain("getPublicChapterDocs");
+    expect(readerPageSource.indexOf("<ChapterProse")).toBeLessThan(
+      readerPageSource.indexOf("<ChapterComments"),
+    );
+    expect(readerPageSource.indexOf("<nav")).toBeLessThan(
+      readerPageSource.indexOf("<ChapterComments"),
+    );
+    expect(proseSource).toContain("data-reader-progress-target");
+    expect(readerPageSource).not.toContain("data-reader-progress-target");
+  });
 });

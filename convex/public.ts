@@ -138,6 +138,11 @@ export const getReader = queryGeneric({
     }
 
     const index = chapters.findIndex((item) => item.slug === args.chapterSlug);
+    const comments = await visibleChapterComments(
+      ctx,
+      chapterDoc._id as GenericId<"chapters">,
+    );
+
     return {
       story: { ...story, chapters },
       chapter,
@@ -147,6 +152,7 @@ export const getReader = queryGeneric({
         index >= 0 && index < chapters.length - 1
           ? chapters[index + 1]
           : undefined,
+      comments,
     };
   },
 });
@@ -199,6 +205,46 @@ export const submitStoryComment = mutationGeneric({
     const id = await ctx.db.insert("comments", {
       storyId: story._id as GenericId<"stories">,
       targetType: "story",
+      body: validation.body,
+      status: "visible",
+      reviewed: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return {
+      id: String(id),
+      createdAt: new Date(now).toISOString(),
+    };
+  },
+});
+
+export const submitChapterComment = mutationGeneric({
+  args: {
+    storySlug: v.string(),
+    chapterSlug: v.string(),
+    body: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const validation = validateCommentBody(args.body);
+    if (!validation.ok) {
+      throw new Error(`${commentErrorCode(validation.code)}: ${validation.message}`);
+    }
+
+    const target = await getPublicChapterDocs(
+      ctx,
+      normalizeSlug(args.storySlug),
+      normalizeSlug(args.chapterSlug),
+    );
+    if (!target) {
+      throw new Error("COMMENT_TARGET_NOT_FOUND: chapter was not found.");
+    }
+
+    const now = Date.now();
+    const id = await ctx.db.insert("comments", {
+      storyId: target.story._id as GenericId<"stories">,
+      chapterId: target.chapter._id as GenericId<"chapters">,
+      targetType: "chapter",
       body: validation.body,
       status: "visible",
       reviewed: false,
@@ -313,6 +359,31 @@ async function getPublicStoryDoc(ctx: PublicCtx, slug: string) {
     : null;
 }
 
+async function getPublicChapterDocs(
+  ctx: PublicCtx,
+  storySlug: string,
+  chapterSlug: string,
+) {
+  const story = await getPublicStoryDoc(ctx, storySlug);
+  if (!story || !chapterSlug) {
+    return null;
+  }
+
+  const chapters = (await ctx.db
+    .query("chapters")
+    .withIndex("by_story_status_order", (query) =>
+      query.eq("storyId", story._id as GenericId<"stories">),
+    )
+    .collect()) as Doc[];
+  const chapter = chapters.find(
+    (doc) =>
+      stringField(doc, "status") === "published" &&
+      stringField(doc, "slug") === chapterSlug,
+  );
+
+  return chapter ? { story, chapter } : null;
+}
+
 function socialFromDoc(doc: Doc): SocialAccountDto {
   return {
     platform: stringField(doc, "platform"),
@@ -329,6 +400,27 @@ function commentFromDoc(doc: Doc): PublicCommentDto {
     createdAt: isoField(doc, "createdAt"),
     editedAt: isoOptional(doc, "editedAt"),
   };
+}
+
+async function visibleChapterComments(
+  ctx: QueryCtx,
+  chapterId: GenericId<"chapters">,
+) {
+  const comments = (await ctx.db
+    .query("comments")
+    .withIndex("by_chapter_status_created", (query) =>
+      query.eq("chapterId", chapterId),
+    )
+    .collect()) as Doc[];
+
+  return comments
+    .filter(
+      (comment) =>
+        stringField(comment, "status") === "visible" &&
+        stringField(comment, "targetType") === "chapter",
+    )
+    .sort(byCreatedDesc)
+    .map(commentFromDoc);
 }
 
 async function storyFromDoc(

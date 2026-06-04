@@ -56,6 +56,49 @@ test("story comments render and reject links before submission", async ({ page }
   );
 });
 
+test("chapter comments render after reader navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".story-list .story-title-link").first().click();
+  const chapterHref = await page.locator(".chapter-list a").first().getAttribute("href");
+  expect(chapterHref).toContain("/chapters/");
+  await page.goto(chapterHref!);
+  await expect(page.locator(".reader-prose")).toBeVisible();
+
+  const comments = page.locator(".story-comments");
+  await expect(
+    comments.getByRole("heading", { name: /^Comments$/ }),
+  ).toBeVisible();
+  await expect(comments.getByLabel("Leave a comment")).toBeVisible();
+  await expect(comments).not.toContainText(/Anonymous/i);
+
+  const layout = await page.evaluate(() => {
+    const controls = document.querySelector(".reader-controls");
+    const commentsSection = document.querySelector(".story-comments");
+    const prose = document.querySelector(".reader-prose");
+    if (!controls || !commentsSection || !prose) {
+      return null;
+    }
+    return {
+      commentsAfterControls:
+        commentsSection.getBoundingClientRect().top >=
+        controls.getBoundingClientRect().bottom,
+      commentsInsideProse: prose.contains(commentsSection),
+    };
+  });
+  expect(layout).toEqual({
+    commentsAfterControls: true,
+    commentsInsideProse: false,
+  });
+
+  await comments
+    .getByLabel("Leave a comment")
+    .fill("read //example.com next");
+  await comments.getByRole("button", { name: "Post comment" }).click();
+  await expect(comments.getByRole("alert")).toContainText(
+    "Comments cannot include links.",
+  );
+});
+
 test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.locator("body")).toContainText(

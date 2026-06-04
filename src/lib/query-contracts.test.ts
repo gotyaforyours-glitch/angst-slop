@@ -90,4 +90,57 @@ describe("query split contracts", () => {
     expect(proseSource).toContain("data-reader-progress-target");
     expect(readerPageSource).not.toContain("data-reader-progress-target");
   });
+
+  it("routes admin comment moderation through the protected CMS workspace", () => {
+    const navSource = readProjectFile("src/components/cms/cms-nav.tsx");
+    const liveNavSource = readProjectFile("src/components/cms/cms-nav-live.tsx");
+    const pageSource = readProjectFile("src/app/admin/comments/page.tsx");
+    const workspaceSource = readProjectFile("src/components/cms/cms-workspace.tsx");
+
+    expect(pageSource).toContain('<CmsWorkspace view="comments"');
+    expect(navSource).toContain('href: "/admin/comments"');
+    expect(navSource).toContain('countKey: "comments"');
+    expect(liveNavSource).toContain("comments: counts?.comments ?? 0");
+    expect(workspaceSource).toContain('type CommentFilter = "needs-review" | "visible" | "hidden" | "deleted"');
+    expect(workspaceSource).toContain('"needs-review": "Needs review"');
+    expect(workspaceSource).toContain("COMMENT_FILTER_LABELS");
+    expect(workspaceSource).toContain("comment.status === \"visible\" && !comment.reviewed");
+  });
+
+  it("keeps every moderation action auditable and tied to public visibility", () => {
+    const cmsSource = readProjectFile("convex/cms.ts");
+    const publicSource = readProjectFile("convex/public.ts");
+    const workspaceSource = readProjectFile("src/components/cms/cms-workspace.tsx");
+    const reviewed = section(
+      cmsSource,
+      "export const markCommentReviewed",
+      "export const updateComment",
+    );
+    const update = section(
+      cmsSource,
+      "export const updateComment",
+      "export const setCommentStatus",
+    );
+    const status = section(
+      cmsSource,
+      "export const setCommentStatus",
+      "export const getChapterBlocks",
+    );
+
+    expect(reviewed).toContain("reviewed: true");
+    expect(reviewed).toContain("updatedAt: Date.now()");
+    expect(reviewed).not.toContain("status:");
+    expect(update).toContain("validateCommentBody");
+    expect(update).toContain("editedAt: now");
+    expect(status).toContain('v.literal("visible")');
+    expect(status).toContain('v.literal("hidden")');
+    expect(status).toContain('v.literal("deleted")');
+    expect(status).toContain("patch.hiddenAt = now");
+    expect(status).toContain("patch.deletedAt = now");
+    expect(publicSource).toContain('stringField(comment, "status") === "visible"');
+    expect(workspaceSource).toContain('onStatus("hidden")');
+    expect(workspaceSource).toContain('onStatus("visible")');
+    expect(workspaceSource).toContain('onStatus("deleted")');
+    expect(workspaceSource).toContain("<span>Edited</span>");
+  });
 });

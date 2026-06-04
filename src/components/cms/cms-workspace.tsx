@@ -4,10 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { cmsRefs, type SocialAccountSaveArgs, type StorySaveArgs } from "@/lib/cms-api";
+import {
+  cmsRefs,
+  type CommentUpdateArgs,
+  type SocialAccountSaveArgs,
+  type StorySaveArgs,
+} from "@/lib/cms-api";
 import { canUseStandardPublishingActions } from "@/lib/cms-rules";
 import type {
   CmsChapter,
+  CmsComment,
+  CmsCommentStatus,
   CmsDashboard,
   CmsSeries,
   CmsSocialAccount,
@@ -16,6 +23,7 @@ import type {
 } from "@/lib/cms-types";
 import {
   formatDate,
+  formatExactTimestamp,
   formatScheduledDateTime,
   formatWordCount,
 } from "@/lib/format";
@@ -42,7 +50,7 @@ type ChapterSavePayload = Parameters<
 >[0];
 
 type CmsWorkspaceProps =
-  | { view: "dashboard" | "stories" | "series" | "tags" | "social" | "chapters" | "drafts" | "scheduled" }
+  | { view: "dashboard" | "stories" | "series" | "tags" | "social" | "comments" | "chapters" | "drafts" | "scheduled" }
   | { view: "seriesForm"; seriesSlug?: string }
   | { view: "storyForm"; storySlug?: string }
   | { view: "storyChapters"; storySlug: string }
@@ -75,6 +83,9 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   const scheduleChapter = useMutation(cmsRefs.scheduleChapter);
   const upsertSocialAccount = useMutation(cmsRefs.upsertSocialAccount);
   const deleteSocialAccount = useMutation(cmsRefs.deleteSocialAccount);
+  const markCommentReviewed = useMutation(cmsRefs.markCommentReviewed);
+  const updateComment = useMutation(cmsRefs.updateComment);
+  const setCommentStatus = useMutation(cmsRefs.setCommentStatus);
 
   if (!dashboard) {
     return <LoadingCms />;
@@ -201,6 +212,22 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
         }
         onDelete={async (id) => {
           await deleteSocialAccount({ id });
+        }}
+      />
+    );
+  }
+  if (props.view === "comments") {
+    return (
+      <CommentsView
+        comments={dashboard.comments}
+        onReviewed={async (id) => {
+          await markCommentReviewed({ id });
+        }}
+        onUpdate={async (args) => {
+          await updateComment(args);
+        }}
+        onStatus={async (id, status) => {
+          await setCommentStatus({ id, status });
         }}
       />
     );
@@ -656,6 +683,219 @@ function SocialAccountRow({
         <button type="button" className="cms-btn is-sm is-danger" onClick={onDelete}>
           Remove
         </button>
+      </div>
+    </div>
+  );
+}
+
+type CommentFilter = "needs-review" | "visible" | "hidden" | "deleted";
+
+const COMMENT_FILTER_LABELS: Record<CommentFilter, string> = {
+  "needs-review": "Needs review",
+  visible: "Visible",
+  hidden: "Hidden",
+  deleted: "Deleted",
+};
+
+function CommentsView({
+  comments,
+  onReviewed,
+  onUpdate,
+  onStatus,
+}: {
+  comments: CmsComment[];
+  onReviewed: (id: string) => Promise<void>;
+  onUpdate: (args: CommentUpdateArgs) => Promise<void>;
+  onStatus: (id: string, status: CmsCommentStatus) => Promise<void>;
+}) {
+  const [filter, setFilter] = useState<CommentFilter>("needs-review");
+  const counts = {
+    "needs-review": comments.filter(
+      (comment) => comment.status === "visible" && !comment.reviewed,
+    ).length,
+    visible: comments.filter((comment) => comment.status === "visible").length,
+    hidden: comments.filter((comment) => comment.status === "hidden").length,
+    deleted: comments.filter((comment) => comment.status === "deleted").length,
+  } satisfies Record<CommentFilter, number>;
+  const filtered = comments.filter((comment) => {
+    if (filter === "needs-review") {
+      return comment.status === "visible" && !comment.reviewed;
+    }
+    return comment.status === filter;
+  });
+
+  return (
+    <div className="cms-content">
+      <CmsTopbar title="Comments" />
+      <div className="cms-filter-row" aria-label="Comment filters">
+        {(Object.keys(COMMENT_FILTER_LABELS) as CommentFilter[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`cms-filter-btn${filter === key ? " is-active" : ""}`}
+            aria-pressed={filter === key}
+            onClick={() => setFilter(key)}
+          >
+            {COMMENT_FILTER_LABELS[key]}
+            {counts[key] > 0 ? <span>{counts[key]}</span> : null}
+          </button>
+        ))}
+      </div>
+      {filtered.length > 0 ? (
+        <div className="cms-rows cms-rows--comments">
+          <div className="cms-rows__head">
+            <span>Comment</span>
+            <span>Target</span>
+            <span>Status</span>
+            <span>Created</span>
+            <span>Moderated</span>
+            <span className="cms-rowhead-end">Manage</span>
+          </div>
+          {filtered.map((comment) => (
+            <CommentRow
+              key={`${comment.id}-${comment.status}-${comment.updatedAt}`}
+              comment={comment}
+              onReviewed={() => onReviewed(comment.id)}
+              onUpdate={(body) => onUpdate({ id: comment.id, body })}
+              onStatus={(status) => onStatus(comment.id, status)}
+            />
+          ))}
+        </div>
+      ) : (
+        <CmsEmpty title={`No ${COMMENT_FILTER_LABELS[filter].toLowerCase()} comments`}>
+          This queue is empty.
+        </CmsEmpty>
+      )}
+    </div>
+  );
+}
+
+function CommentRow({
+  comment,
+  onReviewed,
+  onUpdate,
+  onStatus,
+}: {
+  comment: CmsComment;
+  onReviewed: () => Promise<void>;
+  onUpdate: (body: string) => Promise<void>;
+  onStatus: (status: CmsCommentStatus) => Promise<void>;
+}) {
+  const [body, setBody] = useState(comment.body);
+  const [status, setStatus] = useState<string | null>(null);
+  const moderationDate =
+    comment.deletedAt ?? comment.hiddenAt ?? comment.editedAt ?? comment.updatedAt;
+  const targetHref =
+    comment.targetType === "chapter" && comment.chapterSlug
+      ? `/admin/stories/${comment.storySlug}/chapters/${comment.chapterSlug}`
+      : `/admin/stories/${comment.storySlug}`;
+  const targetLabel =
+    comment.targetType === "chapter" && comment.chapterTitle
+      ? comment.chapterTitle
+      : comment.storyTitle;
+
+  async function run(action: () => Promise<void>, success: string) {
+    setStatus(null);
+    try {
+      await action();
+      setStatus(success);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Action failed.");
+    }
+  }
+
+  return (
+    <div className="cms-rows__row">
+      <div className="cms-comment-edit" data-cell="Comment">
+        <label className="sr-only" htmlFor={`comment-${comment.id}`}>
+          Comment text
+        </label>
+        <textarea
+          id={`comment-${comment.id}`}
+          className="cms-textarea"
+          rows={3}
+          value={body}
+          onChange={(event) => {
+            setBody(event.target.value);
+            setStatus(null);
+          }}
+          disabled={comment.status === "deleted"}
+        />
+        <div className="cms-c-sub">
+          <span>{comment.reviewed ? "Reviewed" : "Unreviewed"}</span>
+          {comment.editedAt ? (
+            <>
+              <span className="meta-sep" aria-hidden="true">
+                /
+              </span>
+              <span>Edited</span>
+            </>
+          ) : null}
+        </div>
+      </div>
+      <div className="cms-c-title" data-cell="Target">
+        <Link className="cms-c-titlelink" href={targetHref}>
+          {targetLabel}
+        </Link>
+        <div className="cms-c-sub">
+          {comment.targetType === "chapter" ? comment.storyTitle : "Story thread"}
+        </div>
+      </div>
+      <CmsStatus status={comment.status} cellLabel="Status" />
+      <span className="cms-c-muted" data-cell="Created">
+        {formatExactTimestamp(comment.createdAt)}
+      </span>
+      <span className="cms-c-muted" data-cell="Moderated">
+        {formatExactTimestamp(moderationDate)}
+      </span>
+      <div className="cms-c-actions">
+        {comment.status === "visible" && !comment.reviewed ? (
+          <button
+            type="button"
+            className="cms-btn is-sm"
+            onClick={() => run(onReviewed, "Reviewed.")}
+          >
+            Reviewed
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="cms-btn is-sm"
+          disabled={comment.status === "deleted" || body.trim() === comment.body}
+          onClick={() => run(() => onUpdate(body), "Saved.")}
+        >
+          Edit
+        </button>
+        {comment.status === "visible" ? (
+          <button
+            type="button"
+            className="cms-btn is-sm"
+            onClick={() => run(() => onStatus("hidden"), "Hidden.")}
+          >
+            Hide
+          </button>
+        ) : null}
+        {comment.status === "hidden" ? (
+          <button
+            type="button"
+            className="cms-btn is-sm"
+            onClick={() => run(() => onStatus("visible"), "Visible.")}
+          >
+            Show
+          </button>
+        ) : null}
+        {comment.status !== "deleted" ? (
+          <button
+            type="button"
+            className="cms-btn is-sm is-danger"
+            onClick={() => run(() => onStatus("deleted"), "Deleted.")}
+          >
+            Delete
+          </button>
+        ) : null}
+        <span className="cms-form-status" role="status">
+          {status ?? ""}
+        </span>
       </div>
     </div>
   );

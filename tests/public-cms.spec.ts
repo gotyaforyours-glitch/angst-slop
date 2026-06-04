@@ -104,6 +104,11 @@ test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   await expect(page.locator("body")).toContainText(
     /Admin setup required|Sign in/i,
   );
+
+  await page.goto("/admin/comments");
+  await expect(page.locator("body")).toContainText(
+    /Admin setup required|Sign in/i,
+  );
 });
 
 test("sign-up route is locked to sign-in", async ({ page }) => {

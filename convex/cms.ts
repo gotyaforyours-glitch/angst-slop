@@ -17,6 +17,7 @@ import {
   assertCanScheduleChapter,
   type ContentStatus,
 } from "../src/lib/cms-rules";
+import { validateCommentBody } from "../src/lib/comments";
 
 type QueryCtx = GenericQueryCtx<GenericDataModel>;
 type MutationCtx = GenericMutationCtx<GenericDataModel>;
@@ -68,7 +69,7 @@ const publishScheduledChapterRef = makeFunctionReference<
 export const getDashboard = queryGeneric({
   handler: async (ctx) => {
     const identity = await requireAuthorIdentity(ctx);
-    const [seriesDocs, tagDocs, storyDocs, chapterDocs, coverDocs, socialDocs] =
+    const [seriesDocs, tagDocs, storyDocs, chapterDocs, coverDocs, socialDocs, commentDocs] =
       await Promise.all([
         collect(ctx, "series"),
         collect(ctx, "tags"),
@@ -76,12 +77,15 @@ export const getDashboard = queryGeneric({
         collect(ctx, "chapters"),
         collect(ctx, "coverAssets"),
         collect(ctx, "socialAccounts"),
+        collect(ctx, "comments"),
       ]);
 
     const seriesById = new Map(seriesDocs.map((doc) => [String(doc._id), doc]));
     const tagById = new Map(tagDocs.map((doc) => [String(doc._id), doc]));
     const chaptersByStory = groupBy(chapterDocs, (doc) => idString(doc, "storyId"));
     const coverById = new Map(coverDocs.map((doc) => [String(doc._id), doc]));
+    const storiesById = new Map(storyDocs.map((doc) => [String(doc._id), doc]));
+    const chaptersById = new Map(chapterDocs.map((doc) => [String(doc._id), doc]));
     const coverUrls = await buildCoverUrls(ctx, coverDocs);
 
     const cmsSeries = seriesDocs
@@ -146,6 +150,11 @@ export const getDashboard = queryGeneric({
       series: cmsSeries,
       tags: cmsTags,
       socialAccounts: socialDocs.sort(bySortOrder).map(socialDto),
+      comments: commentDocs
+        .map((doc) => commentDto(doc, storiesById, chaptersById))
+        .sort((first, second) =>
+          new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
+        ),
       drafts: chapters.filter((chapter) => chapter.status === "draft"),
       scheduled: chapters
         .filter((chapter) => chapter.status === "scheduled")
@@ -161,6 +170,11 @@ export const getDashboard = queryGeneric({
         scheduled: chapters.filter((chapter) => chapter.status === "scheduled").length,
         publishedChapters: chapters.filter(
           (chapter) => chapter.status === "published",
+        ).length,
+        unreviewedComments: commentDocs.filter(
+          (comment) =>
+            stringField(comment, "status") === "visible" &&
+            comment.reviewed !== true,
         ).length,
       },
     };
@@ -231,7 +245,10 @@ export const deleteSocialAccount = mutationGeneric({
 export const getNavCounts = queryGeneric({
   handler: async (ctx) => {
     await requireAuthorIdentity(ctx);
-    const chapterDocs = await collect(ctx, "chapters");
+    const [chapterDocs, commentDocs] = await Promise.all([
+      collect(ctx, "chapters"),
+      collect(ctx, "comments"),
+    ]);
     return {
       drafts: chapterDocs.filter(
         (chapter) => stringField(chapter, "status") === "draft",
@@ -239,7 +256,68 @@ export const getNavCounts = queryGeneric({
       scheduled: chapterDocs.filter(
         (chapter) => stringField(chapter, "status") === "scheduled",
       ).length,
+      comments: commentDocs.filter(
+        (comment) =>
+          stringField(comment, "status") === "visible" &&
+          comment.reviewed !== true,
+      ).length,
     };
+  },
+});
+
+export const markCommentReviewed = mutationGeneric({
+  args: { id: v.id("comments") },
+  handler: async (ctx, args) => {
+    await requireAuthorIdentity(ctx);
+    await patchExistingComment(ctx, args.id, {
+      reviewed: true,
+      updatedAt: Date.now(),
+    });
+    return { ok: true };
+  },
+});
+
+export const updateComment = mutationGeneric({
+  args: {
+    id: v.id("comments"),
+    body: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await requireAuthorIdentity(ctx);
+    const validation = validateCommentBody(args.body);
+    if (!validation.ok) {
+      throw new Error(`COMMENT_INVALID: ${validation.message}`);
+    }
+    const now = Date.now();
+    await patchExistingComment(ctx, args.id, {
+      body: validation.body,
+      editedAt: now,
+      updatedAt: now,
+    });
+    return { ok: true };
+  },
+});
+
+export const setCommentStatus = mutationGeneric({
+  args: {
+    id: v.id("comments"),
+    status: v.union(v.literal("visible"), v.literal("hidden"), v.literal("deleted")),
+  },
+  handler: async (ctx, args) => {
+    await requireAuthorIdentity(ctx);
+    const now = Date.now();
+    const patch: Record<string, Value | undefined> = {
+      status: args.status,
+      updatedAt: now,
+    };
+    if (args.status === "hidden") {
+      patch.hiddenAt = now;
+    }
+    if (args.status === "deleted") {
+      patch.deletedAt = now;
+    }
+    await patchExistingComment(ctx, args.id, patch);
+    return { ok: true };
   },
 });
 
@@ -1165,6 +1243,49 @@ function socialDto(doc: Doc) {
     sortOrder: optionalNumberField(doc, "sortOrder") ?? doc._creationTime,
     updatedAt: isoField(doc, "updatedAt"),
   };
+}
+
+function commentDto(
+  doc: Doc,
+  storiesById: Map<string, Doc>,
+  chaptersById: Map<string, Doc>,
+) {
+  const storyId = idString(doc, "storyId");
+  const chapterId = idString(doc, "chapterId");
+  const story = storiesById.get(storyId);
+  const chapter = chapterId ? chaptersById.get(chapterId) : undefined;
+  const targetType = stringField(doc, "targetType") === "chapter" ? "chapter" : "story";
+
+  return {
+    id: String(doc._id),
+    targetType,
+    storyId,
+    storySlug: stringField(story, "slug"),
+    storyTitle: stringField(story, "title") || "Missing story",
+    chapterId: chapterId || undefined,
+    chapterSlug: chapter ? stringField(chapter, "slug") : undefined,
+    chapterTitle: chapter ? stringField(chapter, "title") : undefined,
+    body: stringField(doc, "body"),
+    status: enumString(doc, "status", "visible"),
+    reviewed: doc.reviewed === true,
+    createdAt: isoField(doc, "createdAt"),
+    updatedAt: isoField(doc, "updatedAt"),
+    editedAt: isoOptional(doc, "editedAt"),
+    hiddenAt: isoOptional(doc, "hiddenAt"),
+    deletedAt: isoOptional(doc, "deletedAt"),
+  };
+}
+
+async function patchExistingComment(
+  ctx: MutationCtx,
+  id: GenericId<"comments">,
+  patch: Record<string, Value | undefined>,
+) {
+  const existing = await getDoc(ctx, id);
+  if (!existing) {
+    throw new Error("COMMENT_NOT_FOUND: comment was not found.");
+  }
+  await ctx.db.patch(id, stripUndefined(patch));
 }
 
 function stringField(doc: Doc | null | undefined, key: string) {

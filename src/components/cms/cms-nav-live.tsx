@@ -14,6 +14,7 @@ export function CmsNavLive() {
   return (
     <CmsNav
       counts={{
+        comments: counts?.comments ?? 0,
         drafts: counts?.drafts ?? 0,
         scheduled: counts?.scheduled ?? 0,
       }}

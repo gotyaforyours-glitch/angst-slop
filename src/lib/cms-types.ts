@@ -4,6 +4,8 @@ export type CmsSeriesStatus = "draft" | "published" | "hidden" | "archived";
 export type CmsStoryStatus = "draft" | "ongoing" | "completed" | "hidden" | "archived";
 export type CmsChapterStatus = "draft" | "scheduled" | "published" | "hidden" | "archived";
 export type CmsTagKind = "genre" | "trope" | "warning";
+export type CmsCommentStatus = "visible" | "hidden" | "deleted";
+export type CmsCommentTargetType = "story" | "chapter";
 
 export type CmsSocialAccount = {
   id: string;
@@ -81,6 +83,25 @@ export type CmsStory = {
   updatedAt: string;
 };
 
+export type CmsComment = {
+  id: string;
+  targetType: CmsCommentTargetType;
+  storyId: string;
+  storySlug: string;
+  storyTitle: string;
+  chapterId?: string;
+  chapterSlug?: string;
+  chapterTitle?: string;
+  body: string;
+  status: CmsCommentStatus;
+  reviewed: boolean;
+  createdAt: string;
+  updatedAt: string;
+  editedAt?: string;
+  hiddenAt?: string;
+  deletedAt?: string;
+};
+
 export type CmsDashboard = {
   author: {
     clerkUserId: string;
@@ -91,6 +112,7 @@ export type CmsDashboard = {
   series: CmsSeries[];
   tags: CmsTag[];
   socialAccounts: CmsSocialAccount[];
+  comments: CmsComment[];
   drafts: CmsChapter[];
   scheduled: CmsChapter[];
   chapters: CmsChapter[];
@@ -101,5 +123,6 @@ export type CmsDashboard = {
     drafts: number;
     scheduled: number;
     publishedChapters: number;
+    unreviewedComments: number;
   };
 };

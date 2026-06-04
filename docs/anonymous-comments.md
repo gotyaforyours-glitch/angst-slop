@@ -29,13 +29,15 @@ account-free, has no reader profiles, and still has no ratings.
 ## Implementation Status
 
 As of 2026-06-04, story-scoped public comments are implemented on story hubs,
-and chapter-scoped public comments are implemented on chapter reader pages.
-Admin moderation and expanded spam guardrails remain in `TODO.md` items 27-28.
+chapter-scoped public comments are implemented on chapter reader pages, and the
+protected `/admin/comments` moderation queue is implemented. Expanded spam
+guardrails remain in `TODO.md` item 28.
 
 ## Admin Experience
 
-- Add `/admin/comments`.
-- Add a `Comments` navigation item with an unreviewed count badge.
+- `/admin/comments` is protected by the configured author boundary.
+- The CMS rail includes a `Comments` navigation item with an unreviewed count
+  badge.
 - Filters: `Needs review`, `Visible`, `Hidden`, and `Deleted`.
 - Rows show comment excerpt, target story/chapter, status, created timestamp,
   and updated/moderation timestamp when relevant.

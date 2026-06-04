@@ -7,6 +7,7 @@ import {
   IconConnect,
   IconDashboard,
   IconDrafts,
+  IconQuote,
   IconScheduled,
   IconSeries,
   IconStories,
@@ -17,8 +18,8 @@ type NavItem = {
   href: string;
   label: string;
   icon: (props: { className?: string }) => React.ReactNode;
-  /** Live count badge (drafts, scheduled). */
-  countKey?: "drafts" | "scheduled";
+  /** Live count badge for triage queues. */
+  countKey?: "drafts" | "scheduled" | "comments";
   /** Match nested routes (e.g. /admin/stories/...) as active. */
   exact?: boolean;
 };
@@ -40,6 +41,12 @@ const groups: NavGroup[] = [
       { href: "/admin/chapters", label: "Chapters", icon: IconChapters },
       { href: "/admin/tags", label: "Tags", icon: IconTags },
       { href: "/admin/social", label: "Social", icon: IconConnect },
+      {
+        href: "/admin/comments",
+        label: "Comments",
+        icon: IconQuote,
+        countKey: "comments",
+      },
     ],
   },
   {
@@ -61,7 +68,7 @@ const groups: NavGroup[] = [
   },
 ];
 
-export type NavCounts = { drafts: number; scheduled: number };
+export type NavCounts = { drafts: number; scheduled: number; comments: number };
 
 export function CmsNav({ counts }: { counts: NavCounts }) {
   const pathname = usePathname();

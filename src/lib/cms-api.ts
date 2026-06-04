@@ -1,6 +1,6 @@
 import { makeFunctionReference } from "convex/server";
 import type { FunctionReference } from "convex/server";
-import type { CmsDashboard } from "./cms-types";
+import type { CmsCommentStatus, CmsDashboard } from "./cms-types";
 import type { SerializedChapterBlock } from "./chapter-serialization";
 
 type EmptyArgs = Record<string, never>;
@@ -57,6 +57,11 @@ export type SocialAccountSaveArgs = {
   sortOrder?: number;
 };
 
+export type CommentUpdateArgs = {
+  id: string;
+  body: string;
+};
+
 export const cmsRefs = {
   getDashboard: makeFunctionReference<"query", EmptyArgs, CmsDashboard>(
     "cms:getDashboard",
@@ -64,7 +69,7 @@ export const cmsRefs = {
   getNavCounts: makeFunctionReference<
     "query",
     EmptyArgs,
-    { drafts: number; scheduled: number }
+    { drafts: number; scheduled: number; comments: number }
   >("cms:getNavCounts"),
   getChapterBlocks: makeFunctionReference<
     "query",
@@ -123,4 +128,19 @@ export const cmsRefs = {
     { id: string },
     { ok: true }
   >("cms:deleteSocialAccount"),
+  markCommentReviewed: makeFunctionReference<
+    "mutation",
+    { id: string },
+    { ok: true }
+  >("cms:markCommentReviewed"),
+  updateComment: makeFunctionReference<
+    "mutation",
+    CommentUpdateArgs,
+    { ok: true }
+  >("cms:updateComment"),
+  setCommentStatus: makeFunctionReference<
+    "mutation",
+    { id: string; status: CmsCommentStatus },
+    { ok: true }
+  >("cms:setCommentStatus"),
 } satisfies Record<string, FunctionReference<"query" | "mutation">>;

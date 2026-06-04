@@ -642,16 +642,16 @@ Add `/admin/comments` as the central moderation workspace. The author can triage
 
 #### Acceptance criteria
 
-- [ ] `/admin/comments` is available only to the configured author.
-- [ ] Admin navigation includes `Comments` with an unreviewed count badge.
-- [ ] Moderation filters include `Needs review`, `Visible`, `Hidden`, and `Deleted`.
-- [ ] Rows show comment excerpt, target story/chapter, status, created timestamp, and moderation timestamp where relevant.
-- [ ] `Reviewed` marks a visible unreviewed comment as checked without changing public visibility.
-- [ ] `Edit` updates comment text, records `editedAt`, and shows the edited state in admin.
-- [ ] `Hide` removes a comment from public display without deleting it.
-- [ ] `Show` restores a hidden comment to public display.
-- [ ] `Delete` performs a soft delete and removes the comment from public display.
-- [ ] Tests cover each moderation action and the public visibility effect.
+- [x] `/admin/comments` is available only to the configured author.
+- [x] Admin navigation includes `Comments` with an unreviewed count badge.
+- [x] Moderation filters include `Needs review`, `Visible`, `Hidden`, and `Deleted`.
+- [x] Rows show comment excerpt, target story/chapter, status, created timestamp, and moderation timestamp where relevant.
+- [x] `Reviewed` marks a visible unreviewed comment as checked without changing public visibility.
+- [x] `Edit` updates comment text, records `editedAt`, and shows the edited state in admin.
+- [x] `Hide` removes a comment from public display without deleting it.
+- [x] `Show` restores a hidden comment to public display.
+- [x] `Delete` performs a soft delete and removes the comment from public display.
+- [x] Tests cover each moderation action and the public visibility effect.
 
 #### Implementation notes
 

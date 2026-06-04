@@ -323,7 +323,7 @@ svg {
 .masthead {
   display: grid;
   gap: var(--space-sm);
-  max-width: 48ch;
+  max-width: min(100%, 96ch);
   margin-bottom: clamp(44px, 6.5vw, 76px);
 }
 
@@ -335,12 +335,13 @@ svg {
   line-height: 1.12;
   letter-spacing: 0;
   color: var(--silver);
+  max-width: 760px;
   text-wrap: balance;
 }
 
 .masthead-copy {
   margin: 0;
-  max-width: 52ch;
+  max-width: 92ch;
   color: var(--text-soft);
   font-size: 17px;
   line-height: 1.65;
@@ -1610,9 +1611,9 @@ a.tag-warning:hover {
 }
 
 .cms-brand-name {
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
   color: var(--silver);
 }
 

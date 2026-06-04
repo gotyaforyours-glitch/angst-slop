@@ -4,6 +4,7 @@
 
 - Renamed the public brand/domain to `sorecandy` and revised the homepage masthead copy for its melancholic light novel direction.
 - Pointed default public metadata URLs and Vercel production site URL at `sorecandy.pattysunfish.cc`; Cloudflare DNS still needs the Vercel A record before the hostname resolves.
+- Matched the admin rail branding to the public `sorecandy` logo and widened the homepage masthead copy block.
 - Scaffolded the Vercel-ready Next.js archive foundation with shared sample content.
 - Built the public archive: homepage with a masthead, featured stories, and a latest-updates index.
 - Added discovery routes: tag catalog grouped by genre, trope, and content warning; per-tag pages; ongoing and completed filters; a series index; and per-series pages.

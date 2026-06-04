@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s - sorecandy",
   },
   description:
-    "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.",
+    "pen against paper. words on the screen. digital footprints of a wandering mind. a home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.",
   applicationName: "sorecandy",
 };
 

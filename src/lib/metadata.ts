@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 const SITE_NAME = "sorecandy";
 const DEFAULT_DESCRIPTION =
-  "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
+  "pen against paper. words on the screen. digital footprints of a wandering mind. a home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
 const DEFAULT_SITE_URL = "https://sorecandy.pattysunfish.cc";
 const DEFAULT_OG_IMAGE = "/opengraph-image";
 

@@ -13,7 +13,7 @@ async function loadAdminFixture(page: Page) {
               <a class="cms-brand" href="#">
                 <span class="cms-brand-text">
                   <span class="cms-brand-name">sorecandy</span>
-                  <span class="cms-brand-tag">Author workspace</span>
+                  <span class="cms-brand-tag">Literary archive</span>
                 </span>
               </a>
             </div>

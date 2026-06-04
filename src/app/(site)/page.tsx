@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const HOME_TITLE = "Stories for the ache that stayed.";
 const HOME_DESCRIPTION =
-  "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
+  "pen against paper. words on the screen. digital footprints of a wandering mind. a home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
 
 export const metadata = publicMetadata({
   path: "/",
@@ -43,7 +43,7 @@ export default async function HomePage() {
             wandering mind.
           </strong>
           <br />
-          A home for melancholic light novels, fractured romance, and stories
+          a home for melancholic light novels, fractured romance, and stories
           that taste like salt air, old wounds, and sweetness sharp enough to
           hurt.
         </p>

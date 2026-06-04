@@ -8,9 +8,9 @@ The site is for a single author and public readers. Readers should not need acco
 
 ## Solution
 
-Build a Vercel-hosted Next.js application backed by Convex. The public site presents series, stories, chapters, tags, and story status filters. The authenticated CMS lets the single author manage series, stories, covers, tags, content warnings, chapters, drafts, scheduled publishing, and chapter ordering.
+Build a Vercel-hosted Next.js application backed by Convex. The public site presents series, stories, chapters, tags, story status filters, and anonymous story/chapter comments. The authenticated CMS lets the single author manage series, stories, covers, tags, content warnings, chapters, drafts, scheduled publishing, chapter ordering, and comment moderation.
 
-The reader experience should keep sane defaults instead of exposing too many controls. It should feel lovely and effortless to read: readable serif prose, calm spacing, sticky progress, clear chapter navigation, and a grey-indigo-dark-purple-silver-black palette. Cover art is optional. When missing, the site should render a dark purple shape placeholder.
+The reader experience should keep sane defaults instead of exposing too many controls. It should feel lovely and effortless to read: readable serif prose, calm spacing, sticky progress, clear chapter navigation, quiet anonymous comments, and a grey-indigo-dark-purple-silver-black palette. Cover art is optional. When missing, the site should render a dark purple shape placeholder.
 
 ## User Stories
 
@@ -51,11 +51,17 @@ The reader experience should keep sane defaults instead of exposing too many con
 35. As the author, I want keyboard-accessible chapter ordering, so that reordering is not mouse-only.
 36. As the author, I want tag management for genres, tropes, and warnings, so that story metadata stays consistent.
 37. As the author, I want a controlled warning catalog with optional author notes, so that warnings are clear without becoming decorative.
-38. As the author, I want no reader comments, so that the site does not require moderation workflows.
+38. As a public reader, I want to comment on a story without logging in, so that I can respond to the work freely.
 39. As the author, I want no ratings, so that stories are not reduced to category labels or intensity scores.
 40. As the author, I want public reading without reader accounts, so that access stays simple.
-41. As the author, I want the CMS to use Convex live data, so that dashboard state updates cleanly after edits.
-42. As the author, I want deployment to Vercel, so that publishing the site is straightforward.
+41. As a public reader, I want to comment on an individual chapter without logging in, so that discussion can stay attached to the exact chapter.
+42. As a public reader, I want comment threads to show only exact timestamps, so that comments stay anonymous and uncluttered.
+43. As the author, I want comments to publish instantly, so that readers do not wait for approval before seeing their response.
+44. As the author, I want a comments queue in `/admin`, so that I can review, edit, hide, show, and delete comments from one place.
+45. As the author, I want `Reviewed` to mark a comment as checked without changing public visibility, so that moderation triage stays separate from public display.
+46. As the author, I want public comments to reject links and obvious spam, so that anonymous comments stay manageable.
+47. As the author, I want the CMS to use Convex live data, so that dashboard state updates cleanly after edits.
+48. As the author, I want deployment to Vercel, so that publishing the site is straightforward.
 
 ## Implementation Decisions
 
@@ -67,7 +73,14 @@ The reader experience should keep sane defaults instead of exposing too many con
 - Use dnd-kit sortable for chapter ordering in the CMS.
 - Model the product around one author. There is no multi-author collaboration in v1.
 - Keep public reading account-free. There are no reader profiles, bookmarks, or reading history in v1.
-- Exclude ratings and comments entirely from v1.
+- Exclude ratings entirely from v1.
+- Support instant anonymous comments on published stories and published chapters. Comments do not have display names; public comment cards show exact timestamps to the second.
+- Keep story comments and chapter comments in separate threads.
+- Reject comment submissions that contain links, including URL prefixes, `www.`, markdown links, bare domains, and email-style link text.
+- Store public comments as plain text only. Do not render submitted HTML or auto-link URLs.
+- Add moderation state for unreviewed/reviewed, visible/hidden, edited, and soft-deleted comments.
+- In admin, the action label is `Reviewed`, not `Review`; it clears a comment from the needs-review queue without changing public visibility.
+- Admin `Edit` changes comment text for moderation cleanup and records `editedAt`.
 - Support series containing multiple stories.
 - Support stories containing ordered chapters.
 - Store chapter metadata separately from chapter content blocks. This avoids oversized Convex documents and keeps rendering/search practical.
@@ -94,6 +107,8 @@ The reader experience should keep sane defaults instead of exposing too many con
 - Chapter editor: TipTap editor, block serialization, draft save, publish, and scheduled publish.
 - Chapter ordering: dnd-kit sortable list and Convex mutation for position updates.
 - Publishing scheduler: Convex scheduled function workflow for making scheduled chapters public.
+- Anonymous comments: Convex-backed public story and chapter comment submission, visible comment queries, timestamps to seconds, and no-name display.
+- Comment moderation: `/admin/comments` queue with filters for needs review, visible, hidden, and deleted comments, plus `Reviewed`, `Edit`, `Hide`, `Show`, and soft-delete actions.
 - Verification layer: unit tests for content transformations and Playwright checks for reader/CMS flows.
 
 ## Testing Decisions
@@ -107,13 +122,14 @@ The reader experience should keep sane defaults instead of exposing too many con
 - Discovery tests should verify tags, ongoing stories, completed stories, featured stories, and latest updates.
 - CMS tests should verify that unauthenticated users cannot access author routes.
 - Cover tests should verify uploaded covers and placeholder rendering.
+- Comment tests should verify instant public display, separate story/chapter threads, exact timestamp formatting, link rejection, duplicate/rate guard behavior, and admin moderation actions.
 - Run Playwright browser checks for the homepage, story hub, reading page, and CMS dashboard once the app can run locally.
 
 ## Out of Scope
 
 - Reader accounts.
-- Reader comments.
 - Story ratings or intensity ratings.
+- Reader profiles, avatars, display names, threaded replies, likes, reactions, and comment subscriptions.
 - Multi-author collaboration.
 - Public submissions.
 - Payments, subscriptions, or gated stories.

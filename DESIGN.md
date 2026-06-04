@@ -38,7 +38,9 @@ The first public screen is an archive view, not a landing page. Use simple top n
 
 Reader pages use a narrow centered prose column with compact chapter controls, previous and next links, and a sticky progress indicator.
 
-CMS screens, when built, should be denser and workflow-oriented: lists, forms, tabs, sortable chapter rows, and clear empty states.
+Comments on story hubs and reader pages should sit after the main reading or chapter-selection task. They should use compact timestamps, plain text, and calm spacing. Do not ask for a display name, and do not show an `Anonymous` label.
+
+CMS screens, when built, should be denser and workflow-oriented: lists, forms, tabs, sortable chapter rows, comment moderation rows, and clear empty states.
 
 ## Components
 
@@ -47,6 +49,8 @@ CMS screens, when built, should be denser and workflow-oriented: lists, forms, t
 - Tag cards: tag name, kind, matching story count.
 - Cover placeholder: simple dark purple shape, not generated art.
 - Reader renderer: paragraph, blockquote, and scene-break blocks.
+- Comment threads: story-scoped and chapter-scoped plain-text lists with exact timestamps to the second.
+- Comment moderation rows: excerpt, target, status, timestamp, and inline actions for `Reviewed`, `Edit`, `Hide`, `Show`, and `Delete`.
 - Controls: 7px to 8px radius, visible focus state, no pill overload.
 
 ## Motion

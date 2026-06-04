@@ -1,6 +1,6 @@
 # TODO
 
-Source: `PRD.md`; `docs/ux-product-flow-audit-2026-06-02.md`; conversation
+Source: `PRD.md`; `docs/anonymous-comments.md`; `docs/ux-product-flow-audit-2026-06-02.md`; conversation
 
 ## Doing
 
@@ -578,3 +578,110 @@ Reduce full-archive/full-dashboard reads on routes that only need metadata, coun
 #### Implementation notes
 
 - Source audit found public and CMS queries collecting more data than the current route needs.
+
+### 25. Add Comment Data Contract And Public Story Comments
+
+- Type: AFK
+- Blocked by: None
+- User stories covered: anonymous story comments, instant publish, no reader accounts
+
+#### What to build
+
+Add Convex-backed anonymous comments for published story hubs. A reader can post a plain-text comment on a story without logging in, and the new visible comment appears immediately with only an exact timestamp to the second.
+
+#### Acceptance criteria
+
+- [ ] Convex schema supports story-scoped comments with visible, reviewed, hidden, edited, and soft-deleted moderation state.
+- [ ] Public story hub queries load only visible story comments for the published story.
+- [ ] Story hub renders comments near the bottom of the page, after the story/chapter context.
+- [ ] Comment cards show exact created timestamp to the second and no display name or `Anonymous` label.
+- [ ] Story comment form accepts plain text only and does not require login.
+- [ ] New valid comments publish instantly and render without a page reload where practical.
+- [ ] Comment submissions containing links are rejected before storage.
+- [ ] Tests cover story comment submission, rendering, timestamp formatting, published-only boundaries, and link rejection.
+
+#### Implementation notes
+
+- Treat Convex as the backend of record.
+- Keep public reader pages account-free.
+- Reject `http://`, `https://`, `www.`, markdown links, bare domains, and email-style link text.
+- Store plain text only; do not render submitted HTML or auto-link URLs.
+
+### 26. Extend Anonymous Comments To Chapter Reader Pages
+
+- Type: AFK
+- Blocked by: 25. Add Comment Data Contract And Public Story Comments
+- User stories covered: anonymous chapter comments, distraction-free reader
+
+#### What to build
+
+Reuse the comment data contract and UI for individual chapter threads. Chapter comments are separate from story comments and live after the chapter navigation, outside the prose region.
+
+#### Acceptance criteria
+
+- [ ] Public chapter reader queries load only visible comments for the current published chapter.
+- [ ] Chapter comments render after previous/next navigation and do not affect reader progress measurement.
+- [ ] Story comments and chapter comments remain separate threads.
+- [ ] Comment form behavior matches story comments: no login, no display name, timestamp-only display, link rejection.
+- [ ] Tests cover chapter comment submission, separate story/chapter threads, and reader progress staying scoped to prose.
+
+#### Implementation notes
+
+- Keep TipTap/editor code out of the public comment surface.
+- Keep the comments section visually quiet so it does not compete with prose.
+
+### 27. Build Admin Comment Moderation Queue
+
+- Type: AFK
+- Blocked by: 25. Add Comment Data Contract And Public Story Comments, 26. Extend Anonymous Comments To Chapter Reader Pages
+- User stories covered: admin comment moderation, recoverable moderation workflow
+
+#### What to build
+
+Add `/admin/comments` as the central moderation workspace. The author can triage unreviewed comments, edit text, hide/show comments, and soft-delete comments without losing audit context.
+
+#### Acceptance criteria
+
+- [ ] `/admin/comments` is available only to the configured author.
+- [ ] Admin navigation includes `Comments` with an unreviewed count badge.
+- [ ] Moderation filters include `Needs review`, `Visible`, `Hidden`, and `Deleted`.
+- [ ] Rows show comment excerpt, target story/chapter, status, created timestamp, and moderation timestamp where relevant.
+- [ ] `Reviewed` marks a visible unreviewed comment as checked without changing public visibility.
+- [ ] `Edit` updates comment text, records `editedAt`, and shows the edited state in admin.
+- [ ] `Hide` removes a comment from public display without deleting it.
+- [ ] `Show` restores a hidden comment to public display.
+- [ ] `Delete` performs a soft delete and removes the comment from public display.
+- [ ] Tests cover each moderation action and the public visibility effect.
+
+#### Implementation notes
+
+- Use existing CMS vocabulary: `cms-rows`, `cms-btn`, `CmsStatus`, `CmsEmpty`, and route-driven `CmsWorkspace` views.
+- Label the triage action `Reviewed`, not `Review`.
+- Keep permanent purge out of v1 unless requested later.
+
+### 28. Harden Anonymous Comment Spam Controls
+
+- Type: AFK
+- Blocked by: 25. Add Comment Data Contract And Public Story Comments, 26. Extend Anonymous Comments To Chapter Reader Pages
+- User stories covered: spam resistance, public comment reliability
+
+#### What to build
+
+Add low-friction spam controls that keep anonymous commenting open while rejecting obvious abuse. Avoid CAPTCHA at launch.
+
+#### Acceptance criteria
+
+- [ ] Hidden honeypot submissions are rejected.
+- [ ] Submissions sent too quickly after form render are rejected.
+- [ ] Per-source and per-target cooldowns are enforced with a hashed source identifier, not raw IP storage.
+- [ ] Duplicate comments on the same story or chapter are rejected.
+- [ ] Comment body length is capped between 1,000 and 2,000 characters.
+- [ ] Repeated-character and repeated-word spam patterns are rejected.
+- [ ] Control characters and suspicious invisible Unicode are stripped or rejected before storage.
+- [ ] Repeated rejected attempts from the same hashed source trigger an auto-hide or block cooldown.
+- [ ] Tests cover each guardrail without relying on external services.
+
+#### Implementation notes
+
+- Use exact request headers only when needed and do not log raw IPs or broad request data.
+- CAPTCHA remains a later progressive challenge only if abuse gets past these controls.

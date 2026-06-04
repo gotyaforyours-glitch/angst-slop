@@ -30,7 +30,7 @@ Reference docs:
 - Vercel env: production `CONVEX_DEPLOY_KEY`, Clerk production variables, auth redirects, site URL, and the author email/user-id allowlist are set as sensitive variables.
 - Admin auth: `/admin` redirects signed-out visitors to Clerk production sign-in and allows only the configured author allowlist. The app-level `/sign-up` route redirects back to sign-in; new author accounts should be created or invited through Clerk before their email/user ID is added to the app and Convex allowlists.
 - Convex CMS auth: `/api/admin/convex-token` mints Clerk's `convex` JWT template for the signed-in configured author. If production Clerk reports that the template is missing, the route creates the standard Convex template and retries token minting. Each CMS query/mutation still enforces the configured author ID/email allowlist.
-- Empty content fallback: if the configured Convex deployment has no tags, series, or stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. As soon as Convex has any archive content, Convex is authoritative.
+- Empty content fallback: if the configured Convex deployment has no reader-visible stories, public pages render the bundled sample archive so the deployed reader surface remains verifiable. Ongoing/completed stories are reader-visible, and a draft story with a published chapter is treated as ongoing so live published chapters never fall through to samples. Explicitly hidden or archived stories stay private.
 - Git integration: connected to GitHub; pushes to `main` create production deployments.
 
 ## Environment Checklist

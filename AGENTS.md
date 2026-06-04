@@ -7,6 +7,7 @@
 - CMS forms: required field errors need stable IDs plus `aria-describedby` or `role="alert"`; save confirmations need `role="status"`.
 - Reader progress: measure against the prose region, not full document chrome; scene breaks must keep accessible separator semantics.
 - Public sample fallback: keep sample archive/reader URLs active until Convex has at least one public story; tags or series alone must not disable fallback.
+- Public story visibility: a published chapter is a public signal. Publishing a chapter from a draft story must promote the story to ongoing, and public queries must not fall back to sample stories when live published chapters exist.
 - Query boundaries: public reader and CMS editor should fetch chapter blocks through chapter-scoped queries; nav counts must not depend on the full CMS dashboard.
 - Local Clerk dev: do not run Clerk proxy over every public route. Keep `src/proxy.ts` scoped to admin/API Clerk surfaces and skip internal Clerk request-data re-entry, otherwise dev routes can loop on `dev-browser-missing`.
 - Env inspection: never include `.env*` in broad search globs. Query exact env names only and print status/shape, not values.

@@ -1,6 +1,7 @@
 import { queryGeneric } from "convex/server";
 import type { GenericDataModel, GenericQueryCtx } from "convex/server";
 import { v, type GenericId } from "convex/values";
+import { readableStoryStatus } from "../src/lib/public-story-policy";
 
 type QueryCtx = GenericQueryCtx<GenericDataModel>;
 type Doc = Record<string, unknown> & {
@@ -164,13 +165,20 @@ async function buildArchive(ctx: QueryCtx) {
       .map((doc) => [String(doc._id), seriesFromDoc(doc)]),
   );
 
-  const publicStoryDocs = storyDocs
-    .filter((doc) => isPublicStoryStatus(stringField(doc, "status")))
-    .sort((first, second) => isoField(second, "updatedAt").localeCompare(isoField(first, "updatedAt")));
-
   const publishedChapterDocs = chapterDocs
     .filter((doc) => stringField(doc, "status") === "published")
     .sort(bySortOrder);
+
+  const publicStoryDocs = storyDocs
+    .filter((doc) =>
+      Boolean(readableStoryStatus(
+        stringField(doc, "status"),
+        publishedChapterDocs.filter(
+          (chapter) => idString(chapter, "storyId") === String(doc._id),
+        ).length,
+      )),
+    )
+    .sort((first, second) => isoField(second, "updatedAt").localeCompare(isoField(first, "updatedAt")));
 
   const storyDocsBySlug = new Map<string, Doc>();
   const chapterDocsByStorySlug = new Map<string, Doc[]>();
@@ -230,7 +238,7 @@ async function storyFromDoc(
     slug: stringField(doc, "slug"),
     title: stringField(doc, "title"),
     synopsis: stringField(doc, "synopsis"),
-    status: stringField(doc, "status") as "ongoing" | "completed",
+    status: readableStoryStatus(stringField(doc, "status"), chapterDocs.length) ?? "ongoing",
     seriesSlug: series?.slug,
     series,
     featured: booleanField(doc, "featured"),
@@ -308,10 +316,6 @@ async function coverUrl(ctx: QueryCtx, story: Doc) {
   return (
     (await ctx.storage.getUrl(storageId as GenericId<"_storage">)) ?? undefined
   );
-}
-
-function isPublicStoryStatus(status: string): status is "ongoing" | "completed" {
-  return status === "ongoing" || status === "completed";
 }
 
 function bySortOrder(first: Doc, second: Doc) {

@@ -65,3 +65,4 @@
 - Added CMS-managed social accounts with public footer links, inline edit/show/hide/remove controls, and Convex-backed visible account filtering.
 - Fixed local Clerk development routing so public pages and `/sign-in` render normally while `/admin` still redirects through Clerk without proxy re-entry loops.
 - Added a second author email to the production and development allowlists and locked the app sign-up route back to sign-in.
+- Fixed the public archive so live published chapters in Convex replace bundled sample stories even when the parent story row was still draft; publishing a chapter now promotes draft stories to ongoing.

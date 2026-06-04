@@ -752,10 +752,16 @@ async function publishChapter(
   });
   const storyId = optionalId(chapter, "storyId") as GenericId<"stories"> | undefined;
   if (storyId) {
-    await ctx.db.patch(storyId, {
+    const story = await getDoc(ctx, storyId);
+    const publishPatch: Record<string, Value | undefined> = {
       latestPublishedAt: publishedAt,
       updatedAt: publishedAt,
-    });
+    };
+    if (story && stringField(story, "status") === "draft") {
+      publishPatch.status = "ongoing";
+      publishPatch.publishedAt = optionalNumberField(story, "publishedAt") ?? publishedAt;
+    }
+    await ctx.db.patch(storyId, publishPatch);
   }
 }
 

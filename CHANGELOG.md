@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Renamed the public brand to Unchi and revised the homepage masthead copy for its adult angst erotica premise.
-- Pointed default public metadata URLs at `unchi.pattysunfish.cc`.
+- Renamed the public brand/domain to `sorecandy` and revised the homepage masthead copy for its melancholic light novel direction.
+- Pointed default public metadata URLs at `sorecandy.pattysunfish.cc`.
 - Scaffolded the Vercel-ready Next.js archive foundation with shared sample content.
 - Built the public archive: homepage with a masthead, featured stories, and a latest-updates index.
 - Added discovery routes: tag catalog grouped by genre, trope, and content warning; per-tag pages; ongoing and completed filters; a series index; and per-series pages.
@@ -32,7 +32,7 @@
 - Blocked Clerk development-mode auth on Vercel Production so `/admin` shows a stable setup gate instead of a broken sign-in surface.
 - Kept the public `Login` control visible when Clerk production auth is not ready by routing it to the admin setup gate.
 - Added an empty-Convex fallback so the deployed archive keeps public sample stories and reader pages available until author content is published.
-- Deployed Clerk production auth on `pattysunfish.cc`, updated Vercel and Convex production env values, and verified `/admin` redirects to production Clerk sign-in on `unchi.pattysunfish.cc`.
+- Deployed Clerk production auth on `pattysunfish.cc`, updated Vercel and Convex production env values, and verified `/admin` redirects to production Clerk sign-in on `sorecandy.pattysunfish.cc`.
 - Added an explicit signed-in `Workspace` link and made public `Login` return to `/admin`.
 - Moved signed-in `Workspace` access into Clerk's user menu so the public header keeps only the account avatar.
 - Added the Clerk subject ID to the production author allowlist so Convex CMS queries authorize the signed-in author after `/admin` renders.
@@ -48,7 +48,7 @@
 - Polished the admin workspace UI with tighter product-style typography, compact summary spacing, corrected list grid columns, mobile touch targets, and setup-screen styles.
 - Fixed CMS dashboard alignment by removing the doubled page-header gutter and constraining wide table layouts.
 - Audited the admin workspace UX and tightened responsive row lists with compact labels, earlier tablet collapse, visible sortable chapter status, and safer slug prefix truncation.
-- Added admin responsive Playwright regression coverage and localized Clerk auth titles to the Unchi brand.
+- Added admin responsive Playwright regression coverage and localized Clerk auth titles to the `sorecandy` brand.
 - Added more breathing room to CMS form sections so legends, dividers, fields, toggles, and cover controls group more clearly.
 - Tightened CMS story/chapter alignment so manage actions, editor controls, and publishing panels stay readable across desktop and mobile widths.
 - Fixed the chapter editor toolbar so it sits at the top of the writing surface instead of overlapping prose.

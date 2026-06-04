@@ -1,6 +1,6 @@
 # Deployment Setup
 
-Repository-side status: Vercel, Convex, and Clerk production auth are configured. Clerk production uses the owned domain `pattysunfish.cc`; the public app is deployed at `https://unchi.pattysunfish.cc`.
+Repository-side status: Vercel, Convex, and Clerk production auth are configured. Clerk production uses the owned domain `pattysunfish.cc`; the public app is deployed at `https://sorecandy.pattysunfish.cc`.
 
 ## Required Services
 
@@ -35,7 +35,7 @@ Reference docs:
 
 Set these in local `.env.local` and in Vercel Production/Preview as needed:
 
-- `NEXT_PUBLIC_SITE_URL`: public origin, currently `https://unchi.pattysunfish.cc`.
+- `NEXT_PUBLIC_SITE_URL`: public origin, currently `https://sorecandy.pattysunfish.cc`.
 - `NEXT_PUBLIC_CONVEX_URL`: Convex deployment URL.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk publishable key.
 - `CLERK_SECRET_KEY`: Clerk secret key.

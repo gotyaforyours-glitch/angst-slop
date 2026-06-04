@@ -48,7 +48,7 @@ export default async function CmsLayout({
             <Link className="cms-brand" href="/admin">
               <FoldedMark className="cms-brand-mark" size={20} />
               <span className="cms-brand-text">
-                <span className="cms-brand-name">Unchi</span>
+                <span className="cms-brand-name">sorecandy</span>
                 <span className="cms-brand-tag">Workspace</span>
               </span>
             </Link>

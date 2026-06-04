@@ -7,8 +7,8 @@ import { siteOrigin } from "@/lib/metadata";
 const clerkLocalization = {
   signIn: {
     start: {
-      title: "Sign in to Unchi",
-      titleCombined: "Sign in to Unchi",
+      title: "Sign in to sorecandy",
+      titleCombined: "Sign in to sorecandy",
       subtitle: "Use the author account to open the private workspace.",
       subtitleCombined: "Use the author account to open the private workspace.",
     },
@@ -18,12 +18,12 @@ const clerkLocalization = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
-    default: "Unchi - Adult angst erotica archive",
-    template: "%s - Unchi",
+    default: "sorecandy - Melancholic light novel archive",
+    template: "%s - sorecandy",
   },
   description:
-    "Unchi is a tiny dump for adult angst erotica: BL, cucking, threesomes, and other bad ideas with feelings. Come for the mess, stay for the damage.",
-  applicationName: "Unchi",
+    "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.",
+  applicationName: "sorecandy",
 };
 
 export default function RootLayout({

@@ -6,13 +6,13 @@ brand
 
 ## Users
 
-Public readers browse adult angst erotica without accounts. They arrive to find new chapters, choose ongoing or completed stories, inspect tags and warnings, and read long chapters on desktop or mobile.
+Public readers browse melancholic light novels and fractured romance without accounts. They arrive to find new chapters, choose ongoing or completed stories, inspect tags and warnings, and read long chapters on desktop or mobile.
 
 The single author uses a private CMS to create series, story metadata, covers, tags, warnings, chapters, drafts, scheduled releases, and chapter order.
 
 ## Product Purpose
 
-Unchi is a custom adult angst erotica archive and authoring system. Public success means the archive is readable, indexable, calm, and easy to browse. Author success means publishing workflows stay controlled, drafts remain private, and story organization remains clear.
+sorecandy is a custom melancholic light novel archive and authoring system. Public success means the archive is readable, indexable, calm, and easy to browse. Author success means publishing workflows stay controlled, drafts remain private, and story organization remains clear.
 
 ## Brand Personality
 

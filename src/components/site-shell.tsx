@@ -27,7 +27,7 @@ export function SiteShell({
           <Link className="brand" href="/">
             <FoldedMark className="brand-mark" />
             <span className="brand-text">
-              <span className="brand-name">Unchi</span>
+              <span className="brand-name">sorecandy</span>
               <span className="brand-tag">Literary archive</span>
             </span>
           </Link>

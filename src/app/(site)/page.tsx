@@ -7,9 +7,14 @@ import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
+const HOME_TITLE = "Stories for the ache that stayed.";
+const HOME_DESCRIPTION =
+  "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
+
 export const metadata = publicMetadata({
   path: "/",
-  title: "Unchi",
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
 });
 
 function revealStyle(index: number): CSSProperties {
@@ -31,11 +36,16 @@ export default async function HomePage() {
   return (
     <main className="page-frame">
       <section className="masthead reveal" style={revealStyle(0)}>
-        <h1 className="masthead-title">Small poop that writes.</h1>
+        <h1 className="masthead-title">{HOME_TITLE}</h1>
         <p className="masthead-copy">
-          Unchi is a tiny dump for adult angst erotica: BL, cucking,
-          threesomes, and other bad ideas that somehow have feelings. Come for
-          the mess, stay for the damage.
+          <strong>
+            pen against paper. words on the screen. digital footprints of a
+            wandering mind.
+          </strong>
+          <br />
+          A home for melancholic light novels, fractured romance, and stories
+          that taste like salt air, old wounds, and sweetness sharp enough to
+          hurt.
         </p>
         <p className="masthead-stat">
           <span>

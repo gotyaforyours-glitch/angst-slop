@@ -155,7 +155,7 @@ export function SocialAccountForm({ onSubmit }: SocialAccountFormProps) {
               className="cms-input"
               value={values.handle}
               onChange={(event) => update("handle", event.target.value)}
-              placeholder="@unchi"
+              placeholder="@sorecandy"
             />
           </div>
         </div>

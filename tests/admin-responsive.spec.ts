@@ -12,7 +12,7 @@ async function loadAdminFixture(page: Page) {
             <div class="cms-rail-head">
               <a class="cms-brand" href="#">
                 <span class="cms-brand-text">
-                  <span class="cms-brand-name">Unchi</span>
+                  <span class="cms-brand-name">sorecandy</span>
                   <span class="cms-brand-tag">Author workspace</span>
                 </span>
               </a>

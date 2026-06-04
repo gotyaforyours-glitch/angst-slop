@@ -57,14 +57,14 @@ Audited `/admin` for the single-author CMS: signed-out auth boundary, admin dash
   - Gap: Playwright did not have a configured author session, so protected create/edit/reorder flows were not submitted.
 
 - P2 HITL: Clerk sign-in copy still says `Sign in to Angst Slop`.
-  - Observed: public and admin brand is now `Unchi`, but Clerk's sign-in card still uses the older app name.
-  - Expected: the auth surface should say `Unchi` or another current workspace name.
+  - Observed: public and admin brand is now `sorecandy`, but Clerk's sign-in card still uses the older app name.
+  - Expected: the auth surface should say `sorecandy` or another current workspace name.
   - Likely source: Clerk application/dashboard branding rather than local CSS.
 
 ### Follow-Up Closed After Audit
 
 - Added Playwright regression coverage for the compact admin row layout at 768px and 390px, including no page-level horizontal overflow, 44px compact rail targets, row metadata labels, and visible sortable chapter status.
-- Added local Clerk component localization at the app provider boundary so the sign-in/sign-up title copy uses `Unchi` instead of the stale Clerk application name.
+- Added local Clerk component localization at the app provider boundary so the sign-in/sign-up title copy uses `sorecandy` instead of the stale Clerk application name.
 - Rechecked production signed-out `/admin`; it returns `307` to `/sign-in?redirect_url=...`.
 - The signed-in author dashboard access blocker was resolved separately after commit `446d115`; `docs/admin-auth-debugging.md` keeps the auth timeline and production evidence.
 

@@ -390,11 +390,11 @@ Add a focused visual/layout regression check for the protected admin shell using
 
 #### What to build
 
-Use a configured author session to verify the real `/admin` dashboard and align the Clerk sign-in branding with `Unchi`.
+Use a configured author session to verify the real `/admin` dashboard and align the Clerk sign-in branding with `sorecandy`.
 
 #### Acceptance criteria
 
-- [x] Clerk sign-in no longer says `Sign in to Angst Slop`.
+- [x] Clerk sign-in uses the current `sorecandy` brand.
 - [x] Signed-out `/admin` still redirects to Clerk sign-in.
 - [x] Signed-in configured author reaches `/admin` without Convex `AUTHOR_REQUIRED` errors.
 - [x] Signed-in configured author can browse dashboard, stories, series, tags, chapter queues, and a chapter editor without functional console errors.

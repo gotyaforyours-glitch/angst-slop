@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Unchi";
+export const alt = "sorecandy";
 export const size = {
   width: 1200,
   height: 630,
@@ -60,7 +60,7 @@ export default function Image() {
                 lineHeight: 1,
               }}
             >
-              Unchi
+              sorecandy
             </div>
             <div
               style={{
@@ -71,7 +71,7 @@ export default function Image() {
                 maxWidth: 760,
               }}
             >
-              Adult angst erotica, neatly filed and emotionally unwell.
+              Stories for the ache that stayed.
             </div>
           </div>
           <div

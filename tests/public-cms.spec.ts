@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("public homepage, story hub, and reader load", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Unchi Literary archive/i })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /sorecandy Literary archive/i }),
+  ).toBeVisible();
   const loginButton = page.getByRole("button", { name: /^Login$/i });
   if ((await loginButton.count()) > 0) {
     await expect(loginButton).toBeVisible();
@@ -10,7 +12,7 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
     await expect(page.getByRole("button", { name: /^Sign up$/i })).toHaveCount(0);
   }
   await expect(
-    page.getByRole("heading", { name: /Small poop that writes/i }),
+    page.getByRole("heading", { name: /Stories for the ache that stayed/i }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /All the Rooms Stay Cold/i }).first()).toBeVisible();
 

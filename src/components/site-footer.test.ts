@@ -20,8 +20,8 @@ describe("SiteFooter", () => {
           {
             platform: "bluesky",
             label: "Bluesky",
-            url: "https://bsky.app/profile/unchi.example",
-            handle: "@unchi.example",
+            url: "https://bsky.app/profile/sorecandy.example",
+            handle: "@sorecandy.example",
           },
         ],
       }),
@@ -29,7 +29,7 @@ describe("SiteFooter", () => {
 
     expect(html).toContain("Connect");
     expect(html).toContain("Bluesky");
-    expect(html).toContain("@unchi.example");
-    expect(html).toContain("https://bsky.app/profile/unchi.example");
+    expect(html).toContain("@sorecandy.example");
+    expect(html).toContain("https://bsky.app/profile/sorecandy.example");
   });
 });

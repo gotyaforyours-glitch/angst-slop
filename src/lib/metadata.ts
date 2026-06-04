@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-const SITE_NAME = "Unchi";
+const SITE_NAME = "sorecandy";
 const DEFAULT_DESCRIPTION =
-  "Unchi is a tiny dump for adult angst erotica: BL, cucking, threesomes, and other bad ideas with feelings. Come for the mess, stay for the damage.";
-const DEFAULT_SITE_URL = "https://unchi.pattysunfish.cc";
+  "pen against paper. words on the screen. digital footprints of a wandering mind. A home for melancholic light novels, fractured romance, and stories that taste like salt air, old wounds, and sweetness sharp enough to hurt.";
+const DEFAULT_SITE_URL = "https://sorecandy.pattysunfish.cc";
 const DEFAULT_OG_IMAGE = "/opengraph-image";
 
 type PublicMetadataOptions = {

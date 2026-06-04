@@ -18,11 +18,10 @@ export function SiteFooter({
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="footer-block">
-          <span className="footer-name">Unchi</span>
+          <span className="footer-name">sorecandy</span>
           <p className="footer-note">
-            A tiny dump of adult angst erotica. No accounts, no comments, no
-            ratings. Just BL, cucking, threesomes, and feelings with poor
-            boundaries.
+            Melancholic light novels, fractured romance, salt air, old wounds,
+            and sweetness sharp enough to hurt.
           </p>
         </div>
         <nav className="footer-nav" aria-label="Archive sections">

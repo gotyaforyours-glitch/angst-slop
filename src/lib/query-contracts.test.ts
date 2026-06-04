@@ -143,4 +143,31 @@ describe("query split contracts", () => {
     expect(workspaceSource).toContain('onStatus("deleted")');
     expect(workspaceSource).toContain("<span>Edited</span>");
   });
+
+  it("keeps anonymous comment spam controls at the form, action, and storage boundary", () => {
+    const schemaSource = readProjectFile("convex/schema.ts");
+    const publicSource = readProjectFile("convex/public.ts");
+    const actionSource = readProjectFile("src/lib/comment-actions.ts");
+    const formSource = readProjectFile("src/components/story-comment-form.tsx");
+
+    expect(schemaSource).toContain("sourceHash: v.optional(v.string())");
+    expect(schemaSource).toContain('"by_source_created"');
+    expect(schemaSource).toContain("commentSourceAttempts: defineTable");
+    expect(schemaSource).toContain('"by_source"');
+    expect(publicSource).toContain("export const reportRejectedCommentAttempt");
+    expect(publicSource).toContain("assertCommentSourceOpen");
+    expect(publicSource).toContain("assertCommentTargetGuards");
+    expect(publicSource).toContain("COMMENT_SOURCE_COOLDOWN_MS");
+    expect(publicSource).toContain("COMMENT_TARGET_COOLDOWN_MS");
+    expect(publicSource).toContain("COMMENT_REJECT_BLOCK_THRESHOLD");
+    expect(publicSource).toContain("COMMENT_DUPLICATE");
+    expect(publicSource).toContain("COMMENT_SOURCE_BLOCKED");
+    expect(actionSource).toContain('requestHeaders.get("cf-connecting-ip")');
+    expect(actionSource).toContain('requestHeaders.get("x-real-ip")');
+    expect(actionSource).toContain('requestHeaders.get("x-forwarded-for")');
+    expect(actionSource).toContain('requestHeaders.get("user-agent")');
+    expect(actionSource).toContain("hashCommentSource");
+    expect(formSource).toContain("COMMENT_RENDERED_AT_FIELD");
+    expect(formSource).toContain("COMMENT_HONEYPOT_FIELD");
+  });
 });

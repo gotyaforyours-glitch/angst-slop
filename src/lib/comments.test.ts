@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   COMMENT_BODY_MAX_LENGTH,
+  COMMENT_MIN_SUBMIT_MS,
   normalizeCommentBody,
+  validateCommentSubmission,
   validateCommentBody,
 } from "./comments";
 
@@ -51,6 +53,52 @@ describe("comment validation", () => {
     expect(validateCommentBody("x".repeat(COMMENT_BODY_MAX_LENGTH + 1))).toMatchObject({
       ok: false,
       code: "too_long",
+    });
+  });
+
+  it("strips suspicious invisible and control characters before storage", () => {
+    expect(normalizeCommentBody("Hi\u0007 there\u200B")).toBe("Hi there");
+    expect(validateCommentBody("\u200B\u0007")).toMatchObject({
+      ok: false,
+      code: "empty",
+    });
+  });
+
+  it("rejects repetitive spam patterns", () => {
+    expect(validateCommentBody("aaaaaaaaaa")).toMatchObject({
+      ok: false,
+      code: "spam",
+    });
+    expect(
+      validateCommentBody("echo echo echo echo echo echo echo echo"),
+    ).toMatchObject({
+      ok: false,
+      code: "spam",
+    });
+  });
+
+  it("rejects honeypot and too-fast submissions", () => {
+    expect(
+      validateCommentSubmission({
+        body: "This looks normal.",
+        honeypot: "filled",
+        renderedAt: 1_000,
+        submittedAt: 10_000,
+      }),
+    ).toMatchObject({
+      ok: false,
+      code: "honeypot",
+    });
+
+    expect(
+      validateCommentSubmission({
+        body: "This looks normal.",
+        renderedAt: 10_000,
+        submittedAt: 10_000 + COMMENT_MIN_SUBMIT_MS - 1,
+      }),
+    ).toMatchObject({
+      ok: false,
+      code: "too_fast",
     });
   });
 });

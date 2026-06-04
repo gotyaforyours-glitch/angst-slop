@@ -30,8 +30,8 @@ account-free, has no reader profiles, and still has no ratings.
 
 As of 2026-06-04, story-scoped public comments are implemented on story hubs,
 chapter-scoped public comments are implemented on chapter reader pages, and the
-protected `/admin/comments` moderation queue is implemented. Expanded spam
-guardrails remain in `TODO.md` item 28.
+protected `/admin/comments` moderation queue is implemented. Basic anonymous
+comment spam guardrails are implemented without CAPTCHA.
 
 ## Admin Experience
 
@@ -53,16 +53,19 @@ guardrails remain in `TODO.md` item 28.
 
 ## Spam Guardrails
 
-- Reject comments containing links.
-- Use a hidden honeypot field.
-- Reject submissions that arrive too quickly after the form is rendered.
-- Store a short-lived per-source hash for cooldowns, not raw IP addresses.
-- Rate-limit per source and per target.
-- Reject duplicate comments on the same target.
-- Cap body length, with a starting limit of 1,000 to 2,000 characters.
-- Reject repeated-character and repeated-word spam patterns.
-- Strip control characters and suspicious invisible Unicode before storage.
-- Track repeated rejected attempts from the same hashed source and auto-hide or
-  block future attempts for a cooldown window.
-- Avoid CAPTCHA at launch. Add a progressive challenge only if abuse gets past
-  the lighter controls.
+- Comments containing links are rejected before storage.
+- The form includes a hidden honeypot field.
+- Submissions that arrive too quickly after the form render timestamp are
+  rejected.
+- Server actions hash the exact source headers before calling Convex; raw IP
+  values are not stored.
+- Convex enforces per-source and per-target cooldowns using the source hash.
+- Duplicate comments on the same story or chapter are rejected.
+- Body length is capped at 2,000 characters.
+- Repeated-character and repeated-word spam patterns are rejected.
+- Control characters and suspicious invisible Unicode are stripped before
+  storage.
+- Repeated rejected attempts from the same hashed source block future attempts
+  for a cooldown window.
+- CAPTCHA remains out of v1. Add a progressive challenge only if abuse gets
+  past the lighter controls.

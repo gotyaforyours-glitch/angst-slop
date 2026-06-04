@@ -54,6 +54,16 @@ describe("StoryComments", () => {
     expect(source).toContain("router.refresh()");
   });
 
+  it("renders spam-control fields with the public comment form", () => {
+    const source = readProjectFile("src/components/story-comment-form.tsx");
+
+    expect(source).toContain("COMMENT_RENDERED_AT_FIELD");
+    expect(source).toContain("COMMENT_HONEYPOT_FIELD");
+    expect(source).toContain('type="hidden"');
+    expect(source).toContain('autoComplete="off"');
+    expect(source).toContain('aria-hidden="true"');
+  });
+
   it("renders chapter comments as a separate target", () => {
     const html = renderToStaticMarkup(
       createElement(ChapterComments, {

@@ -19,7 +19,8 @@ import {
 } from "./sample-content";
 import {
   publicCommentErrorMessage,
-  validateCommentBody,
+  validateCommentSubmission,
+  type CommentSubmissionMeta,
   type PublicComment,
 } from "./comments";
 import { countWords } from "./format";
@@ -87,15 +88,34 @@ const getStoryCommentsRef = makeFunctionReference<
 
 const submitStoryCommentRef = makeFunctionReference<
   "mutation",
-  { storySlug: string; body: string },
+  {
+    storySlug: string;
+    body: string;
+    sourceHash?: string;
+    renderedAt?: number;
+    honeypot?: string;
+  },
   { id: string; createdAt: string }
 >("public:submitStoryComment");
 
 const submitChapterCommentRef = makeFunctionReference<
   "mutation",
-  { storySlug: string; chapterSlug: string; body: string },
+  {
+    storySlug: string;
+    chapterSlug: string;
+    body: string;
+    sourceHash?: string;
+    renderedAt?: number;
+    honeypot?: string;
+  },
   { id: string; createdAt: string }
 >("public:submitChapterComment");
+
+const reportRejectedCommentAttemptRef = makeFunctionReference<
+  "mutation",
+  { sourceHash?: string; reason: string },
+  { ok: true }
+>("public:reportRejectedCommentAttempt");
 
 function configuredConvexUrl() {
   const value = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
@@ -264,10 +284,11 @@ export type SubmitStoryCommentResult = SubmitCommentResult;
 export async function submitStoryComment(
   storySlug: string,
   body: string,
+  meta: CommentSubmissionMeta = {},
 ): Promise<SubmitCommentResult> {
   const convex = createConvexClient();
   if (!convex) {
-    const validation = validateCommentBody(body);
+    const validation = validateCommentSubmission({ body, ...meta });
     if (!validation.ok) {
       return { ok: false, message: validation.message };
     }
@@ -277,16 +298,18 @@ export async function submitStoryComment(
     };
   }
 
-  return submitStoryCommentWithClient(convex, storySlug, body);
+  return submitStoryCommentWithClient(convex, storySlug, body, meta);
 }
 
 export async function submitStoryCommentWithClient(
   convex: Pick<ConvexHttpClient, "mutation">,
   storySlug: string,
   body: string,
+  meta: CommentSubmissionMeta = {},
 ): Promise<SubmitStoryCommentResult> {
-  const validation = validateCommentBody(body);
+  const validation = validateCommentSubmission({ body, ...meta });
   if (!validation.ok) {
+    await reportRejectedCommentAttemptWithClient(convex, meta, validation.code);
     return { ok: false, message: validation.message };
   }
 
@@ -294,6 +317,7 @@ export async function submitStoryCommentWithClient(
     const comment = await convex.mutation(submitStoryCommentRef, {
       storySlug,
       body: validation.body,
+      ...commentSubmissionArgs(meta),
     });
     return { ok: true, id: comment.id, createdAt: comment.createdAt };
   } catch (error) {
@@ -305,10 +329,11 @@ export async function submitChapterComment(
   storySlug: string,
   chapterSlug: string,
   body: string,
+  meta: CommentSubmissionMeta = {},
 ): Promise<SubmitCommentResult> {
   const convex = createConvexClient();
   if (!convex) {
-    const validation = validateCommentBody(body);
+    const validation = validateCommentSubmission({ body, ...meta });
     if (!validation.ok) {
       return { ok: false, message: validation.message };
     }
@@ -318,7 +343,7 @@ export async function submitChapterComment(
     };
   }
 
-  return submitChapterCommentWithClient(convex, storySlug, chapterSlug, body);
+  return submitChapterCommentWithClient(convex, storySlug, chapterSlug, body, meta);
 }
 
 export async function submitChapterCommentWithClient(
@@ -326,9 +351,11 @@ export async function submitChapterCommentWithClient(
   storySlug: string,
   chapterSlug: string,
   body: string,
+  meta: CommentSubmissionMeta = {},
 ): Promise<SubmitCommentResult> {
-  const validation = validateCommentBody(body);
+  const validation = validateCommentSubmission({ body, ...meta });
   if (!validation.ok) {
+    await reportRejectedCommentAttemptWithClient(convex, meta, validation.code);
     return { ok: false, message: validation.message };
   }
 
@@ -337,6 +364,7 @@ export async function submitChapterCommentWithClient(
       storySlug,
       chapterSlug,
       body: validation.body,
+      ...commentSubmissionArgs(meta),
     });
     return { ok: true, id: comment.id, createdAt: comment.createdAt };
   } catch (error) {
@@ -384,6 +412,32 @@ export const getReaderContent = cache(
     };
   },
 );
+
+function commentSubmissionArgs(meta: CommentSubmissionMeta) {
+  return {
+    ...(meta.sourceHash ? { sourceHash: meta.sourceHash } : {}),
+    ...(typeof meta.renderedAt === "number" ? { renderedAt: meta.renderedAt } : {}),
+    ...(meta.honeypot ? { honeypot: meta.honeypot } : {}),
+  };
+}
+
+async function reportRejectedCommentAttemptWithClient(
+  convex: Pick<ConvexHttpClient, "mutation">,
+  meta: CommentSubmissionMeta,
+  reason: string,
+) {
+  if (!meta.sourceHash) {
+    return;
+  }
+  try {
+    await convex.mutation(reportRejectedCommentAttemptRef, {
+      sourceHash: meta.sourceHash,
+      reason,
+    });
+  } catch {
+    // Rejection reporting must not replace the author-facing validation error.
+  }
+}
 
 export function getFirstPublishedChapter(story: PublicStory) {
   return story.chapters[0];

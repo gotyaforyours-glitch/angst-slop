@@ -7,7 +7,11 @@ import {
   submitStoryCommentAction,
   type StoryCommentFormState,
 } from "@/lib/comment-actions";
-import { COMMENT_BODY_MAX_LENGTH } from "@/lib/comments";
+import {
+  COMMENT_BODY_MAX_LENGTH,
+  COMMENT_HONEYPOT_FIELD,
+  COMMENT_RENDERED_AT_FIELD,
+} from "@/lib/comments";
 
 type StoryCommentFormProps = {
   storySlug: string;
@@ -55,6 +59,7 @@ function CommentForm(props: CommentFormProps) {
   );
   const formRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const renderedAtRef = useRef<HTMLInputElement>(null);
 
   const baseId = useId();
   const fieldId = `${baseId}-body`;
@@ -72,8 +77,27 @@ function CommentForm(props: CommentFormProps) {
     }
   }, [router, state]);
 
+  useEffect(() => {
+    if (renderedAtRef.current) {
+      renderedAtRef.current.value = Date.now().toString();
+    }
+  }, []);
+
   return (
     <form ref={formRef} className="comment-form" action={formAction}>
+      <input
+        type="hidden"
+        ref={renderedAtRef}
+        name={COMMENT_RENDERED_AT_FIELD}
+      />
+      <input
+        type="text"
+        name={COMMENT_HONEYPOT_FIELD}
+        className="sr-only"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
       <div className="comment-field">
         <label className="comment-label" htmlFor={fieldId}>
           Leave a comment

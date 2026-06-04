@@ -4,7 +4,7 @@ Source: `PRD.md`; `docs/anonymous-comments.md`; `docs/ux-product-flow-audit-2026
 
 ## Doing
 
-- [ ] None
+- None
 
 ## Backlog
 
@@ -671,15 +671,15 @@ Add low-friction spam controls that keep anonymous commenting open while rejecti
 
 #### Acceptance criteria
 
-- [ ] Hidden honeypot submissions are rejected.
-- [ ] Submissions sent too quickly after form render are rejected.
-- [ ] Per-source and per-target cooldowns are enforced with a hashed source identifier, not raw IP storage.
-- [ ] Duplicate comments on the same story or chapter are rejected.
-- [ ] Comment body length is capped between 1,000 and 2,000 characters.
-- [ ] Repeated-character and repeated-word spam patterns are rejected.
-- [ ] Control characters and suspicious invisible Unicode are stripped or rejected before storage.
-- [ ] Repeated rejected attempts from the same hashed source trigger an auto-hide or block cooldown.
-- [ ] Tests cover each guardrail without relying on external services.
+- [x] Hidden honeypot submissions are rejected.
+- [x] Submissions sent too quickly after form render are rejected.
+- [x] Per-source and per-target cooldowns are enforced with a hashed source identifier, not raw IP storage.
+- [x] Duplicate comments on the same story or chapter are rejected.
+- [x] Comment body length is capped between 1,000 and 2,000 characters.
+- [x] Repeated-character and repeated-word spam patterns are rejected.
+- [x] Control characters and suspicious invisible Unicode are stripped or rejected before storage.
+- [x] Repeated rejected attempts from the same hashed source trigger an auto-hide or block cooldown.
+- [x] Tests cover each guardrail without relying on external services.
 
 #### Implementation notes
 

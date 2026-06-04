@@ -206,6 +206,7 @@ export default defineSchema({
     chapterId: v.optional(v.id("chapters")),
     targetType: commentTargetType,
     body: v.string(),
+    sourceHash: v.optional(v.string()),
     status: commentStatus,
     reviewed: v.boolean(),
     editedAt: v.optional(v.number()),
@@ -216,7 +217,17 @@ export default defineSchema({
   })
     .index("by_story_status_created", ["storyId", "status", "createdAt"])
     .index("by_chapter_status_created", ["chapterId", "status", "createdAt"])
+    .index("by_source_created", ["sourceHash", "createdAt"])
     .index("by_status_reviewed_created", ["status", "reviewed", "createdAt"]),
+
+  commentSourceAttempts: defineTable({
+    sourceHash: v.string(),
+    rejectedCount: v.number(),
+    lastRejectedAt: v.optional(v.number()),
+    blockedUntil: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_source", ["sourceHash"]),
 
   socialAccounts: defineTable({
     authorId: v.id("users"),

@@ -5,7 +5,15 @@ import type {
   GenericQueryCtx,
 } from "convex/server";
 import { v, type GenericId } from "convex/values";
-import { validateCommentBody } from "../src/lib/comments";
+import {
+  COMMENT_REJECT_BLOCK_MS,
+  COMMENT_REJECT_BLOCK_THRESHOLD,
+  COMMENT_REJECT_WINDOW_MS,
+  COMMENT_SOURCE_COOLDOWN_MS,
+  COMMENT_TARGET_COOLDOWN_MS,
+  commentValidationMessage,
+  validateCommentSubmission,
+} from "../src/lib/comments";
 import { readableStoryStatus } from "../src/lib/public-story-policy";
 
 type QueryCtx = GenericQueryCtx<GenericDataModel>;
@@ -14,6 +22,13 @@ type PublicCtx = QueryCtx | MutationCtx;
 type Doc = Record<string, unknown> & {
   _id: GenericId<string>;
   _creationTime: number;
+};
+
+const commentSubmissionArgs = {
+  body: v.string(),
+  sourceHash: v.optional(v.string()),
+  renderedAt: v.optional(v.number()),
+  honeypot: v.optional(v.string()),
 };
 
 type TagDto = {
@@ -188,24 +203,45 @@ export const getStoryComments = queryGeneric({
 export const submitStoryComment = mutationGeneric({
   args: {
     storySlug: v.string(),
-    body: v.string(),
+    ...commentSubmissionArgs,
   },
   handler: async (ctx, args) => {
-    const validation = validateCommentBody(args.body);
-    if (!validation.ok) {
-      throw new Error(`${commentErrorCode(validation.code)}: ${validation.message}`);
-    }
+    const now = Date.now();
+    const sourceHash = normalizeSourceHash(args.sourceHash);
+    await assertCommentSourceOpen(ctx, sourceHash, now);
+    const validation = await validatePublicCommentSubmission(ctx, sourceHash, now, {
+      body: args.body,
+      honeypot: args.honeypot,
+      renderedAt: args.renderedAt,
+    });
 
     const story = await getPublicStoryDoc(ctx, normalizeSlug(args.storySlug));
     if (!story) {
-      throw new Error("COMMENT_TARGET_NOT_FOUND: story was not found.");
+      return await rejectComment(
+        ctx,
+        sourceHash,
+        now,
+        "COMMENT_TARGET_NOT_FOUND",
+        "story was not found.",
+      );
     }
 
-    const now = Date.now();
+    await assertCommentTargetGuards(
+      ctx,
+      sourceHash,
+      now,
+      {
+        storyId: story._id as GenericId<"stories">,
+        targetType: "story",
+      },
+      validation.body,
+    );
+
     const id = await ctx.db.insert("comments", {
       storyId: story._id as GenericId<"stories">,
       targetType: "story",
       body: validation.body,
+      sourceHash,
       status: "visible",
       reviewed: false,
       createdAt: now,
@@ -223,13 +259,17 @@ export const submitChapterComment = mutationGeneric({
   args: {
     storySlug: v.string(),
     chapterSlug: v.string(),
-    body: v.string(),
+    ...commentSubmissionArgs,
   },
   handler: async (ctx, args) => {
-    const validation = validateCommentBody(args.body);
-    if (!validation.ok) {
-      throw new Error(`${commentErrorCode(validation.code)}: ${validation.message}`);
-    }
+    const now = Date.now();
+    const sourceHash = normalizeSourceHash(args.sourceHash);
+    await assertCommentSourceOpen(ctx, sourceHash, now);
+    const validation = await validatePublicCommentSubmission(ctx, sourceHash, now, {
+      body: args.body,
+      honeypot: args.honeypot,
+      renderedAt: args.renderedAt,
+    });
 
     const target = await getPublicChapterDocs(
       ctx,
@@ -237,15 +277,33 @@ export const submitChapterComment = mutationGeneric({
       normalizeSlug(args.chapterSlug),
     );
     if (!target) {
-      throw new Error("COMMENT_TARGET_NOT_FOUND: chapter was not found.");
+      return await rejectComment(
+        ctx,
+        sourceHash,
+        now,
+        "COMMENT_TARGET_NOT_FOUND",
+        "chapter was not found.",
+      );
     }
 
-    const now = Date.now();
+    await assertCommentTargetGuards(
+      ctx,
+      sourceHash,
+      now,
+      {
+        storyId: target.story._id as GenericId<"stories">,
+        chapterId: target.chapter._id as GenericId<"chapters">,
+        targetType: "chapter",
+      },
+      validation.body,
+    );
+
     const id = await ctx.db.insert("comments", {
       storyId: target.story._id as GenericId<"stories">,
       chapterId: target.chapter._id as GenericId<"chapters">,
       targetType: "chapter",
       body: validation.body,
+      sourceHash,
       status: "visible",
       reviewed: false,
       createdAt: now,
@@ -258,6 +316,213 @@ export const submitChapterComment = mutationGeneric({
     };
   },
 });
+
+export const reportRejectedCommentAttempt = mutationGeneric({
+  args: {
+    sourceHash: v.optional(v.string()),
+    reason: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    await recordRejectedComment(ctx, normalizeSourceHash(args.sourceHash), now);
+    return { ok: true };
+  },
+});
+
+type CommentTargetRef = {
+  storyId: GenericId<"stories">;
+  chapterId?: GenericId<"chapters">;
+  targetType: "story" | "chapter";
+};
+
+const SOURCE_HASH_PATTERN = /^sha256:[a-f0-9]{64}$/;
+const UNKNOWN_SOURCE_HASH =
+  "sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
+function normalizeSourceHash(value: string | undefined) {
+  return value && SOURCE_HASH_PATTERN.test(value) ? value : UNKNOWN_SOURCE_HASH;
+}
+
+async function validatePublicCommentSubmission(
+  ctx: MutationCtx,
+  sourceHash: string,
+  now: number,
+  input: { body: string; honeypot?: string; renderedAt?: number },
+): Promise<{ ok: true; body: string }> {
+  const validation = validateCommentSubmission({
+    ...input,
+    renderedAt: input.renderedAt ?? now,
+    submittedAt: now,
+  });
+  if (validation.ok) {
+    return validation;
+  }
+  return await rejectComment(
+    ctx,
+    sourceHash,
+    now,
+    commentErrorCode(validation.code),
+    validation.message,
+  );
+}
+
+async function assertCommentSourceOpen(
+  ctx: MutationCtx,
+  sourceHash: string,
+  now: number,
+) {
+  const existing = await commentSourceAttempt(ctx, sourceHash);
+  const blockedUntil = optionalNumberField(existing, "blockedUntil");
+  if (blockedUntil && blockedUntil > now) {
+    throw new Error(
+      `COMMENT_SOURCE_BLOCKED: ${commentValidationMessage("blocked")}`,
+    );
+  }
+}
+
+async function assertCommentTargetGuards(
+  ctx: MutationCtx,
+  sourceHash: string,
+  now: number,
+  target: CommentTargetRef,
+  body: string,
+) {
+  const [targetComments, sourceComments] = await Promise.all([
+    commentsForTarget(ctx, target),
+    commentsForSource(ctx, sourceHash),
+  ]);
+  const duplicate = targetComments.some(
+    (comment) =>
+      stringField(comment, "body") === body &&
+      stringField(comment, "status") !== "deleted",
+  );
+  if (duplicate) {
+    await rejectComment(
+      ctx,
+      sourceHash,
+      now,
+      "COMMENT_DUPLICATE",
+      commentValidationMessage("duplicate"),
+    );
+  }
+  const recentSourceComment = sourceComments.some(
+    (comment) =>
+      (optionalNumberField(comment, "createdAt") ?? 0) >=
+        now - COMMENT_SOURCE_COOLDOWN_MS &&
+      stringField(comment, "status") !== "deleted",
+  );
+  if (recentSourceComment) {
+    await rejectComment(
+      ctx,
+      sourceHash,
+      now,
+      "COMMENT_SOURCE_COOLDOWN",
+      commentValidationMessage("source_cooldown"),
+    );
+  }
+  const recentTargetComment = targetComments.some(
+    (comment) =>
+      stringField(comment, "sourceHash") === sourceHash &&
+      (optionalNumberField(comment, "createdAt") ?? 0) >=
+        now - COMMENT_TARGET_COOLDOWN_MS &&
+      stringField(comment, "status") !== "deleted",
+  );
+  if (recentTargetComment) {
+    await rejectComment(
+      ctx,
+      sourceHash,
+      now,
+      "COMMENT_TARGET_COOLDOWN",
+      commentValidationMessage("target_cooldown"),
+    );
+  }
+}
+
+async function rejectComment(
+  ctx: MutationCtx,
+  sourceHash: string,
+  now: number,
+  code: string,
+  message: string,
+): Promise<never> {
+  await recordRejectedComment(ctx, sourceHash, now);
+  throw new Error(`${code}: ${message}`);
+}
+
+async function recordRejectedComment(
+  ctx: MutationCtx,
+  sourceHash: string,
+  now: number,
+) {
+  const existing = await commentSourceAttempt(ctx, sourceHash);
+  const lastRejectedAt = optionalNumberField(existing, "lastRejectedAt");
+  const previousCount =
+    lastRejectedAt && now - lastRejectedAt <= COMMENT_REJECT_WINDOW_MS
+      ? (optionalNumberField(existing, "rejectedCount") ?? 0)
+      : 0;
+  const rejectedCount = previousCount + 1;
+  const blockedUntil =
+    rejectedCount >= COMMENT_REJECT_BLOCK_THRESHOLD
+      ? now + COMMENT_REJECT_BLOCK_MS
+      : optionalNumberField(existing, "blockedUntil");
+
+  if (existing) {
+    await ctx.db.patch(existing._id, {
+      rejectedCount,
+      lastRejectedAt: now,
+      updatedAt: now,
+      ...(blockedUntil ? { blockedUntil } : {}),
+    });
+    return;
+  }
+
+  await ctx.db.insert("commentSourceAttempts", {
+    sourceHash,
+    rejectedCount,
+    lastRejectedAt: now,
+    ...(blockedUntil ? { blockedUntil } : {}),
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+async function commentSourceAttempt(ctx: MutationCtx, sourceHash: string) {
+  const attempts = (await ctx.db
+    .query("commentSourceAttempts")
+    .withIndex("by_source", (query) => query.eq("sourceHash", sourceHash))
+    .collect()) as Doc[];
+  return attempts[0] ?? null;
+}
+
+async function commentsForSource(ctx: MutationCtx, sourceHash: string) {
+  return (await ctx.db
+    .query("comments")
+    .withIndex("by_source_created", (query) => query.eq("sourceHash", sourceHash))
+    .collect()) as Doc[];
+}
+
+async function commentsForTarget(ctx: MutationCtx, target: CommentTargetRef) {
+  const chapterId = target.chapterId;
+  if (target.targetType === "chapter" && chapterId) {
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_chapter_status_created", (query) =>
+        query.eq("chapterId", chapterId),
+      )
+      .collect()) as Doc[];
+    return comments.filter(
+      (comment) => stringField(comment, "targetType") === "chapter",
+    );
+  }
+
+  const comments = (await ctx.db
+    .query("comments")
+    .withIndex("by_story_status_created", (query) =>
+      query.eq("storyId", target.storyId),
+    )
+    .collect()) as Doc[];
+  return comments.filter((comment) => stringField(comment, "targetType") === "story");
+}
 
 async function buildArchive(ctx: QueryCtx) {
   const [tagDocs, seriesDocs, storyDocs, chapterDocs, socialDocs] = await Promise.all([
@@ -595,8 +860,8 @@ function booleanField(doc: Doc, key: string) {
   return doc[key] === true;
 }
 
-function optionalNumberField(doc: Doc, key: string) {
-  const value = doc[key];
+function optionalNumberField(doc: Doc | null | undefined, key: string) {
+  const value = doc?.[key];
   return typeof value === "number" ? value : undefined;
 }
 
@@ -620,14 +885,25 @@ function isoOptional(doc: Doc, key: string) {
   return value || undefined;
 }
 
-function commentErrorCode(code: "empty" | "too_long" | "link") {
+function commentErrorCode(
+  code: "empty" | "too_long" | "link" | "spam" | "honeypot" | "too_fast",
+) {
   if (code === "empty") {
     return "COMMENT_BODY_EMPTY";
   }
   if (code === "too_long") {
     return "COMMENT_BODY_TOO_LONG";
   }
-  return "COMMENT_LINK_FORBIDDEN";
+  if (code === "link") {
+    return "COMMENT_LINK_FORBIDDEN";
+  }
+  if (code === "spam") {
+    return "COMMENT_SPAM_PATTERN";
+  }
+  if (code === "honeypot") {
+    return "COMMENT_HONEYPOT";
+  }
+  return "COMMENT_TOO_FAST";
 }
 
 function normalizeSlug(value: string) {

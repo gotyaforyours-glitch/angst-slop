@@ -16,3 +16,5 @@
 - Convex generic index builders: do not chain multiple `.eq()` calls unless the typed API proves it; generic `withIndex` ranges may only type the first equality, so filter remaining predicates after collection.
 - Playwright webServer already runs `npm run build`; do not run Playwright in parallel with a separate Next build or the `.next` build lock will fail.
 - Public UI Playwright checks that do not need live Convex should set `NEXT_PUBLIC_CONVEX_URL=https://your-convex-deployment.convex.cloud` to force the sample fallback; live Convex fetch timeouts are not UI regressions.
+- Public comment validation order: keep honeypot first, then body/link/spam validation, then timing/cooldown checks; do not let `too_fast` mask link/body errors.
+- Client form render purity: do not call `Date.now()` during render for hidden metadata; set DOM-only timestamp fields from an effect/ref or React compiler lint will fail.

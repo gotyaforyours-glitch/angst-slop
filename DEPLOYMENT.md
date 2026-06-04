@@ -1,6 +1,8 @@
 # Deployment Setup
 
-Repository-side status: Vercel, Convex, and Clerk production auth are configured. Clerk production uses the owned domain `pattysunfish.cc`; the public app is deployed at `https://sorecandy.pattysunfish.cc`.
+Repository-side status: Vercel, Convex, and Clerk production auth are configured. Clerk production uses the owned domain `pattysunfish.cc`; the public app is configured for `https://sorecandy.pattysunfish.cc`.
+
+DNS status: `sorecandy.pattysunfish.cc` is registered in Vercel but still needs the Cloudflare DNS record `A sorecandy.pattysunfish.cc 76.76.21.21` before it resolves. Until that DNS record exists, the old resolving custom hostname `https://unchi.pattysunfish.cc` serves the latest production deployment.
 
 ## Required Services
 
@@ -81,6 +83,7 @@ npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd 'npm run b
 
 3. Add the Vercel env vars from the checklist.
 4. Add the production domain.
+   - For the `sorecandy.pattysunfish.cc` hostname, set Cloudflare DNS to `A sorecandy.pattysunfish.cc 76.76.21.21`, then verify the domain in Vercel.
 5. Deploy production.
 
 ## Verification

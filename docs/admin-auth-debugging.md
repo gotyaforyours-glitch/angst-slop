@@ -4,7 +4,7 @@ Last updated: 2026-06-02
 
 ## Status
 
-Resolved. The signed-in author confirmed that `https://sorecandy.pattysunfish.cc/admin` loaded the dashboard after commit `446d115`.
+Resolved. The signed-in author confirmed that `https://unchi.pattysunfish.cc/admin` loaded the dashboard after commit `446d115`.
 
 Final working state:
 
@@ -15,7 +15,7 @@ Final working state:
 
 ## Error Timeline
 
-Production URL: `https://sorecandy.pattysunfish.cc/admin`
+Production URL: `https://unchi.pattysunfish.cc/admin`
 
 After commit `159e199`, the previous `Admin auth unavailable` state changed to the Next.js error boundary:
 
@@ -96,7 +96,7 @@ npm run test:e2e
 
 Live verification after `159e199` and before the final fix:
 
-- `https://sorecandy.pattysunfish.cc` aliases to deployment `angst-slop-9ns0wxs6i-nhat-pham-hongs-projects.vercel.app`.
+- `https://unchi.pattysunfish.cc` aliases to deployment `angst-slop-9ns0wxs6i-nhat-pham-hongs-projects.vercel.app`.
 - Signed-out `HEAD /admin` returns `307` to `/sign-in`.
 - Signed-out `POST /api/admin/convex-token` returns `401 {"error":"AUTH_REQUIRED"}`.
 - Recent Vercel logs no longer show the old `/api/admin/convex-token` 500.

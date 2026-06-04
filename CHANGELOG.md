@@ -66,3 +66,4 @@
 - Fixed local Clerk development routing so public pages and `/sign-in` render normally while `/admin` still redirects through Clerk without proxy re-entry loops.
 - Added a second author email to the production and development allowlists and locked the app sign-up route back to sign-in.
 - Fixed the public archive so live published chapters in Convex replace bundled sample stories even when the parent story row was still draft; publishing a chapter now promotes draft stories to ongoing.
+- Added Convex-backed public story comments with an account-free form, visible-only story queries, exact-second timestamps, link rejection, and Playwright regression coverage.

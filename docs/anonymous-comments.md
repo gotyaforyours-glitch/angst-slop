@@ -26,6 +26,12 @@ account-free, has no reader profiles, and still has no ratings.
 - Visible comments can be paginated, with newest comments first and a quiet
   `Load older comments` action.
 
+## Implementation Status
+
+As of 2026-06-04, story-scoped public comments are implemented on story hubs.
+Chapter comments, admin moderation, and expanded spam guardrails remain in
+`TODO.md` items 26-28.
+
 ## Admin Experience
 
 - Add `/admin/comments`.

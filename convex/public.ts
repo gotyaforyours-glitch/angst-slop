@@ -1,9 +1,16 @@
-import { queryGeneric } from "convex/server";
-import type { GenericDataModel, GenericQueryCtx } from "convex/server";
+import { mutationGeneric, queryGeneric } from "convex/server";
+import type {
+  GenericDataModel,
+  GenericMutationCtx,
+  GenericQueryCtx,
+} from "convex/server";
 import { v, type GenericId } from "convex/values";
+import { validateCommentBody } from "../src/lib/comments";
 import { readableStoryStatus } from "../src/lib/public-story-policy";
 
 type QueryCtx = GenericQueryCtx<GenericDataModel>;
+type MutationCtx = GenericMutationCtx<GenericDataModel>;
+type PublicCtx = QueryCtx | MutationCtx;
 type Doc = Record<string, unknown> & {
   _id: GenericId<string>;
   _creationTime: number;
@@ -75,6 +82,13 @@ type SocialAccountDto = {
   handle?: string;
 };
 
+type PublicCommentDto = {
+  id: string;
+  body: string;
+  createdAt: string;
+  editedAt?: string;
+};
+
 export const getArchive = queryGeneric({
   handler: async (ctx) => {
     const { archive } = await buildArchive(ctx);
@@ -133,6 +147,68 @@ export const getReader = queryGeneric({
         index >= 0 && index < chapters.length - 1
           ? chapters[index + 1]
           : undefined,
+    };
+  },
+});
+
+export const getStoryComments = queryGeneric({
+  args: {
+    storySlug: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const story = await getPublicStoryDoc(ctx, normalizeSlug(args.storySlug));
+    if (!story) {
+      return [];
+    }
+
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_story_status_created", (query) =>
+        query.eq("storyId", story._id as GenericId<"stories">),
+      )
+      .collect()) as Doc[];
+
+    return comments
+      .filter(
+        (comment) =>
+          stringField(comment, "status") === "visible" &&
+          stringField(comment, "targetType") === "story",
+      )
+      .sort(byCreatedDesc)
+      .map(commentFromDoc);
+  },
+});
+
+export const submitStoryComment = mutationGeneric({
+  args: {
+    storySlug: v.string(),
+    body: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const validation = validateCommentBody(args.body);
+    if (!validation.ok) {
+      throw new Error(`${commentErrorCode(validation.code)}: ${validation.message}`);
+    }
+
+    const story = await getPublicStoryDoc(ctx, normalizeSlug(args.storySlug));
+    if (!story) {
+      throw new Error("COMMENT_TARGET_NOT_FOUND: story was not found.");
+    }
+
+    const now = Date.now();
+    const id = await ctx.db.insert("comments", {
+      storyId: story._id as GenericId<"stories">,
+      targetType: "story",
+      body: validation.body,
+      status: "visible",
+      reviewed: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return {
+      id: String(id),
+      createdAt: new Date(now).toISOString(),
     };
   },
 });
@@ -210,12 +286,48 @@ async function buildArchive(ctx: QueryCtx) {
   };
 }
 
+async function getPublicStoryDoc(ctx: PublicCtx, slug: string) {
+  if (!slug) {
+    return null;
+  }
+  const story = (await ctx.db
+    .query("stories")
+    .withIndex("by_slug", (query) => query.eq("slug", slug))
+    .unique()) as Doc | null;
+  if (!story) {
+    return null;
+  }
+
+  const publishedChapters = (await ctx.db
+    .query("chapters")
+    .withIndex("by_story_status_order", (query) =>
+      query.eq("storyId", story._id as GenericId<"stories">),
+    )
+    .collect()) as Doc[];
+  const publicChapterCount = publishedChapters.filter(
+    (chapter) => stringField(chapter, "status") === "published",
+  ).length;
+
+  return readableStoryStatus(stringField(story, "status"), publicChapterCount)
+    ? story
+    : null;
+}
+
 function socialFromDoc(doc: Doc): SocialAccountDto {
   return {
     platform: stringField(doc, "platform"),
     label: stringField(doc, "label"),
     url: stringField(doc, "url"),
     handle: optionalStringField(doc, "handle"),
+  };
+}
+
+function commentFromDoc(doc: Doc): PublicCommentDto {
+  return {
+    id: String(doc._id),
+    body: stringField(doc, "body"),
+    createdAt: isoField(doc, "createdAt"),
+    editedAt: isoOptional(doc, "editedAt"),
   };
 }
 
@@ -325,6 +437,13 @@ function bySortOrder(first: Doc, second: Doc) {
   );
 }
 
+function byCreatedDesc(first: Doc, second: Doc) {
+  return (
+    (optionalNumberField(second, "createdAt") ?? second._creationTime) -
+    (optionalNumberField(first, "createdAt") ?? first._creationTime)
+  );
+}
+
 function blockText(doc: Doc) {
   const text = optionalStringField(doc, "text");
   if (text) {
@@ -402,4 +521,27 @@ function idString(doc: Doc, key: string) {
 function isoField(doc: Doc, key: string) {
   const value = doc[key];
   return typeof value === "number" ? new Date(value).toISOString() : "";
+}
+
+function isoOptional(doc: Doc, key: string) {
+  const value = isoField(doc, key);
+  return value || undefined;
+}
+
+function commentErrorCode(code: "empty" | "too_long" | "link") {
+  if (code === "empty") {
+    return "COMMENT_BODY_EMPTY";
+  }
+  if (code === "too_long") {
+    return "COMMENT_BODY_TOO_LONG";
+  }
+  return "COMMENT_LINK_FORBIDDEN";
+}
+
+function normalizeSlug(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }

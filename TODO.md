@@ -591,14 +591,14 @@ Add Convex-backed anonymous comments for published story hubs. A reader can post
 
 #### Acceptance criteria
 
-- [ ] Convex schema supports story-scoped comments with visible, reviewed, hidden, edited, and soft-deleted moderation state.
-- [ ] Public story hub queries load only visible story comments for the published story.
-- [ ] Story hub renders comments near the bottom of the page, after the story/chapter context.
-- [ ] Comment cards show exact created timestamp to the second and no display name or `Anonymous` label.
-- [ ] Story comment form accepts plain text only and does not require login.
-- [ ] New valid comments publish instantly and render without a page reload where practical.
-- [ ] Comment submissions containing links are rejected before storage.
-- [ ] Tests cover story comment submission, rendering, timestamp formatting, published-only boundaries, and link rejection.
+- [x] Convex schema supports story-scoped comments with visible, reviewed, hidden, edited, and soft-deleted moderation state.
+- [x] Public story hub queries load only visible story comments for the published story.
+- [x] Story hub renders comments near the bottom of the page, after the story/chapter context.
+- [x] Comment cards show exact created timestamp to the second and no display name or `Anonymous` label.
+- [x] Story comment form accepts plain text only and does not require login.
+- [x] New valid comments publish instantly and render without a page reload where practical.
+- [x] Comment submissions containing links are rejected before storage.
+- [x] Tests cover story comment submission, rendering, timestamp formatting, published-only boundaries, and link rejection.
 
 #### Implementation notes
 

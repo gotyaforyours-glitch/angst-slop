@@ -17,6 +17,11 @@ import {
   type Tag,
   type TagKind,
 } from "./sample-content";
+import {
+  publicCommentErrorMessage,
+  validateCommentBody,
+  type PublicComment,
+} from "./comments";
 import { countWords } from "./format";
 
 export type { Chapter, ChapterBlock, Series, StoryStatus, Tag, TagKind };
@@ -59,6 +64,8 @@ export type ReaderContent = {
   next?: Chapter;
 };
 
+export type { PublicComment };
+
 const getArchiveRef = makeFunctionReference<
   "query",
   Record<string, never>,
@@ -70,6 +77,18 @@ const getReaderRef = makeFunctionReference<
   { storySlug: string; chapterSlug: string },
   ReaderContent | null
 >("public:getReader");
+
+const getStoryCommentsRef = makeFunctionReference<
+  "query",
+  { storySlug: string },
+  PublicComment[]
+>("public:getStoryComments");
+
+const submitStoryCommentRef = makeFunctionReference<
+  "mutation",
+  { storySlug: string; body: string },
+  { id: string; createdAt: string }
+>("public:submitStoryComment");
 
 function configuredConvexUrl() {
   const value = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
@@ -214,8 +233,64 @@ export const getStoryHubContent = cache(async (storySlug: string) => {
       )
     : [];
 
-  return { story, siblings };
+  const comments = archive.source === "convex" ? await getStoryComments(storySlug) : [];
+
+  return { story, siblings, comments };
 });
+
+export const getStoryComments = cache(
+  async (storySlug: string): Promise<PublicComment[]> => {
+    const convex = createConvexClient();
+    if (!convex) {
+      return [];
+    }
+    return convex.query(getStoryCommentsRef, { storySlug });
+  },
+);
+
+export type SubmitStoryCommentResult =
+  | { ok: true; id: string; createdAt: string }
+  | { ok: false; message: string };
+
+export async function submitStoryComment(
+  storySlug: string,
+  body: string,
+): Promise<SubmitStoryCommentResult> {
+  const convex = createConvexClient();
+  if (!convex) {
+    const validation = validateCommentBody(body);
+    if (!validation.ok) {
+      return { ok: false, message: validation.message };
+    }
+    return {
+      ok: false,
+      message: "Comments are available once the live archive is connected.",
+    };
+  }
+
+  return submitStoryCommentWithClient(convex, storySlug, body);
+}
+
+export async function submitStoryCommentWithClient(
+  convex: Pick<ConvexHttpClient, "mutation">,
+  storySlug: string,
+  body: string,
+): Promise<SubmitStoryCommentResult> {
+  const validation = validateCommentBody(body);
+  if (!validation.ok) {
+    return { ok: false, message: validation.message };
+  }
+
+  try {
+    const comment = await convex.mutation(submitStoryCommentRef, {
+      storySlug,
+      body: validation.body,
+    });
+    return { ok: true, id: comment.id, createdAt: comment.createdAt };
+  } catch (error) {
+    return { ok: false, message: publicCommentErrorMessage(error) };
+  }
+}
 
 export const getReaderContent = cache(
   async (storySlug: string, chapterSlug: string): Promise<ReaderContent | null> => {

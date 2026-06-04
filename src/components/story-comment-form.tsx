@@ -1,0 +1,92 @@
+"use client";
+
+import { useActionState, useEffect, useId, useRef } from "react";
+import { useRouter } from "next/navigation";
+import {
+  submitStoryCommentAction,
+  type StoryCommentFormState,
+} from "@/lib/comment-actions";
+import { COMMENT_BODY_MAX_LENGTH } from "@/lib/comments";
+
+type StoryCommentFormProps = {
+  storySlug: string;
+};
+
+const initialStoryCommentFormState: StoryCommentFormState = {
+  status: "idle",
+};
+
+export function StoryCommentForm({ storySlug }: StoryCommentFormProps) {
+  const router = useRouter();
+  const [state, formAction, isPending] = useActionState(
+    submitStoryCommentAction.bind(null, storySlug),
+    initialStoryCommentFormState,
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const baseId = useId();
+  const fieldId = `${baseId}-body`;
+  const helpId = `${baseId}-help`;
+  const errorId = `${baseId}-error`;
+
+  const isError = state.status === "error";
+  const isSuccess = state.status === "success";
+
+  useEffect(() => {
+    if (state.status === "success") {
+      formRef.current?.reset();
+      textareaRef.current?.focus();
+      router.refresh();
+    }
+  }, [router, state]);
+
+  return (
+    <form ref={formRef} className="comment-form" action={formAction}>
+      <div className="comment-field">
+        <label className="comment-label" htmlFor={fieldId}>
+          Leave a comment
+        </label>
+        <textarea
+          id={fieldId}
+          ref={textareaRef}
+          name="body"
+          className={`comment-input${isError ? " is-error" : ""}`}
+          rows={4}
+          maxLength={COMMENT_BODY_MAX_LENGTH}
+          required
+          placeholder="Share a thought on this story."
+          aria-invalid={isError || undefined}
+          aria-describedby={isError ? `${helpId} ${errorId}` : helpId}
+          disabled={isPending}
+        />
+        <div className="comment-help-row">
+          <p id={helpId} className="comment-help">
+            No account or name needed. Plain text; links are not allowed.
+          </p>
+          <span className="comment-count" aria-hidden="true">
+            {COMMENT_BODY_MAX_LENGTH.toLocaleString("en-US")} max
+          </span>
+        </div>
+        {isError ? (
+          <p id={errorId} className="comment-error" role="alert">
+            {state.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="comment-form-foot">
+        <button
+          type="submit"
+          className="button button-primary"
+          disabled={isPending}
+        >
+          {isPending ? "Posting..." : "Post comment"}
+        </button>
+        <p className="comment-success" role="status" aria-live="polite">
+          {isSuccess ? state.message : ""}
+        </p>
+      </div>
+    </form>
+  );
+}

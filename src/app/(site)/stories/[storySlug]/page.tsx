@@ -6,6 +6,7 @@ import { CoverPlaceholder } from "@/components/cover-placeholder";
 import { StatusBadge, TagList } from "@/components/story-meta";
 import { ChapterList } from "@/components/chapter-list";
 import { StoryRow } from "@/components/story-card";
+import { StoryComments } from "@/components/story-comments";
 import { ArrowRight } from "@/components/icons";
 import {
   chapterWordCount,
@@ -55,7 +56,7 @@ export default async function StoryHubPage({ params }: Params) {
     notFound();
   }
 
-  const { story, siblings } = content;
+  const { story, siblings, comments } = content;
   const chapters = story.chapters;
   const first = getFirstPublishedChapter(story);
   const latest = getLatestPublishedChapter(story);
@@ -238,6 +239,8 @@ export default async function StoryHubPage({ params }: Params) {
           </div>
         </section>
       ) : null}
+
+      <StoryComments storySlug={story.slug} comments={comments} />
     </main>
   );
 }

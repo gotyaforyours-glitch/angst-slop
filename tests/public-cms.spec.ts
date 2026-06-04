@@ -32,6 +32,30 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
   await expect(page.locator(".reader-prose")).toBeVisible();
 });
 
+test("story comments render and reject links before submission", async ({ page }) => {
+  await page.goto("/");
+  const firstStory = page.locator(".story-list .story-title-link").first();
+  await expect(firstStory).toBeVisible();
+  const storyHref = await firstStory.getAttribute("href");
+  expect(storyHref).toContain("/stories/");
+
+  await page.goto(storyHref!);
+  const comments = page.locator(".story-comments");
+  await expect(
+    comments.getByRole("heading", { name: /^Comments$/ }),
+  ).toBeVisible();
+  await expect(comments.getByLabel("Leave a comment")).toBeVisible();
+  await expect(comments).not.toContainText(/Anonymous/i);
+
+  await comments
+    .getByLabel("Leave a comment")
+    .fill("visit https://example.com");
+  await comments.getByRole("button", { name: "Post comment" }).click();
+  await expect(comments.getByRole("alert")).toContainText(
+    "Comments cannot include links.",
+  );
+});
+
 test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.locator("body")).toContainText(

@@ -12,3 +12,6 @@
 - Local Clerk dev: do not run Clerk proxy over every public route. Keep `src/proxy.ts` scoped to admin/API Clerk surfaces and skip internal Clerk request-data re-entry, otherwise dev routes can loop on `dev-browser-missing`.
 - Env inspection: never include `.env*` in broad search globs. Query exact env names only and print status/shape, not values.
 - Convex env inspection: `npx convex env list` prints values. Do not use it for status checks; use exact env-name operations with redacted/status-only output.
+- Client forms using server actions: keep `useActionState` initial state in a client module; `use server` files should export async actions only, or initial render can treat exported values as server references.
+- Convex generic index builders: do not chain multiple `.eq()` calls unless the typed API proves it; generic `withIndex` ranges may only type the first equality, so filter remaining predicates after collection.
+- Playwright webServer already runs `npm run build`; do not run Playwright in parallel with a separate Next build or the `.next` build lock will fail.

@@ -39,6 +39,14 @@ const scheduledPublishStatus = v.union(
   v.literal("failed"),
 );
 
+const commentTargetType = v.union(v.literal("story"), v.literal("chapter"));
+
+const commentStatus = v.union(
+  v.literal("visible"),
+  v.literal("hidden"),
+  v.literal("deleted"),
+);
+
 const textMark = v.union(v.literal("bold"), v.literal("italic"));
 
 const richTextSpan = v.object({
@@ -192,6 +200,23 @@ export default defineSchema({
     .index("by_chapter", ["chapterId"])
     .index("by_story_status", ["storyId", "status"])
     .index("by_status_scheduled_for", ["status", "scheduledFor"]),
+
+  comments: defineTable({
+    storyId: v.id("stories"),
+    chapterId: v.optional(v.id("chapters")),
+    targetType: commentTargetType,
+    body: v.string(),
+    status: commentStatus,
+    reviewed: v.boolean(),
+    editedAt: v.optional(v.number()),
+    hiddenAt: v.optional(v.number()),
+    deletedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_story_status_created", ["storyId", "status", "createdAt"])
+    .index("by_chapter_status_created", ["chapterId", "status", "createdAt"])
+    .index("by_status_reviewed_created", ["status", "reviewed", "createdAt"]),
 
   socialAccounts: defineTable({
     authorId: v.id("users"),

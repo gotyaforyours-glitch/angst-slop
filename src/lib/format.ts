@@ -49,6 +49,20 @@ export function formatScheduledDateTime(
   }).format(new Date(iso));
 }
 
+export function formatExactTimestamp(iso: string, timeZone = "UTC"): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone,
+    timeZoneName: "short",
+  }).format(new Date(iso));
+}
+
 export function formatDateTimeLocalInput(
   iso: string,
   timezoneOffsetMinutes = new Date(iso).getTimezoneOffset(),

@@ -51,4 +51,22 @@ describe("query split contracts", () => {
     expect(publicReader).toContain('withIndex("by_chapter_order"');
     expect(publicReader).not.toContain('.query("chapterBlocks").collect()');
   });
+
+  it("keeps public story comments story-scoped and visible-only", () => {
+    const schemaSource = readProjectFile("convex/schema.ts");
+    const publicSource = readProjectFile("convex/public.ts");
+    const commentsQuery = section(
+      publicSource,
+      "export const getStoryComments",
+      "export const submitStoryComment",
+    );
+
+    expect(schemaSource).toContain("comments: defineTable");
+    expect(schemaSource).toContain('"by_story_status_created"');
+    expect(commentsQuery).toContain('"comments"');
+    expect(commentsQuery).toContain("getPublicStoryDoc");
+    expect(commentsQuery).toContain('stringField(comment, "status") === "visible"');
+    expect(commentsQuery).toContain('stringField(comment, "targetType") === "story"');
+    expect(publicSource).toContain("readableStoryStatus");
+  });
 });

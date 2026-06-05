@@ -39,7 +39,11 @@ const scheduledPublishStatus = v.union(
   v.literal("failed"),
 );
 
-const commentTargetType = v.union(v.literal("story"), v.literal("chapter"));
+const commentTargetType = v.union(
+  v.literal("series"),
+  v.literal("story"),
+  v.literal("chapter"),
+);
 
 const commentStatus = v.union(
   v.literal("visible"),
@@ -202,7 +206,8 @@ export default defineSchema({
     .index("by_status_scheduled_for", ["status", "scheduledFor"]),
 
   comments: defineTable({
-    storyId: v.id("stories"),
+    seriesId: v.optional(v.id("series")),
+    storyId: v.optional(v.id("stories")),
     chapterId: v.optional(v.id("chapters")),
     targetType: commentTargetType,
     body: v.string(),
@@ -215,6 +220,7 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   })
+    .index("by_series_status_created", ["seriesId", "status", "createdAt"])
     .index("by_story_status_created", ["storyId", "status", "createdAt"])
     .index("by_chapter_status_created", ["chapterId", "status", "createdAt"])
     .index("by_source_created", ["sourceHash", "createdAt"])

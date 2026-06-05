@@ -785,14 +785,9 @@ function CommentRow({
   const [status, setStatus] = useState<string | null>(null);
   const moderationDate =
     comment.deletedAt ?? comment.hiddenAt ?? comment.editedAt ?? comment.updatedAt;
-  const targetHref =
-    comment.targetType === "chapter" && comment.chapterSlug
-      ? `/admin/stories/${comment.storySlug}/chapters/${comment.chapterSlug}`
-      : `/admin/stories/${comment.storySlug}`;
-  const targetLabel =
-    comment.targetType === "chapter" && comment.chapterTitle
-      ? comment.chapterTitle
-      : comment.storyTitle;
+  const targetHref = commentTargetHref(comment);
+  const targetLabel = commentTargetLabel(comment);
+  const targetContext = commentTargetContext(comment);
 
   async function run(action: () => Promise<void>, success: string) {
     setStatus(null);
@@ -837,9 +832,7 @@ function CommentRow({
         <Link className="cms-c-titlelink" href={targetHref}>
           {targetLabel}
         </Link>
-        <div className="cms-c-sub">
-          {comment.targetType === "chapter" ? comment.storyTitle : "Story thread"}
-        </div>
+        <div className="cms-c-sub">{targetContext}</div>
       </div>
       <CmsStatus status={comment.status} cellLabel="Status" />
       <span className="cms-c-muted" data-cell="Created">
@@ -899,6 +892,39 @@ function CommentRow({
       </div>
     </div>
   );
+}
+
+function commentTargetHref(comment: CmsComment) {
+  if (comment.targetType === "chapter" && comment.storySlug && comment.chapterSlug) {
+    return `/admin/stories/${comment.storySlug}/chapters/${comment.chapterSlug}`;
+  }
+  if (comment.targetType === "series" && comment.seriesSlug) {
+    return `/admin/series/${comment.seriesSlug}`;
+  }
+  if (comment.storySlug) {
+    return `/admin/stories/${comment.storySlug}`;
+  }
+  return "/admin/comments";
+}
+
+function commentTargetLabel(comment: CmsComment) {
+  if (comment.targetType === "chapter") {
+    return comment.chapterTitle ?? "Missing chapter";
+  }
+  if (comment.targetType === "series") {
+    return comment.seriesTitle ?? "Missing series";
+  }
+  return comment.storyTitle ?? "Missing story";
+}
+
+function commentTargetContext(comment: CmsComment) {
+  if (comment.targetType === "chapter") {
+    return comment.storyTitle ?? "Chapter thread";
+  }
+  if (comment.targetType === "series") {
+    return "Series thread";
+  }
+  return "Story thread";
 }
 
 function ChaptersView({

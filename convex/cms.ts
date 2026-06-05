@@ -151,7 +151,7 @@ export const getDashboard = queryGeneric({
       tags: cmsTags,
       socialAccounts: socialDocs.sort(bySortOrder).map(socialDto),
       comments: commentDocs
-        .map((doc) => commentDto(doc, storiesById, chaptersById))
+        .map((doc) => commentDto(doc, seriesById, storiesById, chaptersById))
         .sort((first, second) =>
           new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
         ),
@@ -1247,21 +1247,31 @@ function socialDto(doc: Doc) {
 
 function commentDto(
   doc: Doc,
+  seriesById: Map<string, Doc>,
   storiesById: Map<string, Doc>,
   chaptersById: Map<string, Doc>,
 ) {
+  const seriesId = idString(doc, "seriesId");
   const storyId = idString(doc, "storyId");
   const chapterId = idString(doc, "chapterId");
+  const series = seriesId ? seriesById.get(seriesId) : undefined;
   const story = storiesById.get(storyId);
   const chapter = chapterId ? chaptersById.get(chapterId) : undefined;
-  const targetType = stringField(doc, "targetType") === "chapter" ? "chapter" : "story";
+  const rawTargetType = stringField(doc, "targetType");
+  const targetType =
+    rawTargetType === "series" || rawTargetType === "chapter"
+      ? rawTargetType
+      : "story";
 
   return {
     id: String(doc._id),
     targetType,
-    storyId,
-    storySlug: stringField(story, "slug"),
-    storyTitle: stringField(story, "title") || "Missing story",
+    seriesId: seriesId || undefined,
+    seriesSlug: series ? stringField(series, "slug") : undefined,
+    seriesTitle: series ? stringField(series, "title") : undefined,
+    storyId: storyId || undefined,
+    storySlug: story ? stringField(story, "slug") : undefined,
+    storyTitle: story ? stringField(story, "title") : undefined,
     chapterId: chapterId || undefined,
     chapterSlug: chapter ? stringField(chapter, "slug") : undefined,
     chapterTitle: chapter ? stringField(chapter, "title") : undefined,

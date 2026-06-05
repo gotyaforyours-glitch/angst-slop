@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { submitChapterComment, submitStoryComment } from "./content";
+import {
+  submitChapterComment,
+  submitSeriesComment,
+  submitStoryComment,
+} from "./content";
 import {
   COMMENT_HONEYPOT_FIELD,
   COMMENT_RENDERED_AT_FIELD,
@@ -30,6 +34,24 @@ export async function submitStoryCommentAction(
   }
 
   revalidatePath(`/stories/${storySlug}`);
+  return { status: "success", message: "Comment posted." };
+}
+
+export async function submitSeriesCommentAction(
+  seriesSlug: string,
+  _previous: StoryCommentFormState,
+  formData: FormData,
+): Promise<StoryCommentFormState> {
+  const bodyValue = formData.get("body");
+  const body = typeof bodyValue === "string" ? bodyValue : "";
+  const meta = await commentSubmissionMeta(formData);
+  const result = await submitSeriesComment(seriesSlug, body, meta);
+
+  if (!result.ok) {
+    return { status: "error", message: result.message, body };
+  }
+
+  revalidatePath(`/series/${seriesSlug}`);
   return { status: "success", message: "Comment posted." };
 }
 

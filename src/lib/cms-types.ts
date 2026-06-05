@@ -5,7 +5,7 @@ export type CmsStoryStatus = "draft" | "ongoing" | "completed" | "hidden" | "arc
 export type CmsChapterStatus = "draft" | "scheduled" | "published" | "hidden" | "archived";
 export type CmsTagKind = "genre" | "trope" | "warning";
 export type CmsCommentStatus = "visible" | "hidden" | "deleted";
-export type CmsCommentTargetType = "story" | "chapter";
+export type CmsCommentTargetType = "series" | "story" | "chapter";
 
 export type CmsSocialAccount = {
   id: string;
@@ -86,9 +86,12 @@ export type CmsStory = {
 export type CmsComment = {
   id: string;
   targetType: CmsCommentTargetType;
-  storyId: string;
-  storySlug: string;
-  storyTitle: string;
+  seriesId?: string;
+  seriesSlug?: string;
+  seriesTitle?: string;
+  storyId?: string;
+  storySlug?: string;
+  storyTitle?: string;
   chapterId?: string;
   chapterSlug?: string;
   chapterTitle?: string;

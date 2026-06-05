@@ -70,6 +70,32 @@ describe("query split contracts", () => {
     expect(publicSource).toContain("readableStoryStatus");
   });
 
+  it("keeps public series comments series-scoped and visible-only", () => {
+    const schemaSource = readProjectFile("convex/schema.ts");
+    const publicSource = readProjectFile("convex/public.ts");
+    const commentsQuery = section(
+      publicSource,
+      "export const getSeriesComments",
+      "export const submitSeriesComment",
+    );
+    const commentsMutation = section(
+      publicSource,
+      "export const submitSeriesComment",
+      "export const submitStoryComment",
+    );
+
+    expect(schemaSource).toContain('v.literal("series")');
+    expect(schemaSource).toContain("seriesId: v.optional(v.id(\"series\"))");
+    expect(schemaSource).toContain('"by_series_status_created"');
+    expect(commentsQuery).toContain('"comments"');
+    expect(commentsQuery).toContain("getPublicSeriesDoc");
+    expect(commentsQuery).toContain('stringField(comment, "status") === "visible"');
+    expect(commentsQuery).toContain('stringField(comment, "targetType") === "series"');
+    expect(commentsMutation).toContain("assertCommentTargetGuards");
+    expect(commentsMutation).toContain('targetType: "series"');
+    expect(commentsMutation).toContain("seriesId:");
+  });
+
   it("keeps public chapter comments chapter-scoped and outside prose progress", () => {
     const publicSource = readProjectFile("convex/public.ts");
     const readerPageSource = readProjectFile(
@@ -105,6 +131,8 @@ describe("query split contracts", () => {
     expect(workspaceSource).toContain('"needs-review": "Needs review"');
     expect(workspaceSource).toContain("COMMENT_FILTER_LABELS");
     expect(workspaceSource).toContain("comment.status === \"visible\" && !comment.reviewed");
+    expect(workspaceSource).toContain("commentTargetHref");
+    expect(workspaceSource).toContain('"Series thread"');
   });
 
   it("keeps every moderation action auditable and tied to public visibility", () => {

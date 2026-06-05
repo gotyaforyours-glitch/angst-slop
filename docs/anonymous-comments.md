@@ -4,9 +4,9 @@ Source: conversation on 2026-06-04
 
 ## Product Decision
 
-Public readers can comment on individual stories and individual chapters without
-signing in. Comments publish instantly, but the author can moderate, edit, hide,
-show, and delete them from `/admin`.
+Public readers can comment on series, individual stories, and individual
+chapters without signing in. Comments publish instantly, but the author can
+moderate, edit, hide, show, and delete them from `/admin`.
 
 This changes the earlier no-comments product constraint. The public archive stays
 account-free, has no reader profiles, and still has no ratings.
@@ -14,9 +14,10 @@ account-free, has no reader profiles, and still has no ratings.
 ## Public Experience
 
 - Story hubs have a story-scoped comment thread near the bottom of the page.
+- Series pages have a series-scoped comment thread near the bottom of the page.
 - Chapter readers have a chapter-scoped comment thread after chapter navigation,
   outside the prose region.
-- Story comments and chapter comments are separate threads.
+- Series comments, story comments, and chapter comments are separate threads.
 - Comment cards show the exact created timestamp to the second.
 - No reader name or `Anonymous` display name appears.
 - Comment input accepts plain text only.
@@ -28,7 +29,8 @@ account-free, has no reader profiles, and still has no ratings.
 
 ## Implementation Status
 
-As of 2026-06-04, story-scoped public comments are implemented on story hubs,
+As of 2026-06-05, series-scoped public comments are implemented on series
+pages, story-scoped public comments are implemented on story hubs,
 chapter-scoped public comments are implemented on chapter reader pages, and the
 protected `/admin/comments` moderation queue is implemented. Basic anonymous
 comment spam guardrails are implemented without CAPTCHA.
@@ -39,8 +41,8 @@ comment spam guardrails are implemented without CAPTCHA.
 - The CMS rail includes a `Comments` navigation item with an unreviewed count
   badge.
 - Filters: `Needs review`, `Visible`, `Hidden`, and `Deleted`.
-- Rows show comment excerpt, target story/chapter, status, created timestamp,
-  and updated/moderation timestamp when relevant.
+- Rows show comment excerpt, target series/story/chapter, status, created
+  timestamp, and updated/moderation timestamp when relevant.
 - `Reviewed` marks an unreviewed visible comment as checked. It does not change
   public visibility. It clears the comment from `Needs review`.
 - `Edit` lets the author revise comment text when a comment is salvageable but
@@ -60,7 +62,7 @@ comment spam guardrails are implemented without CAPTCHA.
 - Server actions hash the exact source headers before calling Convex; raw IP
   values are not stored.
 - Convex enforces per-source and per-target cooldowns using the source hash.
-- Duplicate comments on the same story or chapter are rejected.
+- Duplicate comments on the same series, story, or chapter are rejected.
 - Body length is capped at 2,000 characters.
 - Repeated-character and repeated-word spam patterns are rejected.
 - Control characters and suspicious invisible Unicode are stripped before

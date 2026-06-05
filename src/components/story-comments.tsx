@@ -1,10 +1,19 @@
 import type { ReactNode } from "react";
 import type { PublicComment } from "@/lib/comments";
 import { formatExactTimestamp } from "@/lib/format";
-import { ChapterCommentForm, StoryCommentForm } from "./story-comment-form";
+import {
+  ChapterCommentForm,
+  SeriesCommentForm,
+  StoryCommentForm,
+} from "./story-comment-form";
 
 type StoryCommentsProps = {
   storySlug: string;
+  comments: PublicComment[];
+};
+
+type SeriesCommentsProps = {
+  seriesSlug: string;
   comments: PublicComment[];
 };
 
@@ -24,6 +33,15 @@ export function StoryComments({ storySlug, comments }: StoryCommentsProps) {
     <CommentThread
       comments={comments}
       form={<StoryCommentForm storySlug={storySlug} />}
+    />
+  );
+}
+
+export function SeriesComments({ seriesSlug, comments }: SeriesCommentsProps) {
+  return (
+    <CommentThread
+      comments={comments}
+      form={<SeriesCommentForm seriesSlug={seriesSlug} />}
     />
   );
 }

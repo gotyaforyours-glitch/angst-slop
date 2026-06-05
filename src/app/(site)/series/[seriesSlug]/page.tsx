@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
+import { SeriesComments } from "@/components/story-comments";
 import { getSeriesContent } from "@/lib/content";
 import { missingPublicMetadata, publicMetadata } from "@/lib/metadata";
 
@@ -63,6 +64,8 @@ export default async function SeriesPage({ params }: Params) {
           Check back as it grows.
         </EmptyState>
       )}
+
+      <SeriesComments seriesSlug={series.slug} comments={series.comments} />
     </main>
   );
 }

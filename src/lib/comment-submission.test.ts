@@ -2,6 +2,7 @@ import type { ConvexHttpClient } from "convex/browser";
 import { describe, expect, it, vi } from "vitest";
 import {
   submitChapterCommentWithClient,
+  submitSeriesCommentWithClient,
   submitStoryCommentWithClient,
 } from "./content";
 
@@ -124,6 +125,33 @@ describe("story comment submission boundary", () => {
         storySlug: "all-the-rooms-stay-cold",
         chapterSlug: "the-kitchen-light",
         body: "This chapter hurt quietly.",
+      }),
+    );
+  });
+
+  it("posts normalized series comments to a separate series mutation", async () => {
+    const mutation = vi.fn(async () => ({
+      id: "series-comment-1",
+      createdAt: "2026-06-04T09:12:13.000Z",
+    }));
+    const client = { mutation } as unknown as Pick<ConvexHttpClient, "mutation">;
+
+    const result = await submitSeriesCommentWithClient(
+      client,
+      "weather-in-the-house",
+      "  This whole shelf aches.  ",
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      id: "series-comment-1",
+      createdAt: "2026-06-04T09:12:13.000Z",
+    });
+    expect(mutation).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        seriesSlug: "weather-in-the-house",
+        body: "This whole shelf aches.",
       }),
     );
   });

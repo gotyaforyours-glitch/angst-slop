@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { ChapterComments, StoryComments } from "./story-comments";
+import { ChapterComments, SeriesComments, StoryComments } from "./story-comments";
 
 vi.mock("./story-comment-form", () => ({
   ChapterCommentForm: ({
@@ -19,6 +19,8 @@ vi.mock("./story-comment-form", () => ({
     }),
   StoryCommentForm: ({ storySlug }: { storySlug: string }) =>
     createElement("form", { "data-story-slug": storySlug }),
+  SeriesCommentForm: ({ seriesSlug }: { seriesSlug: string }) =>
+    createElement("form", { "data-series-slug": seriesSlug }),
 }));
 
 function readProjectFile(path: string) {
@@ -83,6 +85,26 @@ describe("StoryComments", () => {
     expect(html).toContain('data-chapter-slug="the-kitchen-light"');
     expect(html).toContain("The kitchen light line stayed.");
     expect(html).toContain("4 Jun 2026, 10:12:13 UTC");
+    expect(html).not.toMatch(/Anonymous/i);
+  });
+
+  it("renders series comments as a separate target", () => {
+    const html = renderToStaticMarkup(
+      createElement(SeriesComments, {
+        seriesSlug: "weather-in-the-house",
+        comments: [
+          {
+            id: "series-comment-1",
+            body: "This collection hangs together.",
+            createdAt: "2026-06-04T11:12:13.000Z",
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain('data-series-slug="weather-in-the-house"');
+    expect(html).toContain("This collection hangs together.");
+    expect(html).toContain("4 Jun 2026, 11:12:13 UTC");
     expect(html).not.toMatch(/Anonymous/i);
   });
 });

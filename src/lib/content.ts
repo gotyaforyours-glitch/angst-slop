@@ -38,6 +38,10 @@ export type SeriesWithStories = Series & {
   stories: PublicStory[];
 };
 
+export type SeriesContent = SeriesWithStories & {
+  comments: PublicComment[];
+};
+
 export type TagWithCount = Tag & {
   storyCount: number;
 };
@@ -85,6 +89,24 @@ const getStoryCommentsRef = makeFunctionReference<
   { storySlug: string },
   PublicComment[]
 >("public:getStoryComments");
+
+const getSeriesCommentsRef = makeFunctionReference<
+  "query",
+  { seriesSlug: string },
+  PublicComment[]
+>("public:getSeriesComments");
+
+const submitSeriesCommentRef = makeFunctionReference<
+  "mutation",
+  {
+    seriesSlug: string;
+    body: string;
+    sourceHash?: string;
+    renderedAt?: number;
+    honeypot?: string;
+  },
+  { id: string; createdAt: string }
+>("public:submitSeriesComment");
 
 const submitStoryCommentRef = makeFunctionReference<
   "mutation",
@@ -245,7 +267,11 @@ export const getSeriesContent = cache(async (seriesSlug: string) => {
   if (!series) {
     return null;
   }
-  return withSeriesStories(archive, series);
+  const comments = archive.source === "convex" ? await getSeriesComments(seriesSlug) : [];
+  return {
+    ...withSeriesStories(archive, series),
+    comments,
+  } satisfies SeriesContent;
 });
 
 export const getStoryHubContent = cache(async (storySlug: string) => {
@@ -275,11 +301,65 @@ export const getStoryComments = cache(
   },
 );
 
+export const getSeriesComments = cache(
+  async (seriesSlug: string): Promise<PublicComment[]> => {
+    const convex = createConvexClient();
+    if (!convex) {
+      return [];
+    }
+    return convex.query(getSeriesCommentsRef, { seriesSlug });
+  },
+);
+
 export type SubmitCommentResult =
   | { ok: true; id: string; createdAt: string }
   | { ok: false; message: string };
 
 export type SubmitStoryCommentResult = SubmitCommentResult;
+
+export async function submitSeriesComment(
+  seriesSlug: string,
+  body: string,
+  meta: CommentSubmissionMeta = {},
+): Promise<SubmitCommentResult> {
+  const convex = createConvexClient();
+  if (!convex) {
+    const validation = validateCommentSubmission({ body, ...meta });
+    if (!validation.ok) {
+      return { ok: false, message: validation.message };
+    }
+    return {
+      ok: false,
+      message: "Comments are available once the live archive is connected.",
+    };
+  }
+
+  return submitSeriesCommentWithClient(convex, seriesSlug, body, meta);
+}
+
+export async function submitSeriesCommentWithClient(
+  convex: Pick<ConvexHttpClient, "mutation">,
+  seriesSlug: string,
+  body: string,
+  meta: CommentSubmissionMeta = {},
+): Promise<SubmitCommentResult> {
+  const validation = validateCommentSubmission({ body, ...meta });
+  if (!validation.ok) {
+    await reportRejectedCommentAttemptWithClient(convex, meta, validation.code);
+    return { ok: false, message: validation.message };
+  }
+
+  try {
+    const comment = await convex.mutation(submitSeriesCommentRef, {
+      seriesSlug,
+      body: validation.body,
+      ...commentSubmissionArgs(meta),
+    });
+    return { ok: true, id: comment.id, createdAt: comment.createdAt };
+  } catch (error) {
+    return { ok: false, message: publicCommentErrorMessage(error) };
+  }
+}
 
 export async function submitStoryComment(
   storySlug: string,

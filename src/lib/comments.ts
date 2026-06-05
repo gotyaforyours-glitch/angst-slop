@@ -206,7 +206,7 @@ export function publicCommentErrorMessage(error: unknown) {
     return commentValidationMessage("blocked");
   }
   if (message.includes("COMMENT_TARGET_NOT_FOUND")) {
-    return "This story is not available for comments.";
+    return "This thread is not available for comments.";
   }
   return "Comment could not be posted. Try again in a moment.";
 }

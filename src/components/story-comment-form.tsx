@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   submitChapterCommentAction,
+  submitSeriesCommentAction,
   submitStoryCommentAction,
   type StoryCommentFormState,
 } from "@/lib/comment-actions";
@@ -17,12 +18,17 @@ type StoryCommentFormProps = {
   storySlug: string;
 };
 
+type SeriesCommentFormProps = {
+  seriesSlug: string;
+};
+
 type ChapterCommentFormProps = {
   storySlug: string;
   chapterSlug: string;
 };
 
 type CommentFormProps =
+  | ({ targetType: "series" } & SeriesCommentFormProps)
   | ({ targetType: "story" } & StoryCommentFormProps)
   | ({ targetType: "chapter" } & ChapterCommentFormProps);
 
@@ -32,6 +38,10 @@ const initialStoryCommentFormState: StoryCommentFormState = {
 
 export function StoryCommentForm({ storySlug }: StoryCommentFormProps) {
   return <CommentForm targetType="story" storySlug={storySlug} />;
+}
+
+export function SeriesCommentForm({ seriesSlug }: SeriesCommentFormProps) {
+  return <CommentForm targetType="series" seriesSlug={seriesSlug} />;
 }
 
 export function ChapterCommentForm({
@@ -50,9 +60,21 @@ export function ChapterCommentForm({
 function CommentForm(props: CommentFormProps) {
   const router = useRouter();
   const action =
-    props.targetType === "story"
-      ? submitStoryCommentAction.bind(null, props.storySlug)
-      : submitChapterCommentAction.bind(null, props.storySlug, props.chapterSlug);
+    props.targetType === "series"
+      ? submitSeriesCommentAction.bind(null, props.seriesSlug)
+      : props.targetType === "story"
+        ? submitStoryCommentAction.bind(null, props.storySlug)
+        : submitChapterCommentAction.bind(
+            null,
+            props.storySlug,
+            props.chapterSlug,
+          );
+  const placeholder =
+    props.targetType === "series"
+      ? "Share a thought on this series."
+      : props.targetType === "chapter"
+        ? "Share a thought on this chapter."
+        : "Share a thought on this story.";
   const [state, formAction, isPending] = useActionState(
     action,
     initialStoryCommentFormState,
@@ -110,7 +132,7 @@ function CommentForm(props: CommentFormProps) {
           rows={4}
           maxLength={COMMENT_BODY_MAX_LENGTH}
           required
-          placeholder="Share a thought on this story."
+          placeholder={placeholder}
           aria-invalid={isError || undefined}
           aria-describedby={isError ? `${helpId} ${errorId}` : helpId}
           disabled={isPending}

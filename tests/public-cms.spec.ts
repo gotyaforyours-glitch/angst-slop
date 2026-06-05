@@ -99,6 +99,30 @@ test("chapter comments render after reader navigation", async ({ page }) => {
   );
 });
 
+test("series comments render and reject links before submission", async ({ page }) => {
+  await page.goto("/series");
+  const firstSeries = page.locator(".series-card a").first();
+  await expect(firstSeries).toBeVisible();
+  const seriesHref = await firstSeries.getAttribute("href");
+  expect(seriesHref).toContain("/series/");
+
+  await page.goto(seriesHref!);
+  const comments = page.locator(".story-comments");
+  await expect(
+    comments.getByRole("heading", { name: /^Comments$/ }),
+  ).toBeVisible();
+  await expect(comments.getByLabel("Leave a comment")).toBeVisible();
+  await expect(comments).not.toContainText(/Anonymous/i);
+
+  await comments
+    .getByLabel("Leave a comment")
+    .fill("series notes at example.com");
+  await comments.getByRole("button", { name: "Post comment" }).click();
+  await expect(comments.getByRole("alert")).toContainText(
+    "Comments cannot include links.",
+  );
+});
+
 test("Admin route is guarded by setup/auth boundary", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.locator("body")).toContainText(

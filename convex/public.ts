@@ -200,6 +200,89 @@ export const getStoryComments = queryGeneric({
   },
 });
 
+export const getSeriesComments = queryGeneric({
+  args: {
+    seriesSlug: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const series = await getPublicSeriesDoc(ctx, normalizeSlug(args.seriesSlug));
+    if (!series) {
+      return [];
+    }
+
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_series_status_created", (query) =>
+        query.eq("seriesId", series._id as GenericId<"series">),
+      )
+      .collect()) as Doc[];
+
+    return comments
+      .filter(
+        (comment) =>
+          stringField(comment, "status") === "visible" &&
+          stringField(comment, "targetType") === "series",
+      )
+      .sort(byCreatedDesc)
+      .map(commentFromDoc);
+  },
+});
+
+export const submitSeriesComment = mutationGeneric({
+  args: {
+    seriesSlug: v.string(),
+    ...commentSubmissionArgs,
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const sourceHash = normalizeSourceHash(args.sourceHash);
+    await assertCommentSourceOpen(ctx, sourceHash, now);
+    const validation = await validatePublicCommentSubmission(ctx, sourceHash, now, {
+      body: args.body,
+      honeypot: args.honeypot,
+      renderedAt: args.renderedAt,
+    });
+
+    const series = await getPublicSeriesDoc(ctx, normalizeSlug(args.seriesSlug));
+    if (!series) {
+      return await rejectComment(
+        ctx,
+        sourceHash,
+        now,
+        "COMMENT_TARGET_NOT_FOUND",
+        "series was not found.",
+      );
+    }
+
+    await assertCommentTargetGuards(
+      ctx,
+      sourceHash,
+      now,
+      {
+        seriesId: series._id as GenericId<"series">,
+        targetType: "series",
+      },
+      validation.body,
+    );
+
+    const id = await ctx.db.insert("comments", {
+      seriesId: series._id as GenericId<"series">,
+      targetType: "series",
+      body: validation.body,
+      sourceHash,
+      status: "visible",
+      reviewed: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return {
+      id: String(id),
+      createdAt: new Date(now).toISOString(),
+    };
+  },
+});
+
 export const submitStoryComment = mutationGeneric({
   args: {
     storySlug: v.string(),
@@ -329,11 +412,20 @@ export const reportRejectedCommentAttempt = mutationGeneric({
   },
 });
 
-type CommentTargetRef = {
-  storyId: GenericId<"stories">;
-  chapterId?: GenericId<"chapters">;
-  targetType: "story" | "chapter";
-};
+type CommentTargetRef =
+  | {
+      seriesId: GenericId<"series">;
+      targetType: "series";
+    }
+  | {
+      storyId: GenericId<"stories">;
+      targetType: "story";
+    }
+  | {
+      storyId: GenericId<"stories">;
+      chapterId: GenericId<"chapters">;
+      targetType: "chapter";
+    };
 
 const SOURCE_HASH_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const UNKNOWN_SOURCE_HASH =
@@ -502,16 +594,27 @@ async function commentsForSource(ctx: MutationCtx, sourceHash: string) {
 }
 
 async function commentsForTarget(ctx: MutationCtx, target: CommentTargetRef) {
-  const chapterId = target.chapterId;
-  if (target.targetType === "chapter" && chapterId) {
+  if (target.targetType === "chapter") {
     const comments = (await ctx.db
       .query("comments")
       .withIndex("by_chapter_status_created", (query) =>
-        query.eq("chapterId", chapterId),
+        query.eq("chapterId", target.chapterId),
       )
       .collect()) as Doc[];
     return comments.filter(
       (comment) => stringField(comment, "targetType") === "chapter",
+    );
+  }
+
+  if (target.targetType === "series") {
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_series_status_created", (query) =>
+        query.eq("seriesId", target.seriesId),
+      )
+      .collect()) as Doc[];
+    return comments.filter(
+      (comment) => stringField(comment, "targetType") === "series",
     );
   }
 
@@ -622,6 +725,20 @@ async function getPublicStoryDoc(ctx: PublicCtx, slug: string) {
   return readableStoryStatus(stringField(story, "status"), publicChapterCount)
     ? story
     : null;
+}
+
+async function getPublicSeriesDoc(ctx: PublicCtx, slug: string) {
+  if (!slug) {
+    return null;
+  }
+  const series = (await ctx.db
+    .query("series")
+    .withIndex("by_slug", (query) => query.eq("slug", slug))
+    .unique()) as Doc | null;
+  if (!series || stringField(series, "status") !== "published") {
+    return null;
+  }
+  return series;
 }
 
 async function getPublicChapterDocs(

@@ -10,7 +10,7 @@ import { isClerkRuntimeUsable } from "@/lib/cms-env";
 import { siteOrigin } from "@/lib/metadata";
 
 const displayFont = Cormorant_Garamond({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
@@ -18,14 +18,14 @@ const displayFont = Cormorant_Garamond({
 });
 
 const uiFont = Space_Grotesk({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
   display: "swap",
   variable: "--font-ui-loaded",
 });
 
 const monoFont = IBM_Plex_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500"],
   display: "swap",
   variable: "--font-mono-loaded",

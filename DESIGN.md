@@ -28,9 +28,9 @@ Surfaces use dark violet-black, old-paper rules, dried-rose accents, and subtle 
 
 Use typography as the main emotional device.
 
-- Display and reader: `Cormorant Garamond`, then the prior serif fallback stack.
-- UI: `Space Grotesk`, then the prior system sans fallback stack.
-- Metadata: `IBM Plex Mono`, then system mono.
+- Display and reader: `Cormorant Garamond` with the Vietnamese subset loaded, then the prior serif fallback stack.
+- UI: `Space Grotesk` with the Vietnamese subset loaded, then the prior system sans fallback stack.
+- Metadata: `IBM Plex Mono` with the Vietnamese subset loaded, then system mono.
 - Page and story titles should be large, serif, and literary.
 - Body UI remains readable at 15px to 16px.
 - Reader prose uses a narrow measure, about 20px to 24px responsive size, and generous line height.

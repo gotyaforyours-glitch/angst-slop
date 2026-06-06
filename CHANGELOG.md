@@ -6,6 +6,7 @@
 - Tightened the Haunted Letterbox public styling closer to the approved HTML mockup and loaded Vietnamese subsets for the serif, UI, and mono typefaces.
 - Fixed public font-variable placement so Haunted Letterbox display text reliably renders in the serif family instead of falling back to sans/default type.
 - Reduced Haunted Letterbox display typography scale so public pages keep the approved mood without oversized headings crowding the archive.
+- Restyled the generated Open Graph thumbnail to match the Haunted Letterbox public design.
 - Renamed the public brand/domain to `sorecandy` and revised the homepage masthead copy for its melancholic light novel direction.
 - Pointed default public metadata URLs and Vercel production site URL at `sorecandy.pattysunfish.cc`; Cloudflare DNS still needs the Vercel A record before the hostname resolves.
 - Matched the admin rail branding to the public `sorecandy` logo and widened the homepage masthead copy block.

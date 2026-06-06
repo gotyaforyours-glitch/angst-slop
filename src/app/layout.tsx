@@ -70,12 +70,11 @@ export default function RootLayout({
     children
   );
 
+  const fontVariables = `${uiFont.variable} ${displayFont.variable} ${monoFont.variable}`;
+
   return (
-    <html lang="en">
-      <body
-        className={`${uiFont.variable} ${displayFont.variable} ${monoFont.variable}`}
-        suppressHydrationWarning
-      >
+    <html lang="en" className={fontVariables}>
+      <body suppressHydrationWarning>
         {content}
       </body>
     </html>

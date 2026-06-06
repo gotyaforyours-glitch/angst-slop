@@ -41,13 +41,44 @@
   --focus: #f1dfc4;
 
   /* Type */
-  --font-ui: var(--font-ui-loaded), "Aptos", "SF Pro Text", "Helvetica Neue", ui-sans-serif,
-    system-ui, sans-serif;
-  --font-display: var(--font-display-loaded), "Iowan Old Style", "Palatino Linotype",
-    "Book Antiqua", Georgia, serif;
-  --font-reader: var(--font-display-loaded), "Iowan Old Style", "Palatino Linotype",
-    "Book Antiqua", Georgia, serif;
-  --font-mono: var(--font-mono-loaded), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui: var(
+    --font-ui-loaded,
+    "Space Grotesk",
+    "Aptos",
+    "SF Pro Text",
+    "Helvetica Neue",
+    ui-sans-serif,
+    system-ui,
+    sans-serif
+  );
+  --font-display: var(
+    --font-display-loaded,
+    "Cormorant Garamond",
+    "Noto Serif",
+    "Iowan Old Style",
+    "Palatino Linotype",
+    "Book Antiqua",
+    Georgia,
+    serif
+  );
+  --font-reader: var(
+    --font-display-loaded,
+    "Cormorant Garamond",
+    "Noto Serif",
+    "Iowan Old Style",
+    "Palatino Linotype",
+    "Book Antiqua",
+    Georgia,
+    serif
+  );
+  --font-mono: var(
+    --font-mono-loaded,
+    "IBM Plex Mono",
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace
+  );
 
   /* Spacing scale (4pt base) */
   --space-3xs: 4px;

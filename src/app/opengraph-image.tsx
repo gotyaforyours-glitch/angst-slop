@@ -7,29 +7,41 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function Image() {
+const displayFontData = fetch(
+  "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3umX5slCNuHLi8bLeY9MK7whWMhyjypVO7abI26QOD_s06GnM.ttf",
+).then((response) => {
+  if (!response.ok) {
+    throw new Error("Failed to load sorecandy Open Graph display font.");
+  }
+
+  return response.arrayBuffer();
+});
+
+export default async function Image() {
+  const displayFont = await displayFontData;
+
   return new ImageResponse(
     (
       <div
         style={{
           background:
-            "radial-gradient(circle at 12% 0%, rgba(111, 48, 73, 0.28), transparent 410px), radial-gradient(circle at 88% 8%, rgba(141, 111, 163, 0.22), transparent 380px), linear-gradient(145deg, #08070c, #0f0c16 46%, #09070d)",
+            "radial-gradient(circle at 10% 5%, rgba(111, 48, 73, 0.35), transparent 350px), radial-gradient(circle at 84% 2%, rgba(141, 111, 163, 0.22), transparent 360px), linear-gradient(145deg, #08070c, #120d19 48%, #09070d)",
           color: "#efe8ef",
           display: "flex",
           flexDirection: "column",
+          fontFamily: "CormorantOG",
           height: "100%",
-          justifyContent: "space-between",
-          padding: "54px 70px 58px",
+          padding: "46px 64px 52px",
           width: "100%",
         }}
       >
         <div
           style={{
             alignItems: "center",
-            borderBottom: "1px solid rgba(216, 199, 170, 0.22)",
+            borderBottom: "1px solid rgba(216, 199, 170, 0.24)",
             display: "flex",
             justifyContent: "space-between",
-            paddingBottom: 30,
+            paddingBottom: 24,
             width: "100%",
           }}
         >
@@ -43,21 +55,17 @@ export default function Image() {
             <div
               style={{
                 color: "#efe8ef",
-                fontFamily: "serif",
-                fontSize: 46,
-                fontWeight: 600,
-                letterSpacing: -1,
+                fontSize: 45,
+                fontWeight: 500,
               }}
             >
               sorecandy
             </div>
             <div
               style={{
-                color: "#746b79",
-                fontSize: 15,
-                fontWeight: 500,
-                letterSpacing: 4,
-                marginTop: 8,
+                color: "#8d8291",
+                fontSize: 19,
+                marginTop: 6,
                 textTransform: "uppercase",
               }}
             >
@@ -66,10 +74,15 @@ export default function Image() {
           </div>
           <div
             style={{
+              alignItems: "center",
+              border: "1px solid rgba(216, 199, 170, 0.28)",
+              borderRadius: 999,
               color: "#d8c7aa",
               display: "flex",
-              fontSize: 18,
-              letterSpacing: 5,
+              fontSize: 21,
+              height: 50,
+              justifyContent: "center",
+              padding: "0 24px",
               textTransform: "uppercase",
             }}
           >
@@ -82,7 +95,7 @@ export default function Image() {
             alignItems: "center",
             display: "flex",
             flex: 1,
-            gap: 64,
+            gap: 58,
             width: "100%",
           }}
         >
@@ -90,16 +103,16 @@ export default function Image() {
             style={{
               display: "flex",
               flexDirection: "column",
-              maxWidth: 665,
+              paddingTop: 18,
+              width: 650,
             }}
           >
             <div
               style={{
                 color: "#d8c7aa",
                 display: "flex",
-                fontSize: 18,
-                letterSpacing: 5,
-                marginBottom: 32,
+                fontSize: 24,
+                marginBottom: 22,
                 textTransform: "uppercase",
               }}
             >
@@ -109,11 +122,10 @@ export default function Image() {
               style={{
                 color: "#efe8ef",
                 display: "flex",
-                fontFamily: "serif",
-                fontSize: 98,
+                fontSize: 85,
                 fontWeight: 500,
-                letterSpacing: -4,
-                lineHeight: 0.9,
+                lineHeight: 0.92,
+                width: 640,
               }}
             >
               Stories for the ache that stayed.
@@ -122,11 +134,10 @@ export default function Image() {
               style={{
                 color: "#c7b5d8",
                 display: "flex",
-                fontFamily: "serif",
-                fontSize: 34,
-                lineHeight: 1.22,
-                marginTop: 28,
-                maxWidth: 590,
+                fontSize: 30,
+                lineHeight: 1.2,
+                marginTop: 24,
+                width: 620,
               }}
             >
               A home for melancholic light novels, unsent letters, fractured
@@ -134,116 +145,138 @@ export default function Image() {
             </div>
             <div
               style={{
-                alignItems: "center",
                 display: "flex",
-                gap: 10,
-                marginTop: 40,
+                gap: 12,
+                marginTop: 30,
               }}
             >
-              {["6 stories preserved", "11 letters published", "last ache archived"].map(
-                (item) => (
+              {[
+                ["6", "stories preserved"],
+                ["11", "letters published"],
+                ["30 May 2026", "last ache archived"],
+              ].map(([value, label]) => (
+                <div
+                  key={label}
+                  style={{
+                    borderTop: "1px solid rgba(216, 199, 170, 0.22)",
+                    display: "flex",
+                    flexDirection: "column",
+                    paddingTop: 12,
+                    width: 184,
+                  }}
+                >
                   <div
-                    key={item}
                     style={{
-                      borderTop: "1px solid rgba(216, 199, 170, 0.22)",
-                      color: "#aaa1af",
-                      display: "flex",
-                      fontSize: 18,
-                      paddingTop: 13,
-                      width: 170,
+                      color: "#efe8ef",
+                      fontSize: 34,
+                      lineHeight: 1,
                     }}
                   >
-                    {item}
+                    {value}
                   </div>
-                ),
-              )}
+                  <div
+                    style={{
+                      color: "#8d8291",
+                      fontSize: 18,
+                      marginTop: 6,
+                    }}
+                  >
+                    {label}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
           <div
             style={{
-              background:
-                "linear-gradient(155deg, rgba(216,199,170,.12), rgba(216,199,170,.035) 34%, rgba(141,111,163,.06)), rgba(15, 12, 22, 0.76)",
-              border: "1px solid rgba(216, 199, 170, 0.34)",
+              border: "1px solid rgba(216, 199, 170, 0.36)",
               borderRadius: 28,
               display: "flex",
-              flexDirection: "column",
-              height: 388,
-              justifyContent: "space-between",
-              padding: 34,
-              position: "relative",
-              width: 356,
+              height: 374,
+              padding: 22,
+              width: 338,
             }}
           >
             <div
               style={{
-                bottom: 18,
-                border: "1px solid rgba(216, 199, 170, 0.13)",
-                borderRadius: 18,
-                display: "flex",
-                left: 18,
-                position: "absolute",
-                right: 18,
-                top: 18,
-              }}
-            />
-            <div
-              style={{
-                alignItems: "center",
-                alignSelf: "flex-end",
-                background: "#6f3049",
-                borderRadius: "50%",
-                color: "#d8c7aa",
-                display: "flex",
-                fontFamily: "serif",
-                fontSize: 44,
-                height: 82,
-                justifyContent: "center",
-                width: 82,
-              }}
-            >
-              *
-            </div>
-            <div
-              style={{
+                background:
+                  "linear-gradient(155deg, rgba(216,199,170,.12), rgba(216,199,170,.04) 42%, rgba(111,48,73,.08)), rgba(15, 12, 22, 0.78)",
+                border: "1px solid rgba(216, 199, 170, 0.16)",
+                borderRadius: 20,
                 display: "flex",
                 flexDirection: "column",
-                position: "relative",
-                zIndex: 1,
+                height: "100%",
+                justifyContent: "space-between",
+                padding: "24px 24px 28px",
+                width: "100%",
               }}
             >
               <div
                 style={{
-                  color: "#efe8ef",
+                  alignItems: "center",
+                  alignSelf: "flex-end",
+                  background: "#6f3049",
+                  borderRadius: "50%",
+                  color: "#d8c7aa",
                   display: "flex",
-                  fontFamily: "serif",
-                  fontSize: 54,
-                  letterSpacing: -2,
-                  lineHeight: 0.94,
+                  fontSize: 44,
+                  height: 76,
+                  justifyContent: "center",
+                  lineHeight: 1,
+                  width: 76,
                 }}
               >
-                flowers
-                <br />
-                for a ghost
+                *
               </div>
               <div
                 style={{
-                  color: "#aaa1af",
                   display: "flex",
-                  fontSize: 20,
-                  lineHeight: 1.45,
-                  marginTop: 20,
-                  maxWidth: 250,
+                  flexDirection: "column",
                 }}
               >
-                Handwritten letters throughout the years that were never sent,
-                yet the ink keeps on spilling.
+                <div
+                  style={{
+                    color: "#efe8ef",
+                    display: "flex",
+                    flexDirection: "column",
+                    fontSize: 48,
+                    lineHeight: 0.92,
+                    width: 250,
+                  }}
+                >
+                  <div style={{ display: "flex" }}>flowers</div>
+                  <div style={{ display: "flex" }}>for a ghost</div>
+                </div>
+                <div
+                  style={{
+                    color: "#aaa1af",
+                    display: "flex",
+                    fontSize: 22,
+                    lineHeight: 1.24,
+                    marginTop: 18,
+                    width: 242,
+                  }}
+                >
+                  Handwritten letters throughout the years that were never
+                  sent, yet the ink keeps on spilling.
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        {
+          data: displayFont,
+          name: "CormorantOG",
+          style: "normal",
+          weight: 500,
+        },
+      ],
+    },
   );
 }

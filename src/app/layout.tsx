@@ -1,8 +1,35 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import {
+  Cormorant_Garamond,
+  IBM_Plex_Mono,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 import { isClerkRuntimeUsable } from "@/lib/cms-env";
 import { siteOrigin } from "@/lib/metadata";
+
+const displayFont = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-display-loaded",
+});
+
+const uiFont = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-ui-loaded",
+});
+
+const monoFont = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-mono-loaded",
+});
 
 const clerkLocalization = {
   signIn: {
@@ -45,7 +72,12 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body suppressHydrationWarning>{content}</body>
+      <body
+        className={`${uiFont.variable} ${displayFont.variable} ${monoFont.variable}`}
+        suppressHydrationWarning
+      >
+        {content}
+      </body>
     </html>
   );
 }

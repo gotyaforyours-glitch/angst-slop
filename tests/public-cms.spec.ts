@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("public homepage, story hub, and reader load", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: /sorecandy Literary archive/i }),
+    page.getByRole("link", { name: /sorecandy salt air \/ old wounds/i }),
   ).toBeVisible();
   const loginButton = page.getByRole("button", { name: /^Login$/i });
   if ((await loginButton.count()) > 0) {

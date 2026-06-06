@@ -19,3 +19,4 @@
 - Public comment validation order: keep honeypot first, then body/link/spam validation, then timing/cooldown checks; do not let `too_fast` mask link/body errors.
 - Client form render purity: do not call `Date.now()` during render for hidden metadata; set DOM-only timestamp fields from an effect/ref or React compiler lint will fail.
 - Subagent review: if the loaded tool surface exposes `spawn_agent`/`close_agent` but no `wait_agent`, do not spawn a waiter agent. Close extras and finish review locally.
+- Public responsive CSS: keep base public layout rules before their media overrides, or repeat the media overrides after any late base rule; a late `.browse-grid` base rule forced four tiny mobile cards during the Haunted Letterbox redesign.

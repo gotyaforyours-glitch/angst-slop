@@ -28,7 +28,7 @@ export function SiteShell({
             <FoldedMark className="brand-mark" />
             <span className="brand-text">
               <span className="brand-name">sorecandy</span>
-              <span className="brand-tag">Literary archive</span>
+              <span className="brand-tag">salt air / old wounds</span>
             </span>
           </Link>
           <div className="site-header-actions">

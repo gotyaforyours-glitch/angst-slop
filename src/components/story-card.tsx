@@ -2,8 +2,12 @@ import Link from "next/link";
 import { CoverPlaceholder } from "./cover-placeholder";
 import { StatusBadge, TagList } from "./story-meta";
 import { ArrowRight } from "./icons";
-import { getFirstPublishedChapter, type PublicStory } from "@/lib/content";
-import { formatDate } from "@/lib/format";
+import {
+  chapterWordCount,
+  getFirstPublishedChapter,
+  type PublicStory,
+} from "@/lib/content";
+import { formatDate, formatWordCount } from "@/lib/format";
 
 /** Catalogue row: small folded-page cover, title, meta, synopsis, tags. */
 export function StoryRow({ story }: { story: PublicStory }) {
@@ -61,44 +65,68 @@ export function StoryRow({ story }: { story: PublicStory }) {
   );
 }
 
-/** Featured panel: larger presence with cover and a direct reading link. */
+/** Featured panel: larger archive object with tags, actions, and chapter ledger. */
 export function FeaturedCard({ story }: { story: PublicStory }) {
   const first = getFirstPublishedChapter(story);
   const href = `/stories/${story.slug}`;
 
   return (
     <article className="featured-card">
-      <Link
-        className="featured-card-cover"
-        href={href}
-        aria-hidden="true"
-        tabIndex={-1}
-      >
-        <CoverPlaceholder
-          title={story.title}
-          seed={story.slug}
-          coverUrl={story.coverUrl}
-        />
-      </Link>
       <div className="featured-card-body">
-        <StatusBadge status={story.status} />
-        <h3 className="card-heading">
-          <Link className="story-title-link" href={href}>
-            {story.title}
-          </Link>
-        </h3>
-        <p className="story-synopsis">{story.synopsis}</p>
         <TagList tags={[...story.tags, ...story.warnings]} />
-        {first ? (
-          <Link
-            className="text-link"
-            href={`/stories/${story.slug}/chapters/${first.slug}`}
-          >
-            Start reading
-            <ArrowRight className="text-link-arrow" />
+        <h3 className="featured-title">
+          <Link href={href}>{story.title}</Link>
+        </h3>
+        <p className="featured-copy">{story.synopsis}</p>
+        <div className="featured-meta">
+          <StatusBadge status={story.status} />
+          <span>{formatDate(story.updatedAt)}</span>
+          <span>
+            {story.chapters.length}{" "}
+            {story.chapters.length === 1 ? "chapter" : "chapters"}
+          </span>
+        </div>
+        <div className="button-row">
+          {first ? (
+            <Link
+              className="button button-primary"
+              href={`/stories/${story.slug}/chapters/${first.slug}`}
+            >
+              Start reading
+              <ArrowRight />
+            </Link>
+          ) : null}
+          <Link className="button" href={href}>
+            View chapters
           </Link>
-        ) : null}
+        </div>
       </div>
+      <aside className="featured-chapters" aria-label={`${story.title} chapters`}>
+        <p className="page-eyebrow">chapters</p>
+        <div className="chapter-list is-featured">
+          {story.chapters.map((chapter, index) => {
+            const words = chapterWordCount(chapter);
+            return (
+              <Link
+                className="chapter-link"
+                href={`/stories/${story.slug}/chapters/${chapter.slug}`}
+                key={chapter.slug}
+              >
+                <span className="chapter-num">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="chapter-name">{chapter.title}</span>
+                <span className="chapter-meta">
+                  <span>{formatWordCount(words)}</span>
+                  {chapter.publishedAt ? (
+                    <span>{formatDate(chapter.publishedAt)}</span>
+                  ) : null}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </aside>
     </article>
   );
 }

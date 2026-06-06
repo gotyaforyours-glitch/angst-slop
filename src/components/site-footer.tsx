@@ -20,8 +20,8 @@ export function SiteFooter({
         <div className="footer-block">
           <span className="footer-name">sorecandy</span>
           <p className="footer-note">
-            Melancholic light novels, fractured romance, salt air, old wounds,
-            and sweetness sharp enough to hurt.
+            A haunted letterbox for melancholic light novels, unsent letters,
+            fractured romance, salt air, and sweetness sharp enough to hurt.
           </p>
         </div>
         <nav className="footer-nav" aria-label="Archive sections">

@@ -31,9 +31,9 @@ Use typography as the main emotional device.
 - Display and reader: `Cormorant Garamond` with the Vietnamese subset loaded, then the prior serif fallback stack.
 - UI: `Space Grotesk` with the Vietnamese subset loaded, then the prior system sans fallback stack.
 - Metadata: `IBM Plex Mono` with the Vietnamese subset loaded, then system mono.
-- Page and story titles should be large, serif, and literary.
+- Page and story titles should be serif and literary, but not oversized enough to crowd browsing.
 - Body UI remains readable at 15px to 16px.
-- Reader prose uses a narrow measure, about 20px to 24px responsive size, and generous line height.
+- Reader prose uses a narrow measure, about 18.5px to 22px responsive size, and generous line height.
 - Metadata labels may use small uppercase mono when they act like archive labels.
 
 ## Layout

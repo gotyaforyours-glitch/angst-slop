@@ -5,12 +5,10 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: /sorecandy salt air \/ old wounds/i }),
   ).toBeVisible();
-  const loginButton = page.getByRole("button", { name: /^Login$/i });
-  if ((await loginButton.count()) > 0) {
-    await expect(loginButton).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Sign in$/i })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Sign up$/i })).toHaveCount(0);
-  }
+  await expect(page.getByRole("link", { name: /^Login$/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Login$/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Sign in$/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Sign up$/i })).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: /Stories for the ache that stayed/i }),
   ).toBeVisible();
@@ -30,6 +28,30 @@ test("public homepage, story hub, and reader load", async ({ page }) => {
   await page.goto(chapterHref!);
   await expect(page.locator("h1")).toContainText(chapterTitle);
   await expect(page.locator(".reader-prose")).toBeVisible();
+});
+
+test("public routes do not initialize Clerk browser auth", async ({ page }) => {
+  const clerkRequests: string[] = [];
+  const clerkMessages: string[] = [];
+
+  page.on("request", (request) => {
+    if (request.url().includes("clerk.")) {
+      clerkRequests.push(request.url());
+    }
+  });
+  page.on("console", (message) => {
+    if (message.text().includes("Clerk")) {
+      clerkMessages.push(message.text());
+    }
+  });
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Stories for the ache that stayed/i }),
+  ).toBeVisible();
+
+  expect(clerkRequests).toEqual([]);
+  expect(clerkMessages).toEqual([]);
 });
 
 test("story comments render and reject links before submission", async ({ page }) => {

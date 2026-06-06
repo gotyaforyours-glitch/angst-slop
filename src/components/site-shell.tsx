@@ -3,7 +3,6 @@ import { AuthNav } from "@/components/auth-nav";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FoldedMark } from "@/components/icons";
-import { isClerkRuntimeUsable } from "@/lib/cms-env";
 import type { PublicSocialAccount } from "@/lib/content";
 
 /**
@@ -33,9 +32,7 @@ export function SiteShell({
           </Link>
           <div className="site-header-actions">
             <SiteNav />
-            {showAuth ? (
-              <AuthNav clerkRuntimeUsable={isClerkRuntimeUsable()} />
-            ) : null}
+            {showAuth ? <AuthNav /> : null}
           </div>
         </div>
       </header>

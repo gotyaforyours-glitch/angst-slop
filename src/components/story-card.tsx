@@ -59,21 +59,41 @@ export function StoryRow({ story }: { story: PublicStory }) {
           </span>
         </div>
         <p className="story-synopsis">{story.synopsis}</p>
-        <TagList tags={[...story.tags, ...story.warnings]} />
+        <TagList
+          tags={[...story.tags, ...story.warnings]}
+          limit={6}
+          moreHref={href}
+        />
       </div>
     </article>
   );
 }
 
 /** Featured panel: larger archive object with tags, actions, and chapter ledger. */
-export function FeaturedCard({ story }: { story: PublicStory }) {
+export function FeaturedCard({
+  story,
+  index = 0,
+}: {
+  story: PublicStory;
+  index?: number;
+}) {
   const first = getFirstPublishedChapter(story);
   const href = `/stories/${story.slug}`;
 
   return (
     <article className="featured-card">
+      <div className="folder-tab" aria-hidden="true">
+        <span className="folder-tab-num">
+          {String(index + 1).padStart(3, "0")}
+        </span>
+        <span className="folder-tab-name">{story.title}</span>
+      </div>
       <div className="featured-card-body">
-        <TagList tags={[...story.tags, ...story.warnings]} />
+        <TagList
+          tags={[...story.tags, ...story.warnings]}
+          limit={6}
+          moreHref={href}
+        />
         <h3 className="featured-title">
           <Link href={href}>{story.title}</Link>
         </h3>

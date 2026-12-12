@@ -198,9 +198,10 @@ export default async function StoryHubPage({ params }: Params) {
 
         <aside className="hub-chapters" aria-labelledby="chapters-heading">
           <div className="chapters-panel">
+            <div className="toc-ornament" aria-hidden="true" />
             <div className="section-head">
               <h2 className="section-title" id="chapters-heading">
-                Chapters
+                Table of Contents
               </h2>
               <span className="section-aside">{chapters.length}</span>
             </div>

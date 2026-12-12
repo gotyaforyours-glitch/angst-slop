@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import {
-  Cormorant_Garamond,
-  IBM_Plex_Mono,
+  Courier_Prime,
+  EB_Garamond,
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
+import "./paper-book.css";
 import { siteOrigin } from "@/lib/metadata";
 
-const displayFont = Cormorant_Garamond({
+const displayFont = EB_Garamond({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
@@ -22,9 +23,9 @@ const uiFont = Space_Grotesk({
   variable: "--font-ui-loaded",
 });
 
-const monoFont = IBM_Plex_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500"],
+const monoFont = Courier_Prime({
+  subsets: ["latin"],
+  weight: ["400", "700"],
   display: "swap",
   variable: "--font-mono-loaded",
 });

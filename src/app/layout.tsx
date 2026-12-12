@@ -3,6 +3,7 @@ import {
   Courier_Prime,
   EB_Garamond,
   Space_Grotesk,
+  Special_Elite,
 } from "next/font/google";
 import "./globals.css";
 import "./paper-book.css";
@@ -30,6 +31,14 @@ const monoFont = Courier_Prime({
   variable: "--font-mono-loaded",
 });
 
+// Inked old-typewriter face for titles and headings (public theme).
+const headFont = Special_Elite({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-head-loaded",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
@@ -46,7 +55,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const fontVariables = `${uiFont.variable} ${displayFont.variable} ${monoFont.variable}`;
+  const fontVariables = `${uiFont.variable} ${displayFont.variable} ${monoFont.variable} ${headFont.variable}`;
 
   return (
     <html lang="en" className={fontVariables}>

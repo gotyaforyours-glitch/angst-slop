@@ -16,7 +16,7 @@ export function SiteNav() {
 
   return (
     <nav className="primary-nav" aria-label="Browse the archive">
-      {navItems.map((item) => {
+      {navItems.map((item, index) => {
         const active =
           item.href === "/"
             ? pathname === "/"
@@ -28,7 +28,10 @@ export function SiteNav() {
             className={`nav-link${active ? " is-active" : ""}`}
             aria-current={active ? "page" : undefined}
           >
-            {item.label}
+            <span className="nav-num" aria-hidden="true">
+              {String(index + 1).padStart(3, "0")}
+            </span>
+            <span className="nav-label">{item.label}</span>
           </Link>
         );
       })}

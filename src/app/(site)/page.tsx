@@ -168,8 +168,11 @@ export default async function HomePage() {
         </div>
         {startingStory ? (
           <aside className="letter-object" aria-label="Featured archive object">
-            <span className="letter-seal" aria-hidden="true">
-              *
+            <span className="letter-stamp" aria-hidden="true">
+              <span>archived</span>
+              <span className="letter-stamp-date">
+                {lastUpdated ? formatDate(lastUpdated) : "still warm"}
+              </span>
             </span>
             <h2>{startingStory.title}</h2>
             <p>{startingStory.synopsis}</p>
@@ -200,8 +203,8 @@ export default async function HomePage() {
               </span>
             </div>
             <div className="featured-grid">
-              {featured.map((story) => (
-                <FeaturedCard key={story.slug} story={story} />
+              {featured.map((story, index) => (
+                <FeaturedCard key={story.slug} story={story} index={index} />
               ))}
             </div>
           </section>
@@ -223,8 +226,11 @@ export default async function HomePage() {
             <span className="section-aside">Status, tags, and series</span>
           </div>
           <div className="browse-grid">
-            {browseCards.map((card) => (
+            {browseCards.map((card, index) => (
               <Link className="browse-card" href={card.href} key={card.href}>
+                <span className="browse-tab" aria-hidden="true">
+                  {String(index + 1).padStart(3, "0")}
+                </span>
                 <span className="tag">{card.label}</span>
                 <strong>{card.title}</strong>
                 <p>{card.copy}</p>

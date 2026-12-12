@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
-  { href: "/", label: "Latest" },
-  { href: "/tags", label: "Tags" },
-  { href: "/ongoing", label: "Ongoing" },
-  { href: "/completed", label: "Completed" },
-  { href: "/series", label: "Series" },
+  { href: "/", label: "Latest", short: "new" },
+  { href: "/tags", label: "Tags", short: "tags" },
+  { href: "/ongoing", label: "Ongoing", short: "open" },
+  { href: "/completed", label: "Completed", short: "done" },
+  { href: "/series", label: "Series", short: "series" },
 ];
 
 export function SiteNav() {
@@ -32,6 +32,9 @@ export function SiteNav() {
               {String(index + 1).padStart(3, "0")}
             </span>
             <span className="nav-label">{item.label}</span>
+            <span className="nav-label-short" aria-hidden="true">
+              {item.short}
+            </span>
           </Link>
         );
       })}

@@ -59,7 +59,11 @@ export function StoryRow({ story }: { story: PublicStory }) {
           </span>
         </div>
         <p className="story-synopsis">{story.synopsis}</p>
-        <TagList tags={[...story.tags, ...story.warnings]} />
+        <TagList
+          tags={[...story.tags, ...story.warnings]}
+          limit={6}
+          moreHref={href}
+        />
       </div>
     </article>
   );
@@ -85,7 +89,11 @@ export function FeaturedCard({
         <span className="folder-tab-name">{story.title}</span>
       </div>
       <div className="featured-card-body">
-        <TagList tags={[...story.tags, ...story.warnings]} />
+        <TagList
+          tags={[...story.tags, ...story.warnings]}
+          limit={6}
+          moreHref={href}
+        />
         <h3 className="featured-title">
           <Link href={href}>{story.title}</Link>
         </h3>

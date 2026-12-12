@@ -1,0 +1,607 @@
+/* =========================================================================
+   sorecandy — "Paper Book" public theme
+   A preserved printed book: cream stock, iron-gall ink, wide margins,
+   centred chapter openings, drop caps, roman-numeral contents, typewriter
+   archive labels, and one muted rose for blood-warm accents.
+
+   Scoped to .site-shell so the author CMS keeps its own dark workspace.
+   This layer only re-tones colour, type, and ornament; it deliberately does
+   not change grid/flex layout, so responsive media rules in globals.css keep
+   working (see AGENTS.md: late base rules can override media queries).
+   ========================================================================= */
+
+html:has(.site-shell) {
+  color-scheme: light;
+  background: #f3ecdf;
+}
+
+body:has(.site-shell) {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(255, 252, 244, 0.9), transparent 42rem),
+    #f3ecdf;
+  background-attachment: fixed;
+  color: #2b2420;
+}
+
+/* Paper grain instead of the dark grid. */
+body:has(.site-shell)::before {
+  opacity: 0;
+}
+
+body:has(.site-shell)::after {
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+}
+
+.site-shell {
+  /* Ink & paper palette, mapped onto the existing token names */
+  --void: #f3ecdf;
+  --night: #efe6d6;
+  --bruise: #e6dac6;
+  --plum: #dccdb5;
+  --violet: #7d5a63;
+  --lavender: #4f423c;
+  --bone: #2b2420;
+  --smoke: #5e524a;
+  --ash: #8a7b6e;
+  --paper: #8c3f4a;
+  --rose: #a5606f;
+  --berry: #7a2f3d;
+  --line: rgba(43, 36, 32, 0.14);
+  --line-strong: rgba(43, 36, 32, 0.3);
+
+  --bg: var(--void);
+  --bg-soft: #efe6d6;
+  --surface: rgba(255, 252, 245, 0.55);
+  --surface-raised: rgba(255, 252, 245, 0.8);
+  --surface-reader: #f6f0e4;
+  --text: var(--bone);
+  --text-soft: var(--lavender);
+  --text-muted: var(--smoke);
+  --warning: #8c3f4a;
+  --focus: #7a2f3d;
+
+  --font-ui: var(--font-display);
+  --font-reader: var(--font-display);
+  --font-type: var(--font-mono);
+
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-lg: 3px;
+
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--font-display);
+}
+
+.site-shell button,
+.site-shell select,
+.site-shell textarea,
+.site-shell input {
+  font-family: var(--font-display);
+}
+
+.site-shell ::selection {
+  background: rgba(165, 96, 111, 0.22);
+  color: var(--bone);
+}
+
+/* ---- Header: a book's running head ------------------------------------ */
+
+.site-shell .site-header {
+  background: rgba(243, 236, 223, 0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.site-shell .brand-name {
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+}
+
+.site-shell .brand-tag {
+  font-family: var(--font-type);
+  letter-spacing: 0.22em;
+  color: var(--ash);
+}
+
+.site-shell .nav-link {
+  font-family: var(--font-display);
+  font-variant: small-caps;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--smoke);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.site-shell .nav-link:hover,
+.site-shell .nav-link.is-active {
+  color: var(--berry);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 currentColor;
+}
+
+.site-shell .auth-action.is-primary {
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+
+/* ---- Type system ------------------------------------------------------- */
+
+.site-shell .page-eyebrow,
+.site-shell .section-aside,
+.site-shell .meta-line,
+.site-shell .chapter-meta,
+.site-shell .reader-chapter-meta,
+.site-shell .hub-field-label,
+.site-shell .browse-count,
+.site-shell .masthead-stat dt {
+  font-family: var(--font-type);
+  letter-spacing: 0.08em;
+  color: var(--ash);
+}
+
+.site-shell .page-eyebrow {
+  color: var(--paper);
+}
+
+.site-shell h1,
+.site-shell h2,
+.site-shell h3 {
+  color: var(--bone);
+}
+
+.site-shell .masthead-title,
+.site-shell .hub-title,
+.site-shell .section-title,
+.site-shell .featured-title,
+.site-shell .card-heading {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.site-shell .masthead-title em,
+.site-shell .hub-title em {
+  color: var(--paper);
+}
+
+/* Section heads get a printer's rule with a centred fleuron. */
+.site-shell .section-head {
+  border-bottom: 0;
+  position: relative;
+}
+
+/* ---- Buttons: letterpress, not app chrome ------------------------------ */
+
+.site-shell .button {
+  border-radius: 0;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-variant: small-caps;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  box-shadow: none;
+}
+
+.site-shell .button:hover {
+  border-color: var(--bone);
+  background: rgba(43, 36, 32, 0.04);
+}
+
+.site-shell .button-primary {
+  background: var(--bone);
+  border-color: var(--bone);
+  color: #f6f0e4;
+}
+
+.site-shell .button-primary:hover {
+  background: var(--berry);
+  border-color: var(--berry);
+  color: #f6f0e4;
+}
+
+.site-shell .text-link,
+.site-shell .text-link-arrow {
+  color: var(--paper);
+}
+
+/* ---- Tags: typed index slips ------------------------------------------- */
+
+.site-shell .tag,
+.site-shell .tag-chip {
+  border-radius: 0;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 252, 245, 0.6);
+  color: var(--smoke);
+  font-family: var(--font-type);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.site-shell .tag:hover,
+.site-shell .tag-chip:hover {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+.site-shell .tag-warning,
+.site-shell .warnings .tag {
+  border-style: dashed;
+  border-color: rgba(140, 63, 74, 0.55);
+  color: var(--paper);
+  background: rgba(165, 96, 111, 0.06);
+}
+
+.site-shell .status {
+  justify-self: start;
+  align-self: start;
+  width: fit-content;
+  padding-inline: 8px;
+  font-family: var(--font-type);
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--smoke);
+}
+
+.site-shell .status-dot {
+  background: var(--paper);
+}
+
+/* ---- Surfaces: sheets of paper, not glass cards ------------------------ */
+
+.site-shell .featured-card,
+.site-shell .browse-card,
+.site-shell .series-card,
+.site-shell .story-row,
+.site-shell .empty-state {
+  border-radius: 2px;
+  border-color: var(--line);
+  background: rgba(255, 252, 245, 0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 14px 30px -26px rgba(43, 36, 32, 0.45);
+}
+
+.site-shell .browse-card:hover,
+.site-shell .story-row:hover,
+.site-shell .series-card:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 252, 245, 0.85);
+}
+
+/* The homepage "letter": an actual cream letter with a wax seal. */
+.site-shell .letter-object {
+  border: 1px solid var(--line-strong);
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 31px,
+      rgba(43, 36, 32, 0.07) 31px 32px
+    ),
+    #fbf6ec;
+  box-shadow:
+    0 30px 50px -36px rgba(43, 36, 32, 0.55),
+    0 2px 0 #efe6d6,
+    0 4px 0 #e6dac6;
+  transform: rotate(-0.6deg);
+}
+
+.site-shell .letter-object::before {
+  border-color: rgba(140, 63, 74, 0.16);
+  border-radius: 0;
+}
+
+.site-shell .letter-object::after {
+  color: rgba(43, 36, 32, 0.32);
+  font-family: var(--font-type);
+}
+
+.site-shell .letter-seal {
+  background: radial-gradient(circle at 35% 30%, #a5505e, #6e2533 70%);
+  color: #f3dcc8;
+  box-shadow: 0 3px 8px -2px rgba(110, 37, 51, 0.6);
+}
+
+/* Covers: a cloth-bound book rather than a dark folder. */
+.site-shell .cover-placeholder svg {
+  display: none;
+}
+
+.site-shell .cover-frame,
+.site-shell .cover-placeholder {
+  border-radius: 1px 3px 3px 1px;
+}
+
+.site-shell .cover-placeholder {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 6px, transparent 6px 9px, rgba(255, 255, 255, 0.06) 9px 10px, transparent 10px),
+    linear-gradient(160deg, #8c3f4a, #5e2430);
+  border: 0;
+  box-shadow: 0 16px 26px -18px rgba(43, 36, 32, 0.7);
+}
+
+.site-shell .cover-title {
+  color: #f3dcc8;
+  font-style: italic;
+}
+
+/* ---- Chapter list: a table of contents with dotted leaders ------------- */
+
+.site-shell .chapter-list {
+  border-top: 0;
+  counter-reset: toc;
+}
+
+.site-shell .chapter-link {
+  border-bottom: 0;
+  border-radius: 0;
+  padding-block: 11px;
+}
+
+.site-shell .chapter-link:hover {
+  background: transparent;
+}
+
+.site-shell .chapter-num {
+  font-family: var(--font-display);
+  font-size: 0;
+  letter-spacing: 0;
+  color: var(--ash);
+  counter-increment: toc;
+}
+
+.site-shell .chapter-num::before {
+  content: counter(toc, upper-roman) ".";
+  font-size: 17px;
+  font-variant-numeric: oldstyle-nums;
+}
+
+.site-shell .chapter-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--bone);
+}
+
+.site-shell .chapter-name::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 1px dotted rgba(43, 36, 32, 0.38);
+  transform: translateY(-5px);
+}
+
+.site-shell .chapter-link:hover .chapter-name {
+  color: var(--paper);
+  font-style: italic;
+}
+
+/* ---- Reader: the opened book ------------------------------------------ */
+
+.site-shell .reader-progress {
+  background: rgba(43, 36, 32, 0.06);
+}
+
+.site-shell .reader-progress-bar {
+  background: var(--paper);
+}
+
+.site-shell .reader-shell {
+  background: transparent;
+}
+
+.site-shell .reader-frame {
+  position: relative;
+}
+
+.site-shell .reader-top {
+  justify-items: center;
+  text-align: center;
+  border-bottom: 0;
+  gap: 18px;
+  padding-top: clamp(12px, 4vw, 40px);
+}
+
+.site-shell .reader-backlink {
+  font-family: var(--font-type);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+}
+
+.site-shell .reader-chapter-title {
+  font-weight: 400;
+  font-size: clamp(38px, 6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+/* Fleuron rule under the chapter head: —— ❦ —— */
+.site-shell .reader-top::after {
+  content: "❦";
+  display: block;
+  width: min(260px, 70%);
+  line-height: 1.2;
+  margin-top: 6px;
+  color: var(--rose);
+  font-size: 18px;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) left center / calc(50% - 20px) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right center / calc(50% - 20px) 1px no-repeat;
+  text-align: center;
+}
+
+.site-shell .reader-chapter-meta {
+  justify-content: center;
+  font-variant: small-caps;
+}
+
+.site-shell .reader-prose {
+  color: #2b2420;
+  font-size: clamp(19px, 1.9vw, 22px);
+  line-height: 1.72;
+  hyphens: manual;
+  font-feature-settings: "liga", "kern", "onum";
+}
+
+.site-shell .reader-prose > p {
+  margin: 0;
+  text-indent: 1.6em;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+/* Justify only where the measure is wide enough not to open rivers. */
+@media (min-width: 760px) {
+  .site-shell .reader-prose > p {
+    text-align: justify;
+  }
+}
+
+/* Book convention: the first paragraph after a heading or break isn't indented. */
+.site-shell .reader-prose > p:first-child,
+.site-shell .reader-prose > .scene-break + p,
+.site-shell .reader-prose > blockquote + p {
+  text-indent: 0;
+}
+
+/* Drop cap — four lines, iron-gall red. */
+.site-shell .reader-prose > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 -0.02em;
+  font-size: 4.6em;
+  line-height: 0.82;
+  font-weight: 500;
+  color: var(--berry);
+}
+
+/* Small-caps lead-in for the first line. */
+.site-shell .reader-prose > p:first-child::first-line {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.site-shell .reader-prose blockquote {
+  margin: 1.6em 1.4em;
+  padding: 0;
+  border-left: 0;
+  color: var(--lavender);
+  text-align: center;
+}
+
+.site-shell .scene-break {
+  color: var(--rose);
+}
+
+.site-shell .scene-break span {
+  display: none;
+}
+
+.site-shell .scene-break::before {
+  content: "⁂";
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Reader controls & select */
+.site-shell .reader-controls,
+.site-shell .chapter-jump,
+.site-shell .reader-nav-link,
+.site-shell .select-wrap select,
+.site-shell .select-wrap {
+  border-radius: 0;
+}
+
+.site-shell .reader-nav-link {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+.site-shell .reader-nav-link:hover {
+  background: rgba(255, 252, 245, 0.7);
+}
+
+.site-shell .reader-nav-dir,
+.site-shell .chapter-jump-label {
+  font-family: var(--font-type);
+  color: var(--ash);
+}
+
+.site-shell .reader-nav-name {
+  font-style: italic;
+}
+
+.site-shell select,
+.site-shell .comment-input,
+.site-shell input:not(.sr-only) {
+  background: rgba(255, 252, 245, 0.85);
+  border-color: var(--line-strong);
+  color: var(--bone);
+  border-radius: 0;
+}
+
+/* ---- Comments: marginalia --------------------------------------------- */
+
+.site-shell .comments-inner {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.site-shell .comment-label {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-size: 17px;
+}
+
+.site-shell .story-comments .section-title {
+  font-style: italic;
+}
+
+.site-shell .comment-item {
+  border-color: var(--line);
+}
+
+.site-shell .comment-item p {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+/* ---- Footer: the colophon --------------------------------------------- */
+
+.site-shell .site-footer {
+  background: transparent;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.site-shell .footer-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--bone);
+}
+
+.site-shell .footer-note {
+  color: var(--smoke);
+}
+
+/* Breadcrumbs */
+.site-shell .breadcrumb {
+  font-family: var(--font-type);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ash);
+}

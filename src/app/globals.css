@@ -53,7 +53,7 @@
   );
   --font-display: var(
     --font-display-loaded,
-    "Cormorant Garamond",
+    "EB Garamond",
     "Noto Serif",
     "Iowan Old Style",
     "Palatino Linotype",
@@ -63,7 +63,7 @@
   );
   --font-reader: var(
     --font-display-loaded,
-    "Cormorant Garamond",
+    "EB Garamond",
     "Noto Serif",
     "Iowan Old Style",
     "Palatino Linotype",
@@ -73,7 +73,7 @@
   );
   --font-mono: var(
     --font-mono-loaded,
-    "IBM Plex Mono",
+    "Courier Prime",
     ui-monospace,
     SFMono-Regular,
     Menlo,

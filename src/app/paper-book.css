@@ -616,7 +616,7 @@ body:has(.site-shell)::after {
   --font-head: var(--font-display);
   --ink: #2b2420;
   --sheet: #f7f1e6;
-  --highlight: rgba(240, 160, 168, 0.42);
+  --highlight: rgba(124, 148, 160, 0.34);
 }
 
 /* ---- 4. Handmade pulp paper ------------------------------------------- */
@@ -1236,4 +1236,23 @@ body:has(.site-shell)::after {
   .site-shell .letter-object::after {
     display: none;
   }
+}
+
+/* Simple contents mark: a short rule with a small rose diamond. */
+.site-shell .toc-ornament {
+  width: 140px;
+  height: 14px;
+  margin: 0 auto 4px;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) left center / 56px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right center / 56px 1px no-repeat;
+}
+.site-shell .toc-ornament::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 3.5px auto 0;
+  background: var(--rose);
+  transform: rotate(45deg);
 }

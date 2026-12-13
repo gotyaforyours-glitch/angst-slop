@@ -647,3 +647,160 @@
   color: var(--text);
   font-size: 17px;
 }
+
+
+/* =========================================================================
+   Writing desk: on a chapter page the rail becomes the story's chapter list,
+   and the editor becomes one wide sheet of paper (Storywriter/Olovka style).
+   ========================================================================= */
+.cms-shell .cms-story-rail-back {
+  display: none;
+  padding: 6px 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.cms-shell .cms-story-rail-back:hover {
+  color: var(--text);
+}
+
+.cms-shell:has(.cms-content-chapter-form) .cms-nav {
+  display: none;
+}
+
+.cms-shell:has(.cms-content-chapter-form) .cms-story-rail {
+  border-top: 0;
+  padding-top: 12px;
+}
+
+.cms-shell:has(.cms-content-chapter-form) .cms-story-rail-back {
+  display: block;
+}
+
+.cms-shell:has(.cms-content-chapter-form) .cms-story-rail-link {
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+.cms-shell .cms-content-chapter-form {
+  max-width: none;
+}
+
+.cms-shell .cms-content-chapter-form .cms-editor {
+  grid-template-columns: minmax(0, 1fr) 240px;
+}
+
+/* The page itself. */
+.cms-shell .cms-content-chapter-form .cms-editor-main {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 64px);
+  background: #fffdf8;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(43, 36, 32, 0.05), 0 12px 32px -18px rgba(43, 36, 32, 0.18);
+}
+
+.cms-shell .cms-content-chapter-form .cms-editor-meta {
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* Title typed straight onto the page, in the display font. */
+.cms-shell .cms-field-title .cms-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.cms-shell .cms-field-title .cms-input {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.cms-shell .cms-field-title .cms-input:focus {
+  outline: none;
+}
+
+.cms-shell .cms-meta-more {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-meta-more > summary {
+  cursor: pointer;
+  width: max-content;
+  list-style: none;
+}
+
+.cms-shell .cms-meta-more > summary::before {
+  content: "+ ";
+}
+
+.cms-shell .cms-meta-more[open] > summary::before {
+  content: "− ";
+}
+
+.cms-shell .cms-meta-more[open] {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.cms-shell .cms-content-chapter-form .cms-editor-surface {
+  background: transparent;
+}
+
+.cms-shell .cms-content-chapter-form .cms-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fffdf8;
+}
+
+/* Unsaved indicator. */
+.cms-shell .cms-dirty {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-dirty.is-dirty {
+  color: #85571a;
+  font-weight: 650;
+}
+
+@media (max-width: 1100px) {
+  .cms-shell .cms-content-chapter-form .cms-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .cms-shell:has(.cms-content-chapter-form) .cms-nav {
+    display: flex;
+  }
+
+  .cms-shell .cms-content-chapter-form .cms-editor-main {
+    padding: 22px 16px;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.cms-shell .cms-field-title input.cms-input:not([type="checkbox"]) {
+  background: transparent;
+  border: 0;
+}

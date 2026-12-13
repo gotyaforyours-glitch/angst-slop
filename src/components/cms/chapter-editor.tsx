@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -86,6 +86,44 @@ export function ChapterEditor({
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const dirtyRef = useRef(false);
+  function markDirty(value: boolean) {
+    dirtyRef.current = value;
+    setDirty(value);
+  }
+
+  // Warn before leaving with unsaved edits: tab close/reload, and any in-app link.
+  useEffect(() => {
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (!dirtyRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    function onClick(event: MouseEvent) {
+      if (!dirtyRef.current || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement | null)?.closest("a[href]");
+      if (!anchor || anchor.getAttribute("target") === "_blank") return;
+      const href = anchor.getAttribute("href") ?? "";
+      if (href.startsWith("#")) return;
+      const ok = window.confirm(
+        "You have unsaved changes in this chapter. Leave without saving?",
+      );
+      if (!ok) {
+        event.preventDefault();
+        event.stopPropagation();
+      } else {
+        dirtyRef.current = false;
+      }
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
   const [words, setWords] = useState(() => countSerializedWords(data.blocks));
   const canPublishOrSchedule = canUseStandardPublishingActions(data.status);
   const saveLabel = data.status === "published" ? "Save changes" : "Save draft";
@@ -119,6 +157,7 @@ export function ChapterEditor({
       setWords(countSerializedWords(serializeTiptapDocument(currentEditor.getJSON())));
       clearFieldError("content");
       setSavedNote(null);
+      markDirty(true);
     },
   });
 
@@ -130,6 +169,7 @@ export function ChapterEditor({
     clearFieldError("title");
     if (!slugEdited) clearFieldError("slug");
     setSavedNote(null);
+    markDirty(true);
   }
 
   function clearFieldError(field: keyof ChapterDraftValidationErrors) {
@@ -154,6 +194,7 @@ export function ChapterEditor({
       return false;
     }
     await onSave({ title, slug, summary, blocks, wordCount });
+    markDirty(false);
     setWords(wordCount);
     if (note) {
       setSavedNote(note);
@@ -248,7 +289,7 @@ export function ChapterEditor({
     <div className="cms-editor">
       <div className="cms-editor-main">
         <div className="cms-editor-meta">
-          <div className="cms-field">
+          <div className="cms-field cms-field-title">
             <label className="cms-label" htmlFor={`${baseId}-title`}>
               Chapter title{" "}
               <span className="cms-required" aria-hidden="true">
@@ -271,6 +312,8 @@ export function ChapterEditor({
               </p>
             ) : null}
           </div>
+          <details className="cms-meta-more" open={Boolean(fieldErrors.slug) || undefined}>
+            <summary>Author&apos;s note &amp; link</summary>
           <div className="cms-field">
             <label className="cms-label" htmlFor={`${baseId}-slug`}>
               Slug{" "}
@@ -287,6 +330,7 @@ export function ChapterEditor({
                   setSlugEdited(true);
                   setSlug(e.target.value);
                   clearFieldError("slug");
+                  markDirty(true);
                 }}
                 placeholder="the-kitchen-light"
                 spellCheck={false}
@@ -312,10 +356,12 @@ export function ChapterEditor({
               onChange={(event) => {
                 setSummary(event.target.value);
                 setSavedNote(null);
+                markDirty(true);
               }}
               placeholder="Private chapter note or short public context"
             />
           </div>
+          </details>
         </div>
 
         <div className="cms-editor-surface">
@@ -403,6 +449,9 @@ export function ChapterEditor({
         <div className="cms-side-block">
           <span className="cms-side-label">Status</span>
           <CmsStatus status={data.status} />
+          <span className={`cms-dirty${dirty ? " is-dirty" : ""}`} role="status">
+            {dirty ? "Unsaved changes" : "All changes saved"}
+          </span>
         </div>
 
         <dl className="cms-side-block cms-side-stat-list">

@@ -47,6 +47,9 @@ export function CmsStoryRail({
 
   return (
     <section className="cms-story-rail" aria-label="Current story">
+      <Link href="/admin/stories" className="cms-story-rail-back">
+        ← All stories
+      </Link>
       <p className="cms-nav-group">Writing in</p>
       <Link href={base} className="cms-story-rail-head">
         {story.seriesTitle ? (

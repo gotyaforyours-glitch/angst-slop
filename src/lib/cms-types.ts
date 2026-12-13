@@ -48,6 +48,8 @@ export type CmsChapter = {
   title: string;
   slug: string;
   summary: string;
+  songUrl?: string;
+  songLabel?: string;
   status: CmsChapterStatus;
   sortOrder: number;
   position: number;
@@ -71,6 +73,8 @@ export type CmsStory = {
   featured: boolean;
   coverAssetId?: string;
   coverUrl?: string;
+  visionAssetId?: string;
+  visionUrl?: string;
   tagSlugs: string[];
   warningSlugs: string[];
   counts: {

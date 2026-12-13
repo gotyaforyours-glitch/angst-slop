@@ -35,6 +35,8 @@ export type StorySaveArgs = {
   warningSlugs: string[];
   coverAssetId?: string;
   removeCover?: boolean;
+  visionAssetId?: string;
+  removeVision?: boolean;
 };
 
 export type ChapterSaveArgs = {
@@ -43,6 +45,8 @@ export type ChapterSaveArgs = {
   title: string;
   slug: string;
   summary?: string;
+  songUrl?: string;
+  songLabel?: string;
   blocks: SerializedChapterBlock[];
   wordCount: number;
 };

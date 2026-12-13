@@ -10,11 +10,13 @@ export type SerializedChapterBlock =
       type: "paragraph";
       text: string;
       spans?: RichTextSpan[];
+      redacted?: boolean;
     }
   | {
       type: "blockquote";
       text: string;
       spans?: RichTextSpan[];
+      redacted?: boolean;
     }
   | {
       type: "sceneBreak";
@@ -26,6 +28,7 @@ type TiptapMark = {
 
 type TiptapNode = {
   type?: string;
+  attrs?: { redacted?: boolean | null } & Record<string, unknown>;
   text?: string;
   marks?: TiptapMark[];
   content?: TiptapNode[];
@@ -51,6 +54,7 @@ export function blocksToTiptapDocument(blocks: SerializedChapterBlock[]) {
         return { type: "horizontalRule" };
       }
 
+      const attrs = block.redacted ? { redacted: true } : undefined;
       const content = spansFromBlock(block).map((span) => ({
         type: "text",
         text: span.text,
@@ -60,11 +64,11 @@ export function blocksToTiptapDocument(blocks: SerializedChapterBlock[]) {
       if (block.type === "blockquote") {
         return {
           type: "blockquote",
-          content: [{ type: "paragraph", content }],
+          content: [{ type: "paragraph", attrs, content }],
         };
       }
 
-      return { type: "paragraph", content };
+      return { type: "paragraph", attrs, content };
     }),
   };
 }
@@ -97,16 +101,25 @@ function serializeTopLevelNode(
   if (node.type === "blockquote") {
     const spans = collectSpans(node);
     const text = spans.map((span) => span.text).join("");
-    return text.trim() ? [{ type: "blockquote", text, spans }] : [];
+    const redacted = isRedacted(node);
+    return text.trim() ? [{ type: "blockquote", text, spans, ...(redacted ? { redacted } : {}) }] : [];
   }
 
   if (node.type === "paragraph" || node.type === "heading") {
     const spans = collectSpans(node);
     const text = spans.map((span) => span.text).join("");
-    return text.trim() ? [{ type: "paragraph", text, spans }] : [];
+    const redacted = isRedacted(node);
+    return text.trim() ? [{ type: "paragraph", text, spans, ...(redacted ? { redacted } : {}) }] : [];
   }
 
   return (node.content ?? []).flatMap((child) => serializeTopLevelNode(child));
+}
+
+function isRedacted(node: TiptapNode): boolean {
+  if (node.attrs?.redacted === true) return true;
+  return (node.content ?? []).some(
+    (child) => child.type === "paragraph" && child.attrs?.redacted === true,
+  );
 }
 
 function collectSpans(node: TiptapNode): RichTextSpan[] {

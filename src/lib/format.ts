@@ -26,6 +26,12 @@ export function formatDate(iso: string): string {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+/** Short month with year. Example: "13 Dec 2026". */
+export function formatDateCompact(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)} ${date.getUTCFullYear()}`;
+}
+
 /** Compact variant without the year. Example: "30 May". */
 export function formatDateShort(iso: string): string {
   const date = new Date(iso);

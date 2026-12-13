@@ -21,11 +21,13 @@ export type ChapterBlock =
       type: "paragraph";
       text: string;
       spans?: RichTextSpan[];
+      redacted?: boolean;
     }
   | {
       type: "blockquote";
       text: string;
       spans?: RichTextSpan[];
+      redacted?: boolean;
     }
   | {
       type: "sceneBreak";
@@ -39,6 +41,8 @@ export type Chapter = {
   publishedAt?: string;
   scheduledFor?: string;
   wordCount?: number;
+  songUrl?: string;
+  songLabel?: string;
   blocks: ChapterBlock[];
 };
 
@@ -50,6 +54,7 @@ export type Story = {
   seriesSlug?: string;
   featured: boolean;
   coverUrl?: string;
+  visionUrl?: string;
   tagSlugs: string[];
   warningSlugs: string[];
   updatedAt: string;

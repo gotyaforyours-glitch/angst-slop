@@ -32,8 +32,8 @@ type RichTextSpanDto = {
 };
 
 type ChapterBlockDto =
-  | { type: "paragraph"; text: string; spans?: RichTextSpanDto[] }
-  | { type: "blockquote"; text: string; spans?: RichTextSpanDto[] }
+  | { type: "paragraph"; text: string; spans?: RichTextSpanDto[]; redacted?: boolean }
+  | { type: "blockquote"; text: string; spans?: RichTextSpanDto[]; redacted?: boolean }
   | { type: "sceneBreak" };
 
 const richTextSpanArg = v.object({
@@ -46,11 +46,13 @@ const chapterBlockArg = v.union(
     type: v.literal("paragraph"),
     text: v.string(),
     spans: v.optional(v.array(richTextSpanArg)),
+    redacted: v.optional(v.boolean()),
   }),
   v.object({
     type: v.literal("blockquote"),
     text: v.string(),
     spans: v.optional(v.array(richTextSpanArg)),
+    redacted: v.optional(v.boolean()),
   }),
   v.object({ type: v.literal("sceneBreak") }),
 );
@@ -486,6 +488,8 @@ export const upsertStory = mutationGeneric({
     warningSlugs: v.array(v.string()),
     coverAssetId: v.optional(v.id("coverAssets")),
     removeCover: v.optional(v.boolean()),
+    visionAssetId: v.optional(v.id("coverAssets")),
+    removeVision: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { userId } = await requireAuthorUser(ctx);
@@ -514,11 +518,15 @@ export const upsertStory = mutationGeneric({
     const coverAssetId = args.removeCover
       ? undefined
       : args.coverAssetId ?? optionalId(existing, "coverAssetId");
+    const visionAssetId = args.removeVision
+      ? undefined
+      : args.visionAssetId ?? optionalId(existing, "visionAssetId");
 
     const patch = {
       authorId: userId,
       seriesId,
       coverAssetId,
+      visionAssetId,
       title,
       slug,
       subtitle: cleanOptional(args.subtitle),
@@ -537,6 +545,12 @@ export const upsertStory = mutationGeneric({
         await deleteCoverAsset(
           ctx,
           optionalId(existing, "coverAssetId") as GenericId<"coverAssets"> | undefined,
+        );
+      }
+      if (args.removeVision && existing) {
+        await deleteCoverAsset(
+          ctx,
+          optionalId(existing, "visionAssetId") as GenericId<"coverAssets"> | undefined,
         );
       }
     } else {
@@ -561,6 +575,8 @@ export const upsertChapterDraft = mutationGeneric({
     title: v.string(),
     slug: v.string(),
     summary: v.optional(v.string()),
+    songUrl: v.optional(v.string()),
+    songLabel: v.optional(v.string()),
     blocks: v.array(chapterBlockArg),
     wordCount: v.number(),
   },
@@ -596,6 +612,8 @@ export const upsertChapterDraft = mutationGeneric({
       title,
       slug,
       summary: cleanOptional(args.summary),
+      songUrl: cleanOptional(args.songUrl),
+      songLabel: cleanOptional(args.songLabel),
       status: enumString(existing, "status", "draft"),
       sortOrder,
       wordCount: args.wordCount,
@@ -770,6 +788,8 @@ async function storyDto(
     title: stringField(chapter, "title"),
     slug: stringField(chapter, "slug"),
     summary: optionalStringField(chapter, "summary") ?? "",
+    songUrl: optionalStringField(chapter, "songUrl") ?? "",
+    songLabel: optionalStringField(chapter, "songLabel") ?? "",
     status: enumString(chapter, "status", "draft"),
     sortOrder: optionalNumberField(chapter, "sortOrder") ?? index + 1,
     position: index + 1,
@@ -793,6 +813,10 @@ async function storyDto(
     featured: story.featured === true,
     coverAssetId: cover ? String(cover._id) : undefined,
     coverUrl: cover ? coverUrls.get(String(cover._id)) : undefined,
+    visionAssetId: idString(story, "visionAssetId") || undefined,
+    visionUrl: idString(story, "visionAssetId")
+      ? coverUrls.get(idString(story, "visionAssetId"))
+      : undefined,
     tagSlugs: idsField(story, "tagIds")
       .map((id) => tagById.get(id))
       .filter((tag): tag is Doc => Boolean(tag))
@@ -868,6 +892,7 @@ async function rewriteChapterBlocks(
         kind: block.type === "sceneBreak" ? "sceneBreak" : block.type,
         spans: block.type === "sceneBreak" ? undefined : block.spans,
         text: block.type === "sceneBreak" ? undefined : block.text,
+        redacted: block.type !== "sceneBreak" && block.redacted ? true : undefined,
         createdAt: now,
         updatedAt: now,
       }),
@@ -1136,9 +1161,13 @@ function blockFromDoc(doc: Doc): ChapterBlockDto {
     return { type: "sceneBreak" };
   }
   if (kind === "blockquote") {
-    return { type: "blockquote", text: blockText(doc), spans: blockSpans(doc) };
+    return { type: "blockquote", text: blockText(doc), spans: blockSpans(doc), ...redactedFlag(doc) };
   }
-  return { type: "paragraph", text: blockText(doc), spans: blockSpans(doc) };
+  return { type: "paragraph", text: blockText(doc), spans: blockSpans(doc), ...redactedFlag(doc) };
+}
+
+function redactedFlag(doc: Doc): { redacted?: true } {
+  return doc.redacted === true ? { redacted: true } : {};
 }
 
 function blockText(doc: Doc) {

@@ -158,8 +158,14 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
     return asset.id;
   }
 
-  async function saveStory(values: StoryFormValues, file?: File, id?: string) {
+  async function saveStory(
+    values: StoryFormValues,
+    file?: File,
+    id?: string,
+    visionFile?: File,
+  ) {
     const coverAssetId = await uploadCover(file);
+    const visionAssetId = await uploadCover(visionFile);
     const args: StorySaveArgs = {
       id,
       title: values.title,
@@ -173,6 +179,8 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       warningSlugs: values.warningSlugs,
       coverAssetId,
       removeCover: values.removeCover,
+      visionAssetId,
+      removeVision: values.removeVision,
     };
     const result = await upsertStory(args);
     router.push(
@@ -191,6 +199,8 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       title: payload.title,
       slug: payload.slug,
       summary: payload.summary,
+      songUrl: payload.songUrl,
+      songLabel: payload.songLabel,
       blocks: payload.blocks,
       wordCount: payload.wordCount,
     });
@@ -305,7 +315,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       <StoryFormView
         story={story}
         dashboard={dashboard}
-        onSubmit={(values, file) => saveStory(values, file, story?.id)}
+        onSubmit={(values, file, visionFile) => saveStory(values, file, story?.id, visionFile)}
       />
     );
   }
@@ -1177,7 +1187,7 @@ function StoryFormView({
 }: {
   story?: CmsStory;
   dashboard: CmsDashboard;
-  onSubmit: (values: StoryFormValues, coverFile?: File) => Promise<void>;
+  onSubmit: (values: StoryFormValues, coverFile?: File, visionFile?: File) => Promise<void>;
 }) {
   const genreTags = dashboard.tags.filter((tag) => tag.kind === "genre");
   const tropeTags = dashboard.tags.filter((tag) => tag.kind === "trope");
@@ -1195,6 +1205,7 @@ function StoryFormView({
         seriesSlug: story?.seriesSlug ?? "",
         featured: story?.featured ?? false,
         coverUrl: story?.coverUrl,
+        visionUrl: story?.visionUrl,
         tagSlugs: story?.tagSlugs ?? [],
         warningSlugs: story?.warningSlugs ?? [],
       }}
@@ -1372,6 +1383,8 @@ function ChapterFormView({
         title: chapter.title,
         slug: chapter.slug,
         summary: chapter.summary,
+        songUrl: chapter.songUrl ?? "",
+        songLabel: chapter.songLabel ?? "",
         status:
           chapter.status === "archived"
             ? "hidden"
@@ -1384,6 +1397,8 @@ function ChapterFormView({
         title: "",
         slug: "",
         summary: "",
+        songUrl: "",
+        songLabel: "",
         status: "draft",
         blocks: [],
       };

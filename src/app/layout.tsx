@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import "./paper-book.css";
+import "./paper-extras.css";
 import "./cms-paper.css";
 import "./cms-workspace.css";
 import { siteOrigin } from "@/lib/metadata";

@@ -46,8 +46,8 @@ type SeriesDto = {
 };
 
 type ChapterBlockDto =
-  | { type: "paragraph"; text: string; spans?: RichTextSpanDto[] }
-  | { type: "blockquote"; text: string; spans?: RichTextSpanDto[] }
+  | { type: "paragraph"; text: string; spans?: RichTextSpanDto[]; redacted?: true }
+  | { type: "blockquote"; text: string; spans?: RichTextSpanDto[]; redacted?: true }
   | { type: "sceneBreak" };
 
 type RichTextSpanDto = {
@@ -62,6 +62,8 @@ type ChapterDto = {
   status: "published";
   publishedAt?: string;
   wordCount?: number;
+  songUrl?: string;
+  songLabel?: string;
   blocks: ChapterBlockDto[];
 };
 
@@ -74,6 +76,7 @@ type StoryDto = {
   series?: SeriesDto;
   featured: boolean;
   coverUrl?: string;
+  visionUrl?: string;
   tagSlugs: string[];
   warningSlugs: string[];
   tags: TagDto[];
@@ -829,6 +832,7 @@ async function storyFromDoc(
     series,
     featured: booleanField(doc, "featured"),
     coverUrl: await coverUrl(ctx, doc),
+    visionUrl: await coverUrl(ctx, doc, "visionAssetId"),
     tagSlugs,
     warningSlugs,
     tags: tagSlugs
@@ -869,6 +873,8 @@ function chapterFromDoc(doc: Doc): ChapterDto {
     status: "published",
     publishedAt: isoField(doc, "publishedAt"),
     wordCount: optionalNumberField(doc, "wordCount"),
+    songUrl: optionalStringField(doc, "songUrl"),
+    songLabel: optionalStringField(doc, "songLabel"),
     blocks: [],
   };
 }
@@ -879,16 +885,16 @@ function blockFromDoc(doc: Doc): ChapterBlockDto | undefined {
     return { type: "sceneBreak" };
   }
   if (kind === "blockquote") {
-    return { type: "blockquote", text: blockText(doc), spans: blockSpans(doc) };
+    return { type: "blockquote", text: blockText(doc), spans: blockSpans(doc), ...(doc.redacted === true ? { redacted: true as const } : {}) };
   }
   if (kind === "paragraph" || kind === "heading") {
-    return { type: "paragraph", text: blockText(doc), spans: blockSpans(doc) };
+    return { type: "paragraph", text: blockText(doc), spans: blockSpans(doc), ...(doc.redacted === true ? { redacted: true as const } : {}) };
   }
   return undefined;
 }
 
-async function coverUrl(ctx: QueryCtx, story: Doc) {
-  const coverAssetId = optionalStringField(story, "coverAssetId");
+async function coverUrl(ctx: QueryCtx, story: Doc, field = "coverAssetId") {
+  const coverAssetId = optionalStringField(story, field);
   if (!coverAssetId) {
     return undefined;
   }

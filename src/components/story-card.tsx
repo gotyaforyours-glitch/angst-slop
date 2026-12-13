@@ -70,6 +70,8 @@ export function StoryRow({ story }: { story: PublicStory }) {
 }
 
 /** Featured panel: larger archive object with tags, actions, and chapter ledger. */
+const FEATURED_CHAPTER_LIMIT = 7;
+
 export function FeaturedCard({
   story,
   index = 0,
@@ -124,7 +126,7 @@ export function FeaturedCard({
       <aside className="featured-chapters" aria-label={`${story.title} chapters`}>
         <p className="page-eyebrow">chapters</p>
         <div className="chapter-list is-featured">
-          {story.chapters.map((chapter, index) => {
+          {story.chapters.slice(0, FEATURED_CHAPTER_LIMIT).map((chapter, index) => {
             const words = chapterWordCount(chapter);
             return (
               <Link
@@ -138,14 +140,17 @@ export function FeaturedCard({
                 <span className="chapter-name">{chapter.title}</span>
                 <span className="chapter-meta">
                   <span>{formatWordCount(words)}</span>
-                  {chapter.publishedAt ? (
-                    <span>{formatDate(chapter.publishedAt)}</span>
-                  ) : null}
                 </span>
               </Link>
             );
           })}
         </div>
+        {story.chapters.length > FEATURED_CHAPTER_LIMIT ? (
+          <Link className="featured-more" href={`/stories/${story.slug}#chapters`}>
+            + {story.chapters.length - FEATURED_CHAPTER_LIMIT} more{" "}
+            {story.chapters.length - FEATURED_CHAPTER_LIMIT === 1 ? "chapter" : "chapters"} →
+          </Link>
+        ) : null}
       </aside>
     </article>
   );

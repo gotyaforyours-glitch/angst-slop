@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CoverPlaceholder } from "@/components/cover-placeholder";
 import { StatusBadge, TagList } from "@/components/story-meta";
 import { ChapterList } from "@/components/chapter-list";
+import { StoryVision } from "@/components/story-vision";
 import { StoryRow } from "@/components/story-card";
 import { StoryComments } from "@/components/story-comments";
 import { ArrowRight } from "@/components/icons";
@@ -109,6 +110,8 @@ export default async function StoryHubPage({ params }: Params) {
         <div className="hub-body reveal" style={revealStyle(2)}>
           <p className="hub-synopsis">{story.synopsis}</p>
 
+          <StoryVision url={story.visionUrl} title={story.title} />
+
           {story.tags.length > 0 ? (
             <div>
               <p className="hub-field-label">Tagged</p>
@@ -196,7 +199,7 @@ export default async function StoryHubPage({ params }: Params) {
           <dd>{formatDate(story.updatedAt)}</dd>
         </dl>
 
-        <aside className="hub-chapters" aria-labelledby="chapters-heading">
+        <aside className="hub-chapters" id="chapters" aria-labelledby="chapters-heading">
           <div className="chapters-panel">
             <div className="toc-ornament" aria-hidden="true" />
             <div className="section-head">

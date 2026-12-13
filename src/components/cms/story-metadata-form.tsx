@@ -25,6 +25,8 @@ export type StoryFormValues = {
   featured: boolean;
   coverUrl?: string;
   removeCover?: boolean;
+  visionUrl?: string;
+  removeVision?: boolean;
   tagSlugs: string[];
   warningSlugs: string[];
 };
@@ -42,6 +44,7 @@ type StoryMetadataFormProps = {
   onSubmit?: (
     values: StoryFormValues,
     coverFile?: File,
+    visionFile?: File,
   ) => Promise<void> | void;
 };
 
@@ -79,6 +82,20 @@ export function StoryMetadataForm({
   const [submitting, setSubmitting] = useState(false);
   const [coverFile, setCoverFile] = useState<File | undefined>();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [visionFile, setVisionFile] = useState<File | undefined>();
+  const visionInput = useRef<HTMLInputElement>(null);
+
+  function pickVision(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setVisionFile(file);
+    setValues((prev) => ({
+      ...prev,
+      visionUrl: URL.createObjectURL(file),
+      removeVision: false,
+    }));
+    setSavedNote(null);
+  }
   const baseId = useId();
   const titleErrorId = `${baseId}-title-error`;
   const slugErrorId = `${baseId}-slug-error`;
@@ -146,7 +163,7 @@ export function StoryMetadataForm({
     setSubmitError(null);
     setSubmitting(true);
     try {
-      await onSubmit?.(values, coverFile);
+      await onSubmit?.(values, coverFile, visionFile);
       setSavedNote("Saved.");
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Save failed.");
@@ -358,6 +375,50 @@ export function StoryMetadataForm({
               hidden
               onChange={pickCover}
             />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="cms-form-section">
+        <legend className="cms-form-legend">Author&apos;s vision (character art)</legend>
+        <div className="cms-cover">
+          <div className="cms-cover-preview cms-vision-preview">
+            {values.visionUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={values.visionUrl} alt="Author's vision of the characters" />
+            ) : (
+              <span className="cms-hint">No image yet</span>
+            )}
+          </div>
+          <div className="cms-cover-body">
+            <p className="cms-hint">
+              Optional. Readers see a small &ldquo;Author&apos;s vision of the characters&rdquo;
+              line on the story page and the image only opens when they click it. It is never
+              used as the cover.
+            </p>
+            <div className="cms-cover-controls">
+              <button
+                type="button"
+                className="cms-btn is-sm"
+                onClick={() => visionInput.current?.click()}
+              >
+                {values.visionUrl ? "Replace image" : "Upload image"}
+              </button>
+              {values.visionUrl ? (
+                <button
+                  type="button"
+                  className="cms-btn is-ghost is-danger is-sm"
+                  onClick={() => {
+                    setVisionFile(undefined);
+                    setValues((prev) => ({ ...prev, visionUrl: undefined, removeVision: true }));
+                    setSavedNote(null);
+                  }}
+                >
+                  Remove image
+                </button>
+              ) : null}
+            </div>
+            <input ref={visionInput} type="file" accept="image/*" hidden onChange={pickVision} />
           </div>
         </div>
       </fieldset>

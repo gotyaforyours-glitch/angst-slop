@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, Extension } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
   blocksToTiptapDocument,
@@ -29,6 +29,26 @@ import {
   IconSceneBreak,
 } from "./cms-icons";
 
+/** Adds a `redacted` flag to paragraphs so explicit scenes can be hidden for readers. */
+const Redaction = Extension.create({
+  name: "redaction",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["paragraph"],
+        attributes: {
+          redacted: {
+            default: null,
+            parseHTML: (element) => (element.getAttribute("data-redacted") ? true : null),
+            renderHTML: (attributes) =>
+              attributes.redacted ? { "data-redacted": "true" } : {},
+          },
+        },
+      },
+    ];
+  },
+});
+
 export type ChapterStatusValue = "draft" | "scheduled" | "published" | "hidden";
 
 export type ChapterEditorData = {
@@ -36,6 +56,8 @@ export type ChapterEditorData = {
   slug: string;
   status: ChapterStatusValue;
   summary: string;
+  songUrl: string;
+  songLabel: string;
   scheduledFor?: string;
   publishedAt?: string;
   blocks: SerializedChapterBlock[];
@@ -49,6 +71,8 @@ type ChapterEditorProps = {
     title: string;
     slug: string;
     summary: string;
+    songUrl: string;
+    songLabel: string;
     blocks: SerializedChapterBlock[];
     wordCount: number;
   }) => Promise<void> | void;
@@ -77,6 +101,8 @@ export function ChapterEditor({
   const [title, setTitle] = useState(data.title);
   const [slug, setSlug] = useState(data.slug);
   const [summary, setSummary] = useState(data.summary);
+  const [songUrl, setSongUrl] = useState(data.songUrl);
+  const [songLabel, setSongLabel] = useState(data.songLabel);
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
   const [scheduleAt, setScheduleAt] = useState(() =>
     data.scheduledFor ? formatDateTimeLocalInput(data.scheduledFor) : "",
@@ -145,7 +171,7 @@ export function ChapterEditor({
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: false })],
+    extensions: [StarterKit.configure({ heading: false }), Redaction],
     content: initialDocument,
     editorProps: {
       attributes: {
@@ -193,7 +219,7 @@ export function ChapterEditor({
       setSaveError(null);
       return false;
     }
-    await onSave({ title, slug, summary, blocks, wordCount });
+    await onSave({ title, slug, summary, songUrl, songLabel, blocks, wordCount });
     markDirty(false);
     setWords(wordCount);
     if (note) {
@@ -313,7 +339,7 @@ export function ChapterEditor({
             ) : null}
           </div>
           <details className="cms-meta-more" open={Boolean(fieldErrors.slug) || undefined}>
-            <summary>Author&apos;s note &amp; link</summary>
+            <summary>Author&apos;s note, song &amp; link</summary>
           <div className="cms-field">
             <label className="cms-label" htmlFor={`${baseId}-slug`}>
               Slug{" "}
@@ -359,6 +385,33 @@ export function ChapterEditor({
                 markDirty(true);
               }}
               placeholder="Private chapter note or short public context"
+            />
+          </div>
+          <div className="cms-field">
+            <label className="cms-label" htmlFor={`${baseId}-song`}>
+              Listen with this chapter <span className="cms-optional">optional</span>
+            </label>
+            <input
+              id={`${baseId}-song`}
+              className="cms-input"
+              value={songUrl}
+              onChange={(event) => {
+                setSongUrl(event.target.value);
+                setSavedNote(null);
+                markDirty(true);
+              }}
+              placeholder="Paste a Spotify or Apple Music link"
+            />
+            <input
+              className="cms-input"
+              aria-label="Song name and artist"
+              value={songLabel}
+              onChange={(event) => {
+                setSongLabel(event.target.value);
+                setSavedNote(null);
+                markDirty(true);
+              }}
+              placeholder="Song name — Artist (shown if the link can't be embedded)"
             />
           </div>
           </details>
@@ -410,6 +463,26 @@ export function ChapterEditor({
                 onClick={() => editor?.chain().focus().setHorizontalRule().run()}
               >
                 <IconSceneBreak />
+              </button>
+              <button
+                type="button"
+                className={`cms-tool cms-tool-redact${editor?.isActive("paragraph", { redacted: true }) ? " is-active" : ""}`}
+                aria-label="Hide selected paragraphs from readers until clicked (explicit scene)"
+                title="Redact: hide selected paragraphs until the reader clicks"
+                aria-pressed={editor?.isActive("paragraph", { redacted: true }) ?? false}
+                disabled={!editor}
+                onClick={() => {
+                  if (!editor) return;
+                  const on = editor.isActive("paragraph", { redacted: true });
+                  editor
+                    .chain()
+                    .focus()
+                    .updateAttributes("paragraph", { redacted: on ? null : true })
+                    .run();
+                  markDirty(true);
+                }}
+              >
+                ▇ Redact
               </button>
             </div>
 

@@ -7,7 +7,7 @@ import {
   getHomeContent,
   type Tag,
 } from "@/lib/content";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateCompact } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -61,68 +61,33 @@ export default async function HomePage() {
       : startingStory
         ? `/stories/${startingStory.slug}`
         : undefined;
-  const tagCounts = new Map(
-    archive.tags.map((tag) => [
-      tag.slug,
-      archive.stories.filter((story) =>
-        story.tags.some((storyTag) => storyTag.slug === tag.slug),
-      ).length,
-    ]),
-  );
-  const activeTags = archive.tags
-    .filter(
-      (tag) => tag.kind !== "warning" && (tagCounts.get(tag.slug) ?? 0) > 0,
-    )
-    .sort((first, second) => {
-      const preferred = ["letters", "first-love"];
-      const firstRank = preferred.indexOf(first.slug);
-      const secondRank = preferred.indexOf(second.slug);
-      return (
-        (firstRank === -1 ? 99 : firstRank) -
-        (secondRank === -1 ? 99 : secondRank)
-      );
-    })
-    .slice(0, 2);
-  const fallbackBrowseCards = [
+  const countFor = (slug: string) =>
+    archive.stories.filter(
+      (story) =>
+        story.tags.some((tag) => tag.slug === slug) ||
+        story.warnings.some((tag) => tag.slug === slug),
+    ).length;
+  const shelf = (kind: Tag["kind"]) =>
+    archive.tags
+      .filter((tag) => tag.kind === kind)
+      .map((tag) => ({ href: `/tags/${tag.slug}`, label: tag.label, count: countFor(tag.slug) }))
+      .filter((option) => option.count > 0)
+      .sort((first, second) => second.count - first.count || first.label.localeCompare(second.label));
+  const browseShelves = [
     {
-      href: "/ongoing",
-      label: "status",
-      title: "Ongoing",
-      copy: "Unfinished rooms, still open to the weather.",
-      count: ongoingCount,
+      title: "Status",
+      copy: "Sealed, or still open to the weather.",
+      options: [
+        { href: "/completed", label: "Completed", count: completedCount },
+        { href: "/ongoing", label: "Ongoing", count: ongoingCount },
+        { href: "/series", label: "Series", count: seriesCount },
+      ].filter((option) => option.count > 0),
     },
-    {
-      href: "/series",
-      label: "series",
-      title: "Series",
-      copy: "Linked stories gathered by world, wound, or shared weather.",
-      count: seriesCount,
-    },
+    { title: "Genre", copy: "What kind of ache.", options: shelf("genre") },
+    { title: "Trope", copy: "The shapes it keeps taking.", options: shelf("trope") },
+    { title: "Warnings", copy: "Read with care.", options: shelf("warning") },
   ];
-  const browseCards = [
-    {
-      href: "/completed",
-      label: "status",
-      title: "Completed",
-      copy: "Finished pieces, sealed but not necessarily healed.",
-      count: completedCount,
-    },
-    ...activeTags.map((tag) => ({
-      href: `/tags/${tag.slug}`,
-      label: tag.kind,
-      title: tag.label,
-      copy: tagCopy(tag, tagCounts.get(tag.slug) ?? 0),
-      count: tagCounts.get(tag.slug) ?? 0,
-    })),
-    ...fallbackBrowseCards.slice(0, Math.max(0, 2 - activeTags.length)),
-    {
-      href: "/tags",
-      label: "index",
-      title: "All tags",
-      copy: "A clean taxonomy for future ghosts, fragments, salt air, and ache.",
-      count: archive.tags.length,
-    },
-  ].slice(0, 4);
+  const SHELF_LIMIT = 8;
 
   return (
     <main className="page-frame home-frame">
@@ -160,7 +125,7 @@ export default async function HomePage() {
             </div>
             {lastUpdated ? (
               <div>
-                <dt>{formatDate(lastUpdated)}</dt>
+                <dt>{formatDateCompact(lastUpdated)}</dt>
                 <dd>last ache archived</dd>
               </div>
             ) : null}
@@ -223,21 +188,37 @@ export default async function HomePage() {
                 Read by wound.
               </h2>
             </div>
-            <span className="section-aside">Status, tags, and series</span>
+            <span className="section-aside">Status, genre, trope, warnings</span>
           </div>
-          <div className="browse-grid">
-            {browseCards.map((card, index) => (
-              <Link className="browse-card" href={card.href} key={card.href}>
+          <div className="browse-grid browse-shelves">
+            {browseShelves.map((shelfItem, index) => (
+              <div className="browse-card browse-shelf" key={shelfItem.title}>
                 <span className="browse-tab" aria-hidden="true">
                   {String(index + 1).padStart(3, "0")}
                 </span>
-                <span className="tag">{card.label}</span>
-                <strong>{card.title}</strong>
-                <p>{card.copy}</p>
-                <span className="browse-count">{card.count}</span>
-              </Link>
+                <h3 className="browse-shelf-title">{shelfItem.title}</h3>
+                <p>{shelfItem.copy}</p>
+                <ul className="browse-options">
+                  {shelfItem.options.slice(0, SHELF_LIMIT).map((option) => (
+                    <li key={option.href}>
+                      <Link href={option.href}>
+                        <span>{option.label}</span>
+                        <span className="browse-option-count">{option.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {shelfItem.options.length > SHELF_LIMIT ? (
+                  <Link className="browse-more" href="/tags">
+                    + {shelfItem.options.length - SHELF_LIMIT} more →
+                  </Link>
+                ) : null}
+              </div>
             ))}
           </div>
+          <p className="browse-all">
+            <Link href="/tags">See every tag →</Link>
+          </p>
         </section>
 
         <section

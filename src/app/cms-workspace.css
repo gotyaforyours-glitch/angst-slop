@@ -632,3 +632,18 @@
   border-radius: 0;
   padding-left: 18px;
 }
+
+/* Story and chapter titles keep the archive's display (script) font. */
+.cms-shell .cms-topbar-title,
+.cms-shell .cms-shelf-title,
+.cms-shell .cms-story-title,
+.cms-shell .cms-story-rail-title,
+.cms-shell .cms-brand-name {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+.cms-shell .cms-story-title {
+  color: var(--text);
+  font-size: 17px;
+}

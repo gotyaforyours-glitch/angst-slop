@@ -874,9 +874,10 @@ async function rewriteChapterBlocks(
   blocks: ChapterBlockDto[],
   now: number,
 ) {
-  const current = (await collect(ctx, "chapterBlocks")).filter(
-    (block) => idString(block, "chapterId") === String(chapterId),
-  );
+  const current = (await ctx.db
+    .query("chapterBlocks")
+    .withIndex("by_chapter_order", (query) => query.eq("chapterId", chapterId))
+    .collect()) as Doc[];
   for (const block of current) {
     await ctx.db.delete(block._id);
   }

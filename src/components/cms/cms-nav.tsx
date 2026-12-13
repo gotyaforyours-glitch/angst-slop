@@ -3,13 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  IconChapters,
   IconConnect,
   IconDashboard,
-  IconDrafts,
   IconQuote,
-  IconScheduled,
-  IconSeries,
   IconStories,
   IconTags,
 } from "./cms-icons";
@@ -19,59 +15,64 @@ type NavItem = {
   label: string;
   icon: (props: { className?: string }) => React.ReactNode;
   /** Live count badge for triage queues. */
-  countKey?: "drafts" | "scheduled" | "comments";
-  /** Match nested routes (e.g. /admin/stories/...) as active. */
+  countKey?: "drafts" | "comments";
+  /** Extra route prefixes that should light this item up. */
+  also?: string[];
   exact?: boolean;
 };
 
 type NavGroup = { label: string; items: NavItem[] };
 
+/*
+ * Story-first navigation: stories are the home base, series are shelves shown
+ * inside Stories, and chapters are only ever reached through their story.
+ * Drafts and Scheduled are filters on the Stories page, not separate places.
+ */
 const groups: NavGroup[] = [
   {
-    label: "Overview",
+    label: "Write",
     items: [
-      { href: "/admin", label: "Dashboard", icon: IconDashboard, exact: true },
+      { href: "/admin", label: "Home", icon: IconDashboard, exact: true },
+      {
+        href: "/admin/stories",
+        label: "Stories",
+        icon: IconStories,
+        countKey: "drafts",
+        also: ["/admin/series", "/admin/chapters", "/admin/drafts", "/admin/scheduled"],
+      },
     ],
   },
   {
-    label: "Library",
+    label: "Archive",
     items: [
-      { href: "/admin/series", label: "Series", icon: IconSeries },
-      { href: "/admin/stories", label: "Stories", icon: IconStories },
-      { href: "/admin/chapters", label: "Chapters", icon: IconChapters },
       { href: "/admin/tags", label: "Tags", icon: IconTags },
-      { href: "/admin/social", label: "Social", icon: IconConnect },
       {
         href: "/admin/comments",
         label: "Comments",
         icon: IconQuote,
         countKey: "comments",
       },
-    ],
-  },
-  {
-    label: "Publishing",
-    items: [
-      {
-        href: "/admin/drafts",
-        label: "Drafts",
-        icon: IconDrafts,
-        countKey: "drafts",
-      },
-      {
-        href: "/admin/scheduled",
-        label: "Scheduled",
-        icon: IconScheduled,
-        countKey: "scheduled",
-      },
+      { href: "/admin/social", label: "Social links", icon: IconConnect },
     ],
   },
 ];
 
 export type NavCounts = { drafts: number; scheduled: number; comments: number };
 
-export function CmsNav({ counts }: { counts: NavCounts }) {
-  const pathname = usePathname();
+function matches(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function CmsNav({
+  counts,
+  pathname: pathnameOverride,
+}: {
+  counts: NavCounts;
+  /** For design previews only; normally read from the router. */
+  pathname?: string;
+}) {
+  const routerPathname = usePathname();
+  const pathname = pathnameOverride ?? routerPathname;
 
   return (
     <nav className="cms-nav" aria-label="Author workspace">
@@ -81,9 +82,12 @@ export function CmsNav({ counts }: { counts: NavCounts }) {
           {group.items.map((item) => {
             const active = item.exact
               ? pathname === item.href
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              : matches(pathname, item.href) ||
+                (item.also ?? []).some((prefix) => matches(pathname, prefix));
             const count = item.countKey ? counts[item.countKey] : 0;
             const Icon = item.icon;
+            const countLabel =
+              item.countKey === "drafts" ? "draft chapters" : "comments to review";
             return (
               <Link
                 key={item.href}
@@ -94,7 +98,11 @@ export function CmsNav({ counts }: { counts: NavCounts }) {
                 <Icon />
                 <span className="cms-nav-label">{item.label}</span>
                 {item.countKey && count > 0 ? (
-                  <span className="cms-nav-count" aria-label={`${count} ${item.label.toLowerCase()}`}>
+                  <span
+                    className="cms-nav-count"
+                    aria-label={`${count} ${countLabel}`}
+                    title={`${count} ${countLabel}`}
+                  >
                     {count}
                   </span>
                 ) : null}

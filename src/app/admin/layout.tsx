@@ -6,6 +6,7 @@ import { FoldedMark } from "@/components/icons";
 import { CmsAuthBoundary } from "@/components/cms/cms-auth-boundary";
 import { IconExternal } from "@/components/cms/cms-icons";
 import { CmsNavLive } from "@/components/cms/cms-nav-live";
+import { CmsStoryRail } from "@/components/cms/cms-story-rail";
 import { ConvexProvider } from "@/components/convex-provider";
 import { isAllowedCmsAuthor } from "@/lib/cms-auth";
 import { getCmsSetupStatus } from "@/lib/cms-env";
@@ -55,6 +56,7 @@ export default async function CmsLayout({
           </div>
 
           <CmsNavLive />
+          <CmsStoryRail />
 
           <div className="cms-rail-foot">
             <Link href="/" target="_blank" rel="noreferrer">

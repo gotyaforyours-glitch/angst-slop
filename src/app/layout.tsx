@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import "./paper-book.css";
 import "./cms-paper.css";
+import "./cms-workspace.css";
 import { siteOrigin } from "@/lib/metadata";
 
 const displayFont = EB_Garamond({

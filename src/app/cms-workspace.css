@@ -1,0 +1,432 @@
+/* =========================================================================
+   Story-first author workspace: live badges, story shelves, the story
+   header + tabs, the "writing in" rail panel, and the chapter status banner.
+   Scoped to .cms-shell; colours come from the Daylight Desk tokens.
+   ========================================================================= */
+
+/* ---- Live badges ------------------------------------------------------- */
+.cms-shell .cms-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cms-shell .cms-live.is-lg {
+  min-height: 30px;
+  padding: 4px 13px;
+  font-size: 14px;
+}
+
+.cms-shell .cms-live-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cms-shell .cms-live.is-live {
+  background: #e3efe2;
+  border-color: #b9d3b6;
+  color: #2f6a35;
+}
+
+.cms-shell .cms-live.is-scheduled {
+  background: #e6ecf6;
+  border-color: #bccbe3;
+  color: #34507f;
+}
+
+.cms-shell .cms-live.is-private {
+  background: #f6ead6;
+  border-color: #e2c9a0;
+  color: #85571a;
+}
+
+.cms-shell .cms-live.is-hidden {
+  background: #ece8e4;
+  border-color: #d3ccc5;
+  color: #5d554f;
+}
+
+/* Bare dots (rail chapter list) take the same tones. */
+.cms-shell .cms-live-dot.is-live { color: #3f8a46; }
+.cms-shell .cms-live-dot.is-scheduled { color: #4467a3; }
+.cms-shell .cms-live-dot.is-private { color: #c98a2e; }
+.cms-shell .cms-live-dot.is-hidden { color: #9b928b; }
+
+/* ---- Filter row as links ---------------------------------------------- */
+.cms-shell a.cms-filter-btn {
+  text-decoration: none;
+}
+
+.cms-shell .cms-filter-row {
+  margin-bottom: 18px;
+}
+
+/* ---- Shelves (series groups) ------------------------------------------ */
+.cms-shell .cms-shelves {
+  display: grid;
+  gap: 22px;
+}
+
+.cms-shell .cms-shelf {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cms-shell .cms-shelf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.cms-shell .cms-shelf-kicker {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.cms-shell .cms-shelf-title {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cms-shell .cms-shelf-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cms-shell .cms-shelf-title a:hover {
+  text-decoration: underline;
+}
+
+.cms-shell .cms-shelf-copy {
+  max-width: 62ch;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-shelf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.cms-shell .cms-shelf-empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* ---- Story / chapter rows --------------------------------------------- */
+.cms-shell .cms-story-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-shell .cms-story-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cms-shell .cms-story-link:hover {
+  border-color: var(--border-strong);
+  background: #fffaf2;
+}
+
+.cms-shell .cms-story-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cms-shell .cms-story-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cms-shell .cms-story-title.is-chapter {
+  font-size: 15px;
+}
+
+.cms-shell .cms-story-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-story-sub .meta-sep {
+  margin: 0 6px;
+}
+
+.cms-shell .cms-story-flag {
+  color: #85571a;
+  font-weight: 650;
+}
+
+.cms-shell .cms-story-side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: none;
+}
+
+.cms-shell .cms-story-date {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---- Story header + tabs ---------------------------------------------- */
+.cms-shell .cms-story-head {
+  margin: 0 0 18px;
+}
+
+.cms-shell .cms-story-head-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cms-shell .cms-story-head-detail {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.cms-shell .cms-story-head-meta {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-story-head-meta .meta-sep {
+  margin: 0 6px;
+}
+
+.cms-shell .cms-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.cms-shell .cms-tab {
+  padding: 9px 14px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cms-shell .cms-tab:hover {
+  color: var(--text);
+}
+
+.cms-shell .cms-tab.is-active {
+  border-bottom-color: var(--rose);
+  color: var(--text);
+}
+
+.cms-shell .cms-story-pane-narrow {
+  max-width: 820px;
+}
+
+/* ---- Chapter status banner -------------------------------------------- */
+.cms-shell .cms-chapter-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.cms-shell .cms-chapter-banner.is-live { border-left-color: #3f8a46; }
+.cms-shell .cms-chapter-banner.is-scheduled { border-left-color: #4467a3; }
+.cms-shell .cms-chapter-banner.is-private { border-left-color: #c98a2e; }
+.cms-shell .cms-chapter-banner.is-hidden { border-left-color: #9b928b; }
+
+.cms-shell .cms-chapter-banner-text {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.cms-shell .cms-chapter-banner-pos {
+  color: var(--text-muted);
+}
+
+.cms-shell .cms-chapter-banner-pos b {
+  color: var(--text);
+}
+
+/* ---- "Writing in" rail panel ------------------------------------------ */
+.cms-shell .cms-rail:has(.cms-story-rail) .cms-nav {
+  flex: 0 0 auto;
+}
+
+.cms-shell .cms-story-rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.cms-shell .cms-story-rail .cms-nav-group {
+  margin-top: 10px;
+}
+
+.cms-shell .cms-story-rail-head {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.cms-shell .cms-story-rail-series {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.cms-shell .cms-story-rail-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.cms-shell .cms-story-rail-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-shell .cms-story-rail-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.cms-shell .cms-story-rail-link:hover {
+  background: rgba(156, 63, 92, 0.07);
+}
+
+.cms-shell .cms-story-rail-link.is-active {
+  background: rgba(156, 63, 92, 0.13);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.cms-shell .cms-story-rail-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cms-shell .cms-story-rail-new {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  color: var(--rose);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---- Small screens ----------------------------------------------------- */
+@media (max-width: 900px) {
+  .cms-shell .cms-story-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cms-shell .cms-story-link,
+  .cms-shell .cms-shelf-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cms-shell .cms-story-side,
+  .cms-shell .cms-shelf-actions {
+    justify-items: start;
+    justify-content: flex-start;
+  }
+}
+
+/* Tabs scroll on narrow screens without showing a scrollbar. */
+.cms-shell .cms-tabs {
+  scrollbar-width: none;
+}
+
+.cms-shell .cms-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Chapter status pills use the same colours as the live badges. */
+.cms-shell .cms-status.is-published,
+.cms-shell .cms-status.is-ongoing,
+.cms-shell .cms-status.is-completed { color: #2f6a35; }
+.cms-shell .cms-status.is-published .cms-status-dot,
+.cms-shell .cms-status.is-ongoing .cms-status-dot,
+.cms-shell .cms-status.is-completed .cms-status-dot { background: #3f8a46; border-color: #3f8a46; }
+.cms-shell .cms-status.is-scheduled { color: #34507f; }
+.cms-shell .cms-status.is-scheduled .cms-status-dot { border-color: #4467a3; }
+.cms-shell .cms-status.is-draft { color: #85571a; }
+.cms-shell .cms-status.is-draft .cms-status-dot { background: #c98a2e; border-color: #c98a2e; }

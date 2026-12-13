@@ -1,5 +1,6 @@
-import { CmsWorkspace } from "@/components/cms/cms-workspace";
+import { redirect } from "next/navigation";
 
-export default function CmsChaptersPage() {
-  return <CmsWorkspace view="chapters" />;
+/** Folded into the Stories page. */
+export default function CmsChaptersRedirect() {
+  redirect("/admin/stories");
 }

@@ -1,5 +1,6 @@
-import { CmsWorkspace } from "@/components/cms/cms-workspace";
+import { redirect } from "next/navigation";
 
-export default function CmsScheduledPage() {
-  return <CmsWorkspace view="scheduled" />;
+/** Folded into the Stories page. */
+export default function CmsScheduledRedirect() {
+  redirect("/admin/stories?show=scheduled");
 }

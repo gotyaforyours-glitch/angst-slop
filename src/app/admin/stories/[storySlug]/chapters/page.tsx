@@ -1,8 +1,9 @@
-import { CmsWorkspace } from "@/components/cms/cms-workspace";
+import { redirect } from "next/navigation";
 
 type Params = { params: Promise<{ storySlug: string }> };
 
-export default async function StoryChaptersPage({ params }: Params) {
+/** Chapters now live on the story's own page. */
+export default async function StoryChaptersRedirect({ params }: Params) {
   const { storySlug } = await params;
-  return <CmsWorkspace view="storyChapters" storySlug={storySlug} />;
+  redirect(`/admin/stories/${storySlug}`);
 }

@@ -1256,3 +1256,8 @@ body:has(.site-shell)::after {
   background: var(--rose);
   transform: rotate(45deg);
 }
+
+/* The sideways letter note collided with the ARCHIVED stamp; retire it everywhere. */
+.site-shell .letter-object::after {
+  display: none;
+}

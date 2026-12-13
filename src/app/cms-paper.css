@@ -1,0 +1,110 @@
+/* =========================================================================
+   CMS "Daylight Desk" — a light, high-contrast skin for the private author
+   workspace. Scoped to pages that render .cms-shell, so the public archive's
+   Paper Book theme is untouched. Layout and density stay as they were; only
+   the palette changes.
+   ========================================================================= */
+
+html:has(.cms-shell),
+body:has(.cms-shell),
+.cms-shell {
+  color-scheme: light;
+
+  --line: rgba(43, 36, 32, 0.16);
+  --line-strong: rgba(43, 36, 32, 0.32);
+
+  --bg: #f8f4ec;
+  --bg-soft: #efe8db;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --surface-reader: #fffdf8;
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+
+  --text: #241e1a;
+  --text-soft: #4a3f3a;
+  --text-muted: #6d625b;
+  --silver: #1f1915;
+  --lavender: #4a3f3a;
+  --smoke: #6d625b;
+  --ash: #857a72;
+  --bone: #241e1a;
+
+  /* Accents: dried rose, deepened so it reads on cream. */
+  --rose: #9c3f5c;
+  --purple: #9c3f5c;
+  --indigo: #6c4a86;
+  --violet: #6c4a86;
+  --purple-deep: #f2e3e8;
+  --berry: #7a2d46;
+  --warning: #a3343f;
+  --focus: #9c3f5c;
+}
+
+html:has(.cms-shell),
+body:has(.cms-shell) {
+  background: #f8f4ec;
+  color: #241e1a;
+}
+
+/* The public grain/vignette overlays are tuned for a dark page; drop them. */
+body:has(.cms-shell)::before,
+body:has(.cms-shell)::after {
+  display: none;
+}
+
+/* Hard-coded dark tints in the CMS stylesheet, re-tinted for daylight. */
+.cms-shell .cms-topbar {
+  background: rgba(248, 244, 236, 0.92);
+}
+
+.cms-shell .cms-nav-link:hover {
+  background: rgba(156, 63, 92, 0.07);
+}
+
+.cms-shell .cms-nav-link[aria-current="page"],
+.cms-shell .cms-nav-link.is-active {
+  background: rgba(156, 63, 92, 0.12);
+  color: #1f1915;
+}
+
+.cms-shell .cms-setup-list code,
+.cms-shell .cms-filter-btn span {
+  background: rgba(43, 36, 32, 0.06);
+}
+
+/* Form controls: white fields with a visible edge. */
+.cms-shell input:not([type="checkbox"]):not([type="radio"]),
+.cms-shell select,
+.cms-shell textarea {
+  background: #ffffff;
+  color: #241e1a;
+  border-color: rgba(43, 36, 32, 0.28);
+}
+
+.cms-shell input::placeholder,
+.cms-shell textarea::placeholder {
+  color: #8f847c;
+}
+
+.cms-shell input:focus,
+.cms-shell select:focus,
+.cms-shell textarea:focus {
+  outline: 2px solid rgba(156, 63, 92, 0.45);
+  outline-offset: 1px;
+}
+
+/* The chapter editor writes on paper, like the reader. */
+.cms-shell .ProseMirror,
+.cms-shell [contenteditable="true"] {
+  background: #fffdf8;
+  color: #241e1a;
+}
+
+.cms-shell ::selection {
+  background: rgba(156, 63, 92, 0.2);
+}
+
+.cms-shell .cms-editor-surface {
+  background: #fffdf8;
+}

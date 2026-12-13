@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import "./paper-book.css";
+import "./cms-paper.css";
 import { siteOrigin } from "@/lib/metadata";
 
 const displayFont = EB_Garamond({

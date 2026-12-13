@@ -430,3 +430,205 @@
 .cms-shell .cms-status.is-scheduled .cms-status-dot { border-color: #4467a3; }
 .cms-shell .cms-status.is-draft { color: #85571a; }
 .cms-shell .cms-status.is-draft .cms-status-dot { background: #c98a2e; border-color: #c98a2e; }
+
+/* =========================================================================
+   Quieter "writing app" pass: system (Apple) UI font, fewer boxes, hairline
+   dividers instead of cards, flat rails. Reader/editor prose keeps its font.
+   ========================================================================= */
+.cms-shell {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+
+.cms-shell .cms-topbar-title,
+.cms-shell .cms-shelf-title,
+.cms-shell .cms-brand-name {
+  font-family: var(--font-ui);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.cms-shell .cms-topbar {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}
+
+/* Rails: flat, no panel colour. */
+.cms-shell .cms-rail {
+  background: #f3efe7;
+}
+
+.cms-shell .cms-nav-group {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f847c;
+}
+
+.cms-shell .cms-nav-link {
+  min-height: 32px;
+  font-size: 14px;
+}
+
+.cms-shell .cms-story-rail-head {
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+}
+
+/* Shelves become sections with a heading and a rule, not cards. */
+.cms-shell .cms-shelves {
+  gap: 34px;
+}
+
+.cms-shell .cms-shelf {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cms-shell .cms-shelf-head {
+  padding-bottom: 10px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.cms-shell .cms-shelf-kicker {
+  color: #8f847c;
+  font-weight: 600;
+}
+
+/* Rows: a plain list with hairlines, like AO3/WordPress tables. */
+.cms-shell .cms-story-list {
+  gap: 0;
+}
+
+.cms-shell .cms-story-link {
+  padding: 13px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.cms-shell .cms-story-link:hover {
+  background: rgba(43, 36, 32, 0.03);
+}
+
+.cms-shell .cms-story-title {
+  font-weight: 600;
+  color: #7a2d46;
+}
+
+.cms-shell .cms-story-link:hover .cms-story-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Badges: text with a dot, no pill. */
+.cms-shell .cms-live {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+.cms-shell .cms-live.is-lg {
+  padding: 0;
+  font-size: 14px;
+}
+
+/* Filters as text tabs. */
+.cms-shell .cms-filter-row {
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cms-shell .cms-filter-btn {
+  min-height: 0;
+  padding: 8px 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cms-shell .cms-filter-btn.is-active,
+.cms-shell .cms-filter-btn:hover {
+  background: transparent;
+  border-bottom-color: var(--rose);
+  color: var(--text);
+}
+
+/* Chapter rows in a story: hairlines, not cards. */
+.cms-shell .cms-sort-row {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Chapter status: a thin line of text, not a boxed banner. */
+.cms-shell .cms-chapter-banner {
+  padding: 4px 0 4px 12px;
+  border: 0;
+  border-left: 3px solid;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Buttons: lighter. */
+.cms-shell .cms-btn {
+  box-shadow: none;
+  border-radius: 6px;
+  font-weight: 550;
+}
+
+/* Editor: the page is the paper; side panel is plain. */
+.cms-shell .cms-editor-surface {
+  border: 0;
+  box-shadow: none;
+}
+
+.cms-shell .cms-toolbar {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cms-shell .cms-side-block,
+.cms-shell .cms-editor-side {
+  background: transparent;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.cms-shell .cms-stat {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.cms-shell .cms-live.is-live,
+.cms-shell .cms-live.is-scheduled,
+.cms-shell .cms-live.is-private,
+.cms-shell .cms-live.is-hidden {
+  background: transparent;
+  border-color: transparent;
+}
+
+.cms-shell .cms-editor-side {
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  padding-left: 18px;
+}

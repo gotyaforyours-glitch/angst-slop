@@ -303,7 +303,7 @@ export function ChapterEditor({
           </div>
           <div className="cms-field">
             <label className="cms-label" htmlFor={`${baseId}-summary`}>
-              Summary <span className="cms-optional">optional</span>
+              Author&apos;s note <span className="cms-optional">optional</span>
             </label>
             <input
               id={`${baseId}-summary`}

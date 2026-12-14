@@ -1549,3 +1549,30 @@ export const deleteSeries = mutationGeneric({
     return { ok: true as const, unlinked: stories.length };
   },
 });
+
+// Maintenance: bulk publish (run via admin key). Same path as publishChapterNow.
+export const adminPublishChapters = internalMutationGeneric({
+  args: { chapterIds: v.array(v.id("chapters")), startAt: v.number() },
+  handler: async (ctx, args) => {
+    let n = 0;
+    for (const chapterId of args.chapterIds) {
+      const chapter = await getDoc(ctx, chapterId);
+      if (!chapter || chapterStatus(chapter) === "published") continue;
+      await publishChapter(ctx, chapterId, args.startAt + n);
+      n += 1;
+    }
+    return { published: n };
+  },
+});
+
+export const adminSetStatus = internalMutationGeneric({
+  args: {
+    table: v.union(v.literal("stories"), v.literal("series")),
+    id: v.string(),
+    status: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id as GenericId<"stories">, { status: args.status, updatedAt: Date.now() } as never);
+    return { ok: true };
+  },
+});

@@ -54,7 +54,7 @@ export function AuthorNote({ text }: { text?: string }) {
 
 export function BulletinPost({ post, full = false }: { post: PublicBulletinPost; full?: boolean }) {
   return (
-    <article className={`bulletin-post${full ? " is-full" : ""}`} id={`note-${post.id}`}>
+    <article className={`bulletin-post${full ? " is-full" : ""}${post.body.length > 320 ? " is-long" : ""}`} id={`note-${post.id}`}>
       <p className="bulletin-date">
         {post.pinned ? <span className="bulletin-pin" aria-label="Pinned">📌</span> : null}
         {formatDateCompact(post.createdAt)}

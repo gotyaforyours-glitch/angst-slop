@@ -1576,3 +1576,179 @@ export const adminSetStatus = internalMutationGeneric({
     return { ok: true };
   },
 });
+
+export const adminUpsertStory = internalMutationGeneric({
+  args: {
+    id: v.optional(v.id("stories")),
+    title: v.string(),
+    slug: v.string(),
+    subtitle: v.optional(v.string()),
+    synopsis: v.string(),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("ongoing"),
+      v.literal("completed"),
+      v.literal("hidden"),
+      v.literal("archived"),
+    ),
+    seriesSlug: v.optional(v.string()),
+    featured: v.boolean(),
+    tagSlugs: v.array(v.string()),
+    warningSlugs: v.array(v.string()),
+    coverAssetId: v.optional(v.id("coverAssets")),
+    removeCover: v.optional(v.boolean()),
+    visionAssetId: v.optional(v.id("coverAssets")),
+    removeVision: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await adminAuthorId(ctx);
+    const now = Date.now();
+    const slug = normalizeSlug(args.slug);
+    if (!slug) {
+      throw new Error("SLUG_REQUIRED: story slug is required.");
+    }
+    const title = requiredText(args.title, "TITLE_REQUIRED: story title is required.");
+    const synopsis = requiredText(
+      args.synopsis,
+      "SYNOPSIS_REQUIRED: story synopsis is required.",
+    );
+    await assertSlugAvailable(ctx, "stories", slug, args.id);
+
+    const seriesId = args.seriesSlug
+      ? await findIdBySlug(ctx, "series", normalizeSlug(args.seriesSlug))
+      : undefined;
+    if (args.seriesSlug && !seriesId) {
+      throw new Error("SERIES_NOT_FOUND: selected series was not found.");
+    }
+
+    const tagIds = await tagIdsForSlugs(ctx, args.tagSlugs);
+    const warningTagIds = await tagIdsForSlugs(ctx, args.warningSlugs, "warning");
+    const existing = args.id ? await getDoc(ctx, args.id) : null;
+    const coverAssetId = args.removeCover
+      ? undefined
+      : args.coverAssetId ?? optionalId(existing, "coverAssetId");
+    const visionAssetId = args.removeVision
+      ? undefined
+      : args.visionAssetId ?? optionalId(existing, "visionAssetId");
+
+    const patch = {
+      authorId: userId,
+      seriesId,
+      coverAssetId,
+      visionAssetId,
+      title,
+      slug,
+      subtitle: cleanOptional(args.subtitle),
+      synopsis,
+      status: args.status,
+      featured: args.featured,
+      tagIds,
+      warningTagIds,
+      updatedAt: now,
+    };
+
+    let storyId = args.id;
+    if (storyId) {
+      await ctx.db.patch(storyId, patch);
+      if (args.removeCover && existing) {
+        await deleteCoverAsset(
+          ctx,
+          optionalId(existing, "coverAssetId") as GenericId<"coverAssets"> | undefined,
+        );
+      }
+      if (args.removeVision && existing) {
+        await deleteCoverAsset(
+          ctx,
+          optionalId(existing, "visionAssetId") as GenericId<"coverAssets"> | undefined,
+        );
+      }
+    } else {
+      storyId = await ctx.db.insert("stories", stripUndefined({
+        ...patch,
+        sortOrder: now,
+        publishedAt: isPublicStoryStatus(args.status) ? now : undefined,
+        latestPublishedAt: undefined,
+        createdAt: now,
+      }));
+    }
+
+    await rewriteStoryTags(ctx, storyId, tagIds, warningTagIds, now);
+    return { id: storyId, slug };
+  },
+});
+
+export const adminUpsertChapterDraft = internalMutationGeneric({
+  args: {
+    id: v.optional(v.id("chapters")),
+    storySlug: v.string(),
+    title: v.string(),
+    slug: v.string(),
+    summary: v.optional(v.string()),
+    songUrl: v.optional(v.string()),
+    songLabel: v.optional(v.string()),
+    blocks: v.array(chapterBlockArg),
+    wordCount: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await adminAuthorId(ctx);
+    const now = Date.now();
+    const story = await findBySlug(ctx, "stories", normalizeSlug(args.storySlug));
+    if (!story) {
+      throw new Error("STORY_NOT_FOUND: story was not found.");
+    }
+
+    const slug = normalizeSlug(args.slug);
+    if (!slug) {
+      throw new Error("SLUG_REQUIRED: chapter slug is required.");
+    }
+    const title = requiredText(
+      args.title,
+      "TITLE_REQUIRED: chapter title is required.",
+    );
+    await assertChapterSlugAvailable(ctx, String(story._id), slug, args.id);
+
+    const existing = args.id ? await getDoc(ctx, args.id) : null;
+    if (existing && idString(existing, "storyId") !== String(story._id)) {
+      throw new Error("CHAPTER_STORY_MISMATCH: chapter does not belong to this story.");
+    }
+    const sortOrder =
+      optionalNumberField(existing, "sortOrder") ??
+      nextChapterSortOrder(await chaptersForStory(ctx, String(story._id)));
+
+    const patch = {
+      storyId: story._id as GenericId<"stories">,
+      authorId: userId,
+      title,
+      slug,
+      summary: cleanOptional(args.summary),
+      songUrl: cleanOptional(args.songUrl),
+      songLabel: cleanOptional(args.songLabel),
+      status: enumString(existing, "status", "draft"),
+      sortOrder,
+      wordCount: args.wordCount,
+      updatedAt: now,
+    };
+
+    let chapterId = args.id;
+    if (chapterId) {
+      await ctx.db.patch(chapterId, patch);
+    } else {
+      chapterId = await ctx.db.insert("chapters", stripUndefined({
+        ...patch,
+        createdAt: now,
+      }));
+    }
+
+    await rewriteChapterBlocks(ctx, chapterId, String(story._id), args.blocks, now);
+    return { id: chapterId, slug };
+  },
+});
+
+async function adminAuthorId(ctx: MutationCtx) {
+  const author = (await ctx.db
+    .query("users")
+    .withIndex("by_role", (q) => q.eq("role", "author"))
+    .first()) as Doc | null;
+  if (!author) throw new Error("NO_AUTHOR_USER");
+  return author._id as GenericId<"users">;
+}

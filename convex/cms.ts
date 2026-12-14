@@ -1117,7 +1117,7 @@ async function assertChapterSlugAvailable(
 ) {
   const conflict = ((await ctx.db
     .query("chapters")
-    .withIndex("by_story_slug", (query) =>
+    .withIndex("by_story_slug", (query: any) =>
       query.eq("storyId", storyId as GenericId<"stories">).eq("slug", slug),
     )
     .collect()) as Doc[]).find(

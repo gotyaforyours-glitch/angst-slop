@@ -1468,3 +1468,84 @@ export const splitChaptersIntoStory = internalMutationGeneric({
     return { to: String(toId), moved: moved.length, remaining: left.length };
   },
 });
+
+// Deleting: chapters one at a time (a whole story can exceed one transaction's
+// read limit), then the empty story; series only unlink their stories.
+export const deleteChapter = mutationGeneric({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    await requireAuthorUser(ctx);
+    const chapter = (await ctx.db.get(args.chapterId)) as Doc | null;
+    if (!chapter) return { ok: true as const };
+    const storyId = idString(chapter, "storyId");
+    const blocks = (await ctx.db
+      .query("chapterBlocks")
+      .withIndex("by_chapter_order", (q) => q.eq("chapterId", args.chapterId))
+      .collect()) as Doc[];
+    for (const block of blocks) await ctx.db.delete(block._id);
+    const queued = (await ctx.db
+      .query("scheduledPublishes")
+      .withIndex("by_chapter", (q) => q.eq("chapterId", args.chapterId))
+      .collect()) as Doc[];
+    for (const row of queued) await ctx.db.delete(row._id);
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_chapter_status_created", (q) => q.eq("chapterId", args.chapterId))
+      .collect()) as Doc[];
+    for (const comment of comments) await ctx.db.delete(comment._id);
+    await ctx.db.delete(args.chapterId);
+    const left = (await chaptersForStory(ctx, storyId)).sort(bySortOrder);
+    for (let i = 0; i < left.length; i += 1) {
+      if ((left[i] as Record<string, unknown>).sortOrder !== i + 1) {
+        await ctx.db.patch(left[i]._id, { sortOrder: i + 1 } as never);
+      }
+    }
+    return { ok: true as const };
+  },
+});
+
+export const deleteStory = mutationGeneric({
+  args: { storyId: v.id("stories") },
+  handler: async (ctx, args) => {
+    await requireAuthorUser(ctx);
+    const story = (await ctx.db.get(args.storyId)) as Doc | null;
+    if (!story) return { ok: true as const };
+    const chapters = await chaptersForStory(ctx, String(args.storyId));
+    if (chapters.length > 0) {
+      throw new Error("STORY_NOT_EMPTY: delete its chapters first.");
+    }
+    const tags = (await ctx.db
+      .query("storyTags")
+      .withIndex("by_story", (q) => q.eq("storyId", args.storyId))
+      .collect()) as Doc[];
+    for (const row of tags) await ctx.db.delete(row._id);
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_story_status_created", (q) => q.eq("storyId", args.storyId))
+      .collect()) as Doc[];
+    for (const comment of comments) await ctx.db.delete(comment._id);
+    await ctx.db.delete(args.storyId);
+    return { ok: true as const };
+  },
+});
+
+export const deleteSeries = mutationGeneric({
+  args: { seriesId: v.id("series") },
+  handler: async (ctx, args) => {
+    await requireAuthorUser(ctx);
+    const series = (await ctx.db.get(args.seriesId)) as Doc | null;
+    if (!series) return { ok: true as const };
+    const stories = (await ctx.db
+      .query("stories")
+      .withIndex("by_series", (q) => q.eq("seriesId", args.seriesId))
+      .collect()) as Doc[];
+    for (const story of stories) await ctx.db.patch(story._id, { seriesId: undefined } as never);
+    const comments = (await ctx.db
+      .query("comments")
+      .withIndex("by_series_status_created", (q) => q.eq("seriesId", args.seriesId))
+      .collect()) as Doc[];
+    for (const comment of comments) await ctx.db.delete(comment._id);
+    await ctx.db.delete(args.seriesId);
+    return { ok: true as const, unlinked: stories.length };
+  },
+});

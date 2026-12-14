@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CmsDeleteZone } from "./cms-delete-zone";
 import { useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
@@ -295,6 +296,9 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
     return (
       <SeriesFormView
         series={series}
+        storyCount={
+          series ? dashboard.stories.filter((item) => item.seriesSlug === series.slug).length : 0
+        }
         onSubmit={(values) => saveSeries(values, series?.id)}
       />
     );
@@ -1124,9 +1128,11 @@ function commentTargetContext(comment: CmsComment) {
 
 function SeriesFormView({
   series,
+  storyCount,
   onSubmit,
 }: {
   series?: CmsSeries;
+  storyCount?: number;
   onSubmit: (values: SeriesFormValues) => Promise<void>;
 }) {
   return (
@@ -1148,6 +1154,17 @@ function SeriesFormView({
         }}
         onSubmit={onSubmit}
       />
+      {series ? (
+        <CmsDeleteZone
+          target={{
+            kind: "series",
+            id: series.id,
+            title: series.title,
+            storyCount: storyCount ?? 0,
+            backHref: "/admin/stories",
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -1232,7 +1249,18 @@ function StoryFormView({
   return (
     <div className="cms-content">
       <StoryHeader story={story} dashboard={dashboard} tab="details" />
-      <div className="cms-story-pane-narrow">{form}</div>
+      <div className="cms-story-pane-narrow">
+        {form}
+        <CmsDeleteZone
+          target={{
+            kind: "story",
+            id: story.id,
+            title: story.title,
+            chapterIds: story.chapters.map((chapter) => chapter.id),
+            backHref: "/admin/stories",
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -1476,6 +1504,18 @@ function ChapterFormView({
         onPublish={canPublishOrSchedule ? onPublish : undefined}
         onSchedule={canPublishOrSchedule ? onSchedule : undefined}
       />
+      {chapter ? (
+        <div className="cms-story-pane-narrow">
+          <CmsDeleteZone
+            target={{
+              kind: "chapter",
+              id: chapter.id,
+              title: chapter.title,
+              backHref: base,
+            }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

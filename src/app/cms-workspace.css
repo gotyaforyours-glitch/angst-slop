@@ -889,3 +889,25 @@
     max-width: 80ch;
   }
 }
+
+
+/* Delete zone: quiet, below the form, dried-rose danger */
+.cms-delete-zone {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cms-line, rgba(0, 0, 0, 0.12));
+}
+.cms-delete-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+.cms-btn.is-danger {
+  color: #9b2c2c;
+  border-color: rgba(155, 44, 44, 0.45);
+  background: transparent;
+}
+.cms-btn.is-danger:hover:not(:disabled) {
+  background: #9b2c2c;
+  color: #fff;
+}

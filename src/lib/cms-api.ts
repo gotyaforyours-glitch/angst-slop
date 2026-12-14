@@ -127,6 +127,15 @@ export const cmsRefs = {
     SocialAccountSaveArgs,
     { id: string }
   >("cms:upsertSocialAccount"),
+  deleteChapter: makeFunctionReference<"mutation", { chapterId: string }, { ok: true }>(
+    "cms:deleteChapter",
+  ),
+  deleteStory: makeFunctionReference<"mutation", { storyId: string }, { ok: true }>(
+    "cms:deleteStory",
+  ),
+  deleteSeries: makeFunctionReference<"mutation", { seriesId: string }, { ok: true }>(
+    "cms:deleteSeries",
+  ),
   deleteSocialAccount: makeFunctionReference<
     "mutation",
     { id: string },

@@ -1398,3 +1398,73 @@ function stripUndefined(object: Record<string, unknown>) {
   }
   return output;
 }
+
+// Maintenance (run with `npx convex run cms:splitChaptersIntoStory` + deploy key).
+// Moves chapters from one story into a (new or existing) story in the same series.
+export const splitChaptersIntoStory = internalMutationGeneric({
+  args: {
+    fromSlug: v.string(),
+    toSlug: v.string(),
+    toTitle: v.string(),
+    toSynopsis: v.string(),
+    chapterSlugs: v.array(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const from = await findBySlug(ctx, "stories", normalizeSlug(args.fromSlug));
+    if (!from) throw new Error("FROM_NOT_FOUND");
+    let to = await findBySlug(ctx, "stories", normalizeSlug(args.toSlug));
+    if (!to) {
+      const { _id, _creationTime, ...rest } = from as Doc & Record<string, unknown>;
+      void _id; void _creationTime;
+      const newId = await ctx.db.insert("stories", stripUndefined({
+        ...rest,
+        title: args.toTitle,
+        slug: normalizeSlug(args.toSlug),
+        synopsis: args.toSynopsis,
+        subtitle: undefined,
+        featured: false,
+        coverAssetId: undefined,
+        visionAssetId: undefined,
+        sortOrder: ((from as Record<string, unknown>).sortOrder as number | undefined ?? 0) + 1,
+        createdAt: now,
+        updatedAt: now,
+      }) as never);
+      const tagRows = (await ctx.db
+        .query("storyTags")
+        .withIndex("by_story", (q) => q.eq("storyId", from._id as GenericId<"stories">))
+        .collect()) as Doc[];
+      for (const row of tagRows) {
+        const { _id: _r, _creationTime: _c, ...tag } = row as Doc & Record<string, unknown>;
+        void _r; void _c;
+        await ctx.db.insert("storyTags", { ...tag, storyId: newId, createdAt: now } as never);
+      }
+      to = (await ctx.db.get(newId)) as Doc;
+    }
+    const toId = to._id as GenericId<"stories">;
+    const existing = await chaptersForStory(ctx, String(toId));
+    let order = existing.length;
+    const source = await chaptersForStory(ctx, String(from._id));
+    const moved: string[] = [];
+    for (const slug of args.chapterSlugs) {
+      const chapter = source.find((c) => stringField(c, "slug") === slug);
+      if (!chapter) throw new Error("CHAPTER_NOT_FOUND: " + slug);
+      order += 1;
+      await ctx.db.patch(chapter._id, { storyId: toId, sortOrder: order, updatedAt: now } as never);
+      const blocks = (await ctx.db
+        .query("chapterBlocks")
+        .withIndex("by_chapter_order", (q) => q.eq("chapterId", chapter._id as GenericId<"chapters">))
+        .collect()) as Doc[];
+      for (const b of blocks) await ctx.db.patch(b._id, { storyId: toId } as never);
+      const comments = (await ctx.db
+        .query("comments")
+        .withIndex("by_chapter_status_created", (q) => q.eq("chapterId", chapter._id as GenericId<"chapters">))
+        .collect()) as Doc[];
+      for (const cm of comments) await ctx.db.patch(cm._id, { storyId: toId } as never);
+      moved.push(slug);
+    }
+    const left = (await chaptersForStory(ctx, String(from._id))).sort(bySortOrder);
+    for (let i = 0; i < left.length; i += 1) await ctx.db.patch(left[i]._id, { sortOrder: i + 1 } as never);
+    return { to: String(toId), moved: moved.length, remaining: left.length };
+  },
+});

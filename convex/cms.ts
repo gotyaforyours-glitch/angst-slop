@@ -908,7 +908,10 @@ async function rewriteStoryTags(
   warningTagIds: GenericId<"tags">[],
   now: number,
 ) {
-  const current = (await collect(ctx, "storyTags")).filter(
+  const current = ((await ctx.db
+    .query("storyTags")
+    .withIndex("by_story", (query) => query.eq("storyId", storyId as GenericId<"stories">))
+    .collect()) as Doc[]).filter(
     (row) => idString(row, "storyId") === String(storyId),
   );
   for (const row of current) {
@@ -1112,7 +1115,12 @@ async function assertChapterSlugAvailable(
   slug: string,
   ownId?: GenericId<string>,
 ) {
-  const conflict = (await collect(ctx, "chapters")).find(
+  const conflict = ((await ctx.db
+    .query("chapters")
+    .withIndex("by_story_slug", (query) =>
+      query.eq("storyId", storyId as GenericId<"stories">).eq("slug", slug),
+    )
+    .collect()) as Doc[]).find(
     (chapter) =>
       idString(chapter, "storyId") === storyId &&
       stringField(chapter, "slug") === slug &&
@@ -1144,7 +1152,10 @@ async function collect(ctx: QueryCtx | MutationCtx, table: string) {
 }
 
 async function chaptersForStory(ctx: QueryCtx | MutationCtx, storyId: string) {
-  return (await collect(ctx, "chapters"))
+  return ((await ctx.db
+    .query("chapters")
+    .withIndex("by_story_order", (query) => query.eq("storyId", storyId as GenericId<"stories">))
+    .collect()) as Doc[])
     .filter((chapter) => idString(chapter, "storyId") === storyId)
     .sort(bySortOrder);
 }

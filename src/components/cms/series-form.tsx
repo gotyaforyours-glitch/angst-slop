@@ -11,6 +11,7 @@ export type SeriesFormValues = {
   title: string;
   slug: string;
   summary: string;
+  authorNote: string;
   status: SeriesStatusValue;
 };
 
@@ -158,6 +159,21 @@ export function SeriesForm({
             placeholder="What ties these stories together."
             rows={3}
           />
+        </div>
+
+        <div className="cms-field">
+          <label className="cms-label" htmlFor={`${baseId}-author-note`}>
+            Author&apos;s note <span className="cms-optional">optional</span>
+          </label>
+          <textarea
+            id={`${baseId}-author-note`}
+            className="cms-textarea"
+            value={values.authorNote}
+            onChange={(e) => update("authorNote", e.target.value)}
+            placeholder="Your own words about the series."
+            rows={5}
+          />
+          <p className="cms-hint">Shown as “From the author” under the summary, before the stories. Leave empty to hide it. A blank line starts a new paragraph.</p>
         </div>
 
         <div className="cms-field cms-field-compact">

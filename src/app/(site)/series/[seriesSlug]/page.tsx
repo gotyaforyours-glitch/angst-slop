@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StoryRow } from "@/components/story-card";
 import { EmptyState } from "@/components/empty-state";
 import { SeriesComments } from "@/components/story-comments";
+import { AuthorNote } from "@/components/author-note";
 import { getSeriesContent } from "@/lib/content";
 import { missingPublicMetadata, publicMetadata } from "@/lib/metadata";
 
@@ -48,6 +49,10 @@ export default async function SeriesPage({ params }: Params) {
         <h1 className="page-title">{series.title}</h1>
         <p className="page-copy">{series.summary}</p>
       </header>
+
+      <div className="page-author-note">
+        <AuthorNote text={series.authorNote} />
+      </div>
 
       {stories.length > 0 ? (
         <div className="story-list">

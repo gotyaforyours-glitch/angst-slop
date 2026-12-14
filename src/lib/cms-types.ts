@@ -23,6 +23,7 @@ export type CmsSeries = {
   title: string;
   slug: string;
   summary: string;
+  authorNote: string;
   status: CmsSeriesStatus;
   storyCount: number;
   updatedAt: string;
@@ -66,6 +67,7 @@ export type CmsStory = {
   slug: string;
   subtitle: string;
   synopsis: string;
+  authorNote: string;
   status: CmsStoryStatus;
   seriesId?: string;
   seriesSlug?: string;
@@ -119,6 +121,7 @@ export type CmsDashboard = {
   series: CmsSeries[];
   tags: CmsTag[];
   socialAccounts: CmsSocialAccount[];
+  bulletin: CmsBulletinPost[];
   comments: CmsComment[];
   drafts: CmsChapter[];
   scheduled: CmsChapter[];
@@ -132,4 +135,14 @@ export type CmsDashboard = {
     publishedChapters: number;
     unreviewedComments: number;
   };
+};
+
+export type CmsBulletinPost = {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  visible: boolean;
+  createdAt: string;
+  updatedAt: string;
 };

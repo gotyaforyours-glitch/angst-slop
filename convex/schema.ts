@@ -90,6 +90,7 @@ export default defineSchema({
     title: v.string(),
     slug: v.string(),
     description: v.optional(v.string()),
+    authorNote: v.optional(v.string()),
     status: seriesStatus,
     sortOrder: v.optional(v.number()),
     createdAt: v.number(),
@@ -109,6 +110,7 @@ export default defineSchema({
     slug: v.string(),
     subtitle: v.optional(v.string()),
     synopsis: v.string(),
+    authorNote: v.optional(v.string()),
     status: storyStatus,
     featured: v.boolean(),
     tagIds: v.array(v.id("tags")),
@@ -252,4 +254,14 @@ export default defineSchema({
   })
     .index("by_author", ["authorId"])
     .index("by_visible_order", ["visible", "sortOrder"]),
+
+  bulletinPosts: defineTable({
+    authorId: v.id("users"),
+    title: v.optional(v.string()),
+    body: v.string(),
+    pinned: v.boolean(),
+    visible: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_visible_created", ["visible", "createdAt"]),
 });

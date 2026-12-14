@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CmsDeleteZone } from "./cms-delete-zone";
+import { BulletinView } from "./cms-bulletin";
 import { useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
@@ -60,7 +61,7 @@ type ChapterSavePayload = Parameters<
 export type StoriesFilter = "all" | "drafts" | "scheduled";
 
 type CmsWorkspaceProps =
-  | { view: "dashboard" | "series" | "tags" | "social" | "comments" | "chapters" | "drafts" | "scheduled" }
+  | { view: "dashboard" | "series" | "tags" | "social" | "bulletin" | "comments" | "chapters" | "drafts" | "scheduled" }
   | { view: "stories"; show?: StoriesFilter }
   | { view: "seriesForm"; seriesSlug?: string }
   | { view: "storyForm"; storySlug?: string }
@@ -99,6 +100,8 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   const scheduleChapter = useMutation(cmsRefs.scheduleChapter);
   const upsertSocialAccount = useMutation(cmsRefs.upsertSocialAccount);
   const deleteSocialAccount = useMutation(cmsRefs.deleteSocialAccount);
+  const upsertBulletinPost = useMutation(cmsRefs.upsertBulletinPost);
+  const deleteBulletinPost = useMutation(cmsRefs.deleteBulletinPost);
   const markCommentReviewed = useMutation(cmsRefs.markCommentReviewed);
   const updateComment = useMutation(cmsRefs.updateComment);
   const setCommentStatus = useMutation(cmsRefs.setCommentStatus);
@@ -113,6 +116,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       title: values.title,
       slug: values.slug,
       summary: values.summary,
+      authorNote: values.authorNote,
       status: values.status,
     });
     router.push(`/admin/series/${result.slug}`);
@@ -173,6 +177,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       slug: values.slug,
       subtitle: values.subtitle,
       synopsis: values.synopsis,
+      authorNote: values.authorNote,
       status: values.status,
       seriesSlug: values.seriesSlug || undefined,
       featured: values.featured,
@@ -222,6 +227,25 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   }
   if (props.view === "tags") {
     return <TagsView tags={dashboard.tags} />;
+  }
+  if (props.view === "bulletin") {
+    return (
+      <BulletinView
+        posts={dashboard.bulletin ?? []}
+        onSave={async (values, id) => {
+          await upsertBulletinPost({
+            id,
+            title: values.title || undefined,
+            body: values.body,
+            pinned: values.pinned,
+            visible: values.visible,
+          });
+        }}
+        onDelete={async (id) => {
+          await deleteBulletinPost({ id });
+        }}
+      />
+    );
   }
   if (props.view === "social") {
     return (
@@ -1147,6 +1171,7 @@ function SeriesFormView({
           title: series?.title ?? "",
           slug: series?.slug ?? "",
           summary: series?.summary ?? "",
+          authorNote: series?.authorNote ?? "",
           status:
             series?.status === "published" || series?.status === "hidden"
               ? series.status
@@ -1218,6 +1243,7 @@ function StoryFormView({
         slug: story?.slug ?? "",
         subtitle: story?.subtitle ?? "",
         synopsis: story?.synopsis ?? "",
+        authorNote: story?.authorNote ?? "",
         status: storyStatusForForm(story?.status),
         seriesSlug: story?.seriesSlug ?? "",
         featured: story?.featured ?? false,

@@ -52,6 +52,15 @@ export type PublicArchive = {
   series: Series[];
   stories: PublicStory[];
   socialAccounts: PublicSocialAccount[];
+  bulletin?: PublicBulletinPost[];
+};
+
+export type PublicBulletinPost = {
+  id: string;
+  title?: string;
+  body: string;
+  pinned: boolean;
+  createdAt: string;
 };
 
 export type PublicSocialAccount = {

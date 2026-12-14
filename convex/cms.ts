@@ -81,6 +81,9 @@ export const getDashboard = queryGeneric({
         collect(ctx, "socialAccounts"),
         collect(ctx, "comments"),
       ]);
+    const bulletinDocs = (await collect(ctx, "bulletinPosts")).sort(
+      (a, b) => (b.createdAt as number) - (a.createdAt as number),
+    );
 
     const seriesById = new Map(seriesDocs.map((doc) => [String(doc._id), doc]));
     const tagById = new Map(tagDocs.map((doc) => [String(doc._id), doc]));
@@ -96,6 +99,7 @@ export const getDashboard = queryGeneric({
         title: stringField(doc, "title"),
         slug: stringField(doc, "slug"),
         summary: optionalStringField(doc, "description") ?? "",
+        authorNote: optionalStringField(doc, "authorNote") ?? "",
         status: enumString(doc, "status", "draft"),
         storyCount: storyDocs.filter(
           (story) => idString(story, "seriesId") === String(doc._id),
@@ -152,6 +156,15 @@ export const getDashboard = queryGeneric({
       series: cmsSeries,
       tags: cmsTags,
       socialAccounts: socialDocs.sort(bySortOrder).map(socialDto),
+      bulletin: bulletinDocs.map((doc) => ({
+        id: String(doc._id),
+        title: optionalStringField(doc, "title") ?? "",
+        body: stringField(doc, "body"),
+        pinned: doc.pinned === true,
+        visible: doc.visible === true,
+        createdAt: isoField(doc, "createdAt"),
+        updatedAt: isoField(doc, "updatedAt"),
+      })),
       comments: commentDocs
         .map((doc) => commentDto(doc, seriesById, storiesById, chaptersById))
         .sort((first, second) =>
@@ -358,6 +371,7 @@ export const upsertSeries = mutationGeneric({
     title: v.string(),
     slug: v.string(),
     summary: v.optional(v.string()),
+    authorNote: v.optional(v.string()),
     status: v.union(
       v.literal("draft"),
       v.literal("published"),
@@ -380,6 +394,7 @@ export const upsertSeries = mutationGeneric({
       title,
       slug,
       description: cleanOptional(args.summary),
+      authorNote: cleanOptional(args.authorNote),
       status: args.status,
       updatedAt: now,
     };
@@ -475,6 +490,7 @@ export const upsertStory = mutationGeneric({
     slug: v.string(),
     subtitle: v.optional(v.string()),
     synopsis: v.string(),
+    authorNote: v.optional(v.string()),
     status: v.union(
       v.literal("draft"),
       v.literal("ongoing"),
@@ -531,6 +547,7 @@ export const upsertStory = mutationGeneric({
       slug,
       subtitle: cleanOptional(args.subtitle),
       synopsis,
+      authorNote: cleanOptional(args.authorNote),
       status: args.status,
       featured: args.featured,
       tagIds,
@@ -806,6 +823,7 @@ async function storyDto(
     slug: storySlug,
     subtitle: optionalStringField(story, "subtitle") ?? "",
     synopsis: stringField(story, "synopsis"),
+    authorNote: optionalStringField(story, "authorNote") ?? "",
     status: enumString(story, "status", "draft"),
     seriesId: series ? String(series._id) : undefined,
     seriesSlug: series ? stringField(series, "slug") : undefined,
@@ -1584,6 +1602,7 @@ export const adminUpsertStory = internalMutationGeneric({
     slug: v.string(),
     subtitle: v.optional(v.string()),
     synopsis: v.string(),
+    authorNote: v.optional(v.string()),
     status: v.union(
       v.literal("draft"),
       v.literal("ongoing"),
@@ -1640,6 +1659,7 @@ export const adminUpsertStory = internalMutationGeneric({
       slug,
       subtitle: cleanOptional(args.subtitle),
       synopsis,
+      authorNote: cleanOptional(args.authorNote),
       status: args.status,
       featured: args.featured,
       tagIds,
@@ -1752,3 +1772,47 @@ async function adminAuthorId(ctx: MutationCtx) {
   if (!author) throw new Error("NO_AUTHOR_USER");
   return author._id as GenericId<"users">;
 }
+
+export const upsertBulletinPost = mutationGeneric({
+  args: {
+    id: v.optional(v.id("bulletinPosts")),
+    title: v.optional(v.string()),
+    body: v.string(),
+    pinned: v.boolean(),
+    visible: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const { userId } = await requireAuthorUser(ctx);
+    const now = Date.now();
+    const body = requiredText(args.body, "BODY_REQUIRED: write something first.");
+    if (args.pinned) {
+      const pinned = (await collect(ctx, "bulletinPosts")).filter(
+        (doc) => doc.pinned === true && String(doc._id) !== String(args.id ?? ""),
+      );
+      for (const doc of pinned) await ctx.db.patch(doc._id, { pinned: false } as never);
+    }
+    const patch = {
+      authorId: userId,
+      title: cleanOptional(args.title),
+      body,
+      pinned: args.pinned,
+      visible: args.visible,
+      updatedAt: now,
+    };
+    if (args.id) {
+      await ctx.db.patch(args.id, patch as never);
+      return { id: args.id };
+    }
+    const id = await ctx.db.insert("bulletinPosts", stripUndefined({ ...patch, createdAt: now }) as never);
+    return { id };
+  },
+});
+
+export const deleteBulletinPost = mutationGeneric({
+  args: { id: v.id("bulletinPosts") },
+  handler: async (ctx, args) => {
+    await requireAuthorUser(ctx);
+    await ctx.db.delete(args.id);
+    return { ok: true as const };
+  },
+});

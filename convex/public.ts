@@ -42,6 +42,7 @@ type SeriesDto = {
   slug: string;
   title: string;
   summary: string;
+  authorNote?: string;
   position: number;
 };
 
@@ -71,6 +72,7 @@ type StoryDto = {
   slug: string;
   title: string;
   synopsis: string;
+  authorNote?: string;
   status: "ongoing" | "completed";
   seriesSlug?: string;
   series?: SeriesDto;
@@ -91,6 +93,15 @@ type ArchiveDto = {
   series: SeriesDto[];
   stories: StoryDto[];
   socialAccounts: SocialAccountDto[];
+  bulletin: BulletinPostDto[];
+};
+
+type BulletinPostDto = {
+  id: string;
+  title?: string;
+  body: string;
+  pinned: boolean;
+  createdAt: string;
 };
 
 type SocialAccountDto = {
@@ -641,6 +652,10 @@ async function buildArchive(ctx: QueryCtx) {
       .withIndex("by_visible_order", (query) => query.eq("visible", true))
       .collect() as Promise<Doc[]>,
   ]);
+  const bulletinDocs = (await ctx.db
+    .query("bulletinPosts")
+    .withIndex("by_visible_created", (query) => query.eq("visible", true))
+    .collect()) as Doc[];
 
   const tagEntries = tagDocs.map((doc) => [String(doc._id), tagFromDoc(doc)] as const);
   const tagsById = new Map(tagEntries);
@@ -697,6 +712,15 @@ async function buildArchive(ctx: QueryCtx) {
       series,
       stories,
       socialAccounts: socialDocs.sort(bySortOrder).map(socialFromDoc),
+      bulletin: bulletinDocs
+        .sort((a, b) => (b.createdAt as number) - (a.createdAt as number))
+        .map((doc) => ({
+          id: String(doc._id),
+          title: optionalStringField(doc, "title"),
+          body: stringField(doc, "body"),
+          pinned: doc.pinned === true,
+          createdAt: isoField(doc, "createdAt"),
+        })),
     } satisfies ArchiveDto,
     storyDocsBySlug,
     chapterDocsByStorySlug,
@@ -827,6 +851,7 @@ async function storyFromDoc(
     slug: stringField(doc, "slug"),
     title: stringField(doc, "title"),
     synopsis: stringField(doc, "synopsis"),
+    authorNote: optionalStringField(doc, "authorNote"),
     status: readableStoryStatus(stringField(doc, "status"), chapterDocs.length) ?? "ongoing",
     seriesSlug: series?.slug,
     series,
@@ -861,6 +886,7 @@ function seriesFromDoc(doc: Doc): SeriesDto {
     slug: stringField(doc, "slug"),
     title: stringField(doc, "title"),
     summary: optionalStringField(doc, "description") ?? "",
+    authorNote: optionalStringField(doc, "authorNote"),
     position: optionalNumberField(doc, "sortOrder") ?? doc._creationTime,
   };
 }

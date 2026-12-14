@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { publicMetadata } from "@/lib/metadata";
 import { FeaturedCard, StoryRow } from "@/components/story-card";
+import { BulletinBoard } from "@/components/author-note";
 import {
   getFirstPublishedChapter,
   getHomeContent,
@@ -51,6 +52,7 @@ export default async function HomePage() {
     seriesCount,
     lastUpdated,
   } = await getHomeContent();
+  const bulletin = archive.bulletin ?? [];
   const startingStory = featured[0] ?? latest[0];
   const startingChapter = startingStory
     ? getFirstPublishedChapter(startingStory)
@@ -146,6 +148,8 @@ export default async function HomePage() {
       </section>
 
       <div className="section-stack">
+        <div className={`home-notes-row${bulletin.length > 0 ? " has-notes" : ""}`}>
+          <div className="home-notes-main">
         {featured.length > 0 ? (
           <section
             className="section reveal"
@@ -174,6 +178,9 @@ export default async function HomePage() {
             </div>
           </section>
         ) : null}
+          </div>
+          <BulletinBoard posts={bulletin} />
+        </div>
 
         <section
           className="section reveal"

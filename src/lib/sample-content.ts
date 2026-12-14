@@ -50,6 +50,7 @@ export type Story = {
   slug: string;
   title: string;
   synopsis: string;
+  authorNote?: string;
   status: StoryStatus;
   seriesSlug?: string;
   featured: boolean;
@@ -65,6 +66,7 @@ export type Series = {
   slug: string;
   title: string;
   summary: string;
+  authorNote?: string;
   position: number;
 };
 

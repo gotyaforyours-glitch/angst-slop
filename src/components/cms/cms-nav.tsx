@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   IconConnect,
   IconDashboard,
+  IconDrafts,
   IconQuote,
   IconStories,
   IconTags,
@@ -52,6 +53,7 @@ const groups: NavGroup[] = [
         icon: IconQuote,
         countKey: "comments",
       },
+      { href: "/admin/bulletin", label: "Bulletin", icon: IconDrafts },
       { href: "/admin/social", label: "Social links", icon: IconConnect },
     ],
   },

@@ -10,6 +10,7 @@ export type SeriesSaveArgs = {
   title: string;
   slug: string;
   summary?: string;
+  authorNote?: string;
   status: "draft" | "published" | "hidden" | "archived";
 };
 
@@ -28,6 +29,7 @@ export type StorySaveArgs = {
   slug: string;
   subtitle?: string;
   synopsis: string;
+  authorNote?: string;
   status: "draft" | "ongoing" | "completed" | "hidden" | "archived";
   seriesSlug?: string;
   featured: boolean;
@@ -127,6 +129,14 @@ export const cmsRefs = {
     SocialAccountSaveArgs,
     { id: string }
   >("cms:upsertSocialAccount"),
+  upsertBulletinPost: makeFunctionReference<
+    "mutation",
+    { id?: string; title?: string; body: string; pinned: boolean; visible: boolean },
+    { id: string }
+  >("cms:upsertBulletinPost"),
+  deleteBulletinPost: makeFunctionReference<"mutation", { id: string }, { ok: true }>(
+    "cms:deleteBulletinPost",
+  ),
   deleteChapter: makeFunctionReference<"mutation", { chapterId: string }, { ok: true }>(
     "cms:deleteChapter",
   ),

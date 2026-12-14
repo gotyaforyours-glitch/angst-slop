@@ -20,6 +20,7 @@ export type StoryFormValues = {
   slug: string;
   subtitle: string;
   synopsis: string;
+  authorNote: string;
   status: StoryStatusValue;
   seriesSlug: string;
   featured: boolean;
@@ -265,6 +266,21 @@ export function StoryMetadataForm({
               {errors.synopsis}
             </p>
           ) : null}
+        </div>
+
+        <div className="cms-field">
+          <label className="cms-label" htmlFor={`${baseId}-author-note`}>
+            Author&apos;s note <span className="cms-optional">optional</span>
+          </label>
+          <textarea
+            id={`${baseId}-author-note`}
+            className="cms-textarea"
+            value={values.authorNote}
+            onChange={(e) => update("authorNote", e.target.value)}
+            placeholder="Your own words: the inspiration, the characters, whatever you want readers to know."
+            rows={5}
+          />
+          <p className="cms-hint">Shown as “From the author” under the synopsis, before the chapters. Leave empty to hide it. A blank line starts a new paragraph.</p>
         </div>
       </fieldset>
 

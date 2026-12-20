@@ -205,9 +205,15 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
     storySlug: string,
     chapterId?: string,
   ) {
+    const photoAssetIds: string[] = [];
+    for (const photo of payload.photos) {
+      const id = photo.id ?? (await uploadCover(photo.file));
+      if (id) photoAssetIds.push(id);
+    }
     const result = await upsertChapterDraft({
       id: chapterId,
       storySlug,
+      photoAssetIds,
       title: payload.title,
       slug: payload.slug,
       summary: payload.summary,
@@ -1448,6 +1454,7 @@ function ChapterFormView({
         summary: chapter.summary,
         songUrl: chapter.songUrl ?? "",
         songLabel: chapter.songLabel ?? "",
+        photos: chapter.photos ?? [],
         status:
           chapter.status === "archived"
             ? "hidden"
@@ -1462,6 +1469,7 @@ function ChapterFormView({
         summary: "",
         songUrl: "",
         songLabel: "",
+        photos: [],
         status: "draft",
         blocks: [],
       };

@@ -49,6 +49,10 @@ const Redaction = Extension.create({
   },
 });
 
+/** A saved photo has an id; a newly picked one has a file (uploaded on save). */
+export type ChapterPhoto = { id?: string; url: string; file?: File };
+const MAX_PHOTOS = 6;
+
 export type ChapterStatusValue = "draft" | "scheduled" | "published" | "hidden";
 
 export type ChapterEditorData = {
@@ -58,6 +62,7 @@ export type ChapterEditorData = {
   summary: string;
   songUrl: string;
   songLabel: string;
+  photos: ChapterPhoto[];
   scheduledFor?: string;
   publishedAt?: string;
   blocks: SerializedChapterBlock[];
@@ -73,6 +78,7 @@ type ChapterEditorProps = {
     summary: string;
     songUrl: string;
     songLabel: string;
+    photos: ChapterPhoto[];
     blocks: SerializedChapterBlock[];
     wordCount: number;
   }) => Promise<void> | void;
@@ -103,6 +109,13 @@ export function ChapterEditor({
   const [summary, setSummary] = useState(data.summary);
   const [songUrl, setSongUrl] = useState(data.songUrl);
   const [songLabel, setSongLabel] = useState(data.songLabel);
+  const [photos, setPhotos] = useState<ChapterPhoto[]>(data.photos);
+  const photoInput = useRef<HTMLInputElement>(null);
+  function changePhotos(next: ChapterPhoto[]) {
+    setPhotos(next);
+    setSavedNote(null);
+    markDirty(true);
+  }
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
   const [scheduleAt, setScheduleAt] = useState(() =>
     data.scheduledFor ? formatDateTimeLocalInput(data.scheduledFor) : "",
@@ -219,7 +232,7 @@ export function ChapterEditor({
       setSaveError(null);
       return false;
     }
-    await onSave({ title, slug, summary, songUrl, songLabel, blocks, wordCount });
+    await onSave({ title, slug, summary, songUrl, songLabel, photos, blocks, wordCount });
     markDirty(false);
     setWords(wordCount);
     if (note) {
@@ -412,6 +425,79 @@ export function ChapterEditor({
                 markDirty(true);
               }}
               placeholder="Song name — Artist (shown if the link can't be embedded)"
+            />
+          </div>
+          <div className="cms-field">
+            <span className="cms-label">
+              Photos <span className="cms-optional">optional · up to {MAX_PHOTOS}</span>
+            </span>
+            <p className="cms-hint">
+              Journal pages, character art, anything. Readers see &ldquo;✦ See the photos&rdquo; and
+              they stay hidden until clicked.
+            </p>
+            {photos.length > 0 ? (
+              <ol className="cms-photo-strip">
+                {photos.map((photo, index) => (
+                  <li key={photo.id ?? photo.url} className="cms-photo-thumb">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.url} alt={`Photo ${index + 1}`} />
+                    <div className="cms-photo-tools">
+                      <button
+                        type="button"
+                        aria-label="Move earlier"
+                        disabled={index === 0}
+                        onClick={() => {
+                          const next = [...photos];
+                          [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                          changePhotos(next);
+                        }}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Remove photo"
+                        onClick={() => changePhotos(photos.filter((_, i) => i !== index))}
+                      >
+                        ✕
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Move later"
+                        disabled={index === photos.length - 1}
+                        onClick={() => {
+                          const next = [...photos];
+                          [next[index + 1], next[index]] = [next[index], next[index + 1]];
+                          changePhotos(next);
+                        }}
+                      >
+                        →
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+            {photos.length < MAX_PHOTOS ? (
+              <button type="button" className="cms-btn is-sm" onClick={() => photoInput.current?.click()}>
+                {photos.length ? "Add more photos" : "Add photos"}
+              </button>
+            ) : (
+              <p className="cms-hint">That&apos;s the limit of {MAX_PHOTOS}. Remove one to add another.</p>
+            )}
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? []).slice(0, MAX_PHOTOS - photos.length);
+                if (files.length) {
+                  changePhotos([...photos, ...files.map((file) => ({ url: URL.createObjectURL(file), file }))]);
+                }
+                event.target.value = "";
+              }}
             />
           </div>
           </details>

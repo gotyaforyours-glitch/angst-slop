@@ -411,3 +411,8 @@
 }
 
 .bulletin-board .bulletin-post:not(.is-long) .bulletin-body { max-height: none; mask-image: none; }
+
+/* Chapter photos (hidden until clicked; reuses .story-vision look) */
+.chapter-photos { margin: 0.4rem 0 1.4rem; }
+.chapter-photos-list { display: grid; gap: 0.9rem; margin-top: 0.8rem; }
+.chapter-photos-list img { display: block; width: 100%; height: auto; border-radius: 4px; }

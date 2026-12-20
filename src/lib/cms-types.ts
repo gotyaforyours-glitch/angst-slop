@@ -51,6 +51,7 @@ export type CmsChapter = {
   summary: string;
   songUrl?: string;
   songLabel?: string;
+  photos?: { id: string; url: string }[];
   status: CmsChapterStatus;
   sortOrder: number;
   position: number;

@@ -147,6 +147,7 @@ export default defineSchema({
     summary: v.optional(v.string()),
     songUrl: v.optional(v.string()),
     songLabel: v.optional(v.string()),
+    photoAssetIds: v.optional(v.array(v.id("coverAssets"))),
     status: chapterStatus,
     sortOrder: v.number(),
     wordCount: v.optional(v.number()),

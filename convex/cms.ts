@@ -594,6 +594,7 @@ export const upsertChapterDraft = mutationGeneric({
     summary: v.optional(v.string()),
     songUrl: v.optional(v.string()),
     songLabel: v.optional(v.string()),
+    photoAssetIds: v.optional(v.array(v.id("coverAssets"))),
     blocks: v.array(chapterBlockArg),
     wordCount: v.number(),
   },
@@ -631,6 +632,7 @@ export const upsertChapterDraft = mutationGeneric({
       summary: cleanOptional(args.summary),
       songUrl: cleanOptional(args.songUrl),
       songLabel: cleanOptional(args.songLabel),
+      photoAssetIds: chapterPhotos(args.photoAssetIds, existing),
       status: enumString(existing, "status", "draft"),
       sortOrder,
       wordCount: args.wordCount,
@@ -807,6 +809,9 @@ async function storyDto(
     summary: optionalStringField(chapter, "summary") ?? "",
     songUrl: optionalStringField(chapter, "songUrl") ?? "",
     songLabel: optionalStringField(chapter, "songLabel") ?? "",
+    photos: (((chapter as Record<string, unknown>).photoAssetIds as string[] | undefined) ?? [])
+      .map((id) => ({ id: String(id), url: coverUrls.get(String(id)) ?? "" }))
+      .filter((photo) => photo.url),
     status: enumString(chapter, "status", "draft"),
     sortOrder: optionalNumberField(chapter, "sortOrder") ?? index + 1,
     position: index + 1,
@@ -1706,6 +1711,7 @@ export const adminUpsertChapterDraft = internalMutationGeneric({
     summary: v.optional(v.string()),
     songUrl: v.optional(v.string()),
     songLabel: v.optional(v.string()),
+    photoAssetIds: v.optional(v.array(v.id("coverAssets"))),
     blocks: v.array(chapterBlockArg),
     wordCount: v.number(),
   },
@@ -1743,6 +1749,7 @@ export const adminUpsertChapterDraft = internalMutationGeneric({
       summary: cleanOptional(args.summary),
       songUrl: cleanOptional(args.songUrl),
       songLabel: cleanOptional(args.songLabel),
+      photoAssetIds: chapterPhotos(args.photoAssetIds, existing),
       status: enumString(existing, "status", "draft"),
       sortOrder,
       wordCount: args.wordCount,
@@ -1828,3 +1835,14 @@ export const getStats = queryGeneric({
     return rows.map((row) => ({ day: row.day as string, key: row.key as string, count: row.count as number }));
   },
 });
+
+/** Up to 6 photos per chapter. Undefined = keep what's there; [] = remove all. */
+function chapterPhotos(next: GenericId<"coverAssets">[] | undefined, existing: Doc | null) {
+  if (next === undefined) {
+    return (existing as Record<string, unknown> | null)?.photoAssetIds as
+      | GenericId<"coverAssets">[]
+      | undefined;
+  }
+  if (next.length > 6) throw new Error("TOO_MANY_PHOTOS: a chapter can have up to 6 photos.");
+  return next.length ? next : undefined;
+}

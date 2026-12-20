@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ReaderProgress } from "@/components/reader-progress";
 import { ChapterProse } from "@/components/chapter-prose";
 import { ChapterSong } from "@/components/chapter-song";
+import { ChapterPhotos } from "@/components/chapter-photos";
 import { ChapterSelect } from "@/components/chapter-select";
 import { ChapterComments } from "@/components/story-comments";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
@@ -82,6 +83,8 @@ export default async function ReaderPage({ params }: Params) {
           </div>
 
           <ChapterSong url={chapter.songUrl} label={chapter.songLabel} />
+
+          <ChapterPhotos urls={chapter.photoUrls} title={chapter.title} />
 
           <ChapterProse blocks={chapter.blocks} />
 

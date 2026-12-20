@@ -966,3 +966,12 @@
 
 .cms-bars.is-detail .cms-bar-track { visibility: hidden; }
 .cms-bars.is-detail li { grid-template-columns: minmax(0, 1fr) 0 auto; }
+
+/* Chapter photos */
+.cms-photo-strip { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.4rem 0 0.7rem; padding: 0; }
+.cms-photo-thumb { width: 96px; }
+.cms-photo-thumb img { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(0,0,0,.1); }
+.cms-photo-tools { display: flex; justify-content: space-between; margin-top: 0.2rem; }
+.cms-photo-tools button { all: unset; cursor: pointer; padding: 0 0.35rem; font-size: 0.85rem; opacity: 0.7; }
+.cms-photo-tools button:hover { opacity: 1; }
+.cms-photo-tools button:disabled { opacity: 0.2; cursor: default; }

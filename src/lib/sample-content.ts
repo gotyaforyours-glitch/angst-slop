@@ -43,6 +43,7 @@ export type Chapter = {
   wordCount?: number;
   songUrl?: string;
   songLabel?: string;
+  photoUrls?: string[];
   blocks: ChapterBlock[];
 };
 

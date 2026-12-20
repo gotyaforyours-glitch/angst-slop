@@ -65,6 +65,7 @@ type ChapterDto = {
   wordCount?: number;
   songUrl?: string;
   songLabel?: string;
+  photoUrls?: string[];
   blocks: ChapterBlockDto[];
 };
 
@@ -158,8 +159,18 @@ export const getReader = queryGeneric({
       .map(blockFromDoc)
       .filter((block): block is ChapterBlockDto => Boolean(block));
 
+    const photoIds = ((chapterDoc as Record<string, unknown>).photoAssetIds as string[] | undefined) ?? [];
+    const photoUrls = (
+      await Promise.all(
+        photoIds.map(async (id) => {
+          const asset = (await ctx.db.get(id as GenericId<"coverAssets">)) as Doc | null;
+          const storageId = asset ? optionalStringField(asset, "storageId") : undefined;
+          return storageId ? await ctx.storage.getUrl(storageId as GenericId<"_storage">) : null;
+        }),
+      )
+    ).filter((url): url is string => Boolean(url));
     const chapters = story.chapters.map((chapter) =>
-      chapter.slug === args.chapterSlug ? { ...chapter, blocks } : chapter,
+      chapter.slug === args.chapterSlug ? { ...chapter, blocks, photoUrls } : chapter,
     );
     const chapter = chapters.find((item) => item.slug === args.chapterSlug);
     if (!chapter) {

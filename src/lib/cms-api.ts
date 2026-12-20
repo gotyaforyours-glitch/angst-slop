@@ -49,6 +49,7 @@ export type ChapterSaveArgs = {
   summary?: string;
   songUrl?: string;
   songLabel?: string;
+  photoAssetIds?: string[];
   blocks: SerializedChapterBlock[];
   wordCount: number;
 };

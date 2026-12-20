@@ -1846,3 +1846,61 @@ function chapterPhotos(next: GenericId<"coverAssets">[] | undefined, existing: D
   if (next.length > 6) throw new Error("TOO_MANY_PHOTOS: a chapter can have up to 6 photos.");
   return next.length ? next : undefined;
 }
+
+// ---- Internal maintenance (deploy key only): bulk uploads from the vault. ----
+export const adminUploadUrl = internalMutationGeneric({
+  args: {},
+  handler: async (ctx) => ctx.storage.generateUploadUrl(),
+});
+
+export const adminRegisterAsset = internalMutationGeneric({
+  args: { storageId: v.id("_storage"), fileName: v.optional(v.string()), contentType: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const userId = await adminAuthorId(ctx);
+    const now = Date.now();
+    const id = await ctx.db.insert("coverAssets", stripUndefined({
+      storageId: args.storageId,
+      uploadedBy: userId,
+      fileName: args.fileName,
+      contentType: args.contentType,
+      altText: args.fileName,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    return { id: String(id) };
+  },
+});
+
+export const adminUpsertSeries = internalMutationGeneric({
+  args: { title: v.string(), slug: v.string(), summary: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const userId = await adminAuthorId(ctx);
+    const now = Date.now();
+    const existing = await findBySlug(ctx, "series", normalizeSlug(args.slug));
+    if (existing) {
+      await ctx.db.patch(existing._id, { title: args.title, description: args.summary, updatedAt: now } as never);
+      return { id: String(existing._id) };
+    }
+    const id = await ctx.db.insert("series", stripUndefined({
+      authorId: userId,
+      title: args.title,
+      slug: normalizeSlug(args.slug),
+      description: args.summary,
+      status: "draft",
+      createdAt: now,
+      updatedAt: now,
+    }) as never);
+    return { id: String(id) };
+  },
+});
+
+export const adminSetStorySeries = internalMutationGeneric({
+  args: { storySlug: v.string(), seriesSlug: v.string() },
+  handler: async (ctx, args) => {
+    const story = await findBySlug(ctx, "stories", normalizeSlug(args.storySlug));
+    const series = await findBySlug(ctx, "series", normalizeSlug(args.seriesSlug));
+    if (!story || !series) throw new Error("NOT_FOUND");
+    await ctx.db.patch(story._id, { seriesId: series._id, updatedAt: Date.now() } as never);
+    return { ok: true };
+  },
+});

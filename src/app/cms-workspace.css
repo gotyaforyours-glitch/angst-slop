@@ -963,3 +963,6 @@
 
 .cms-bars.is-detail li { grid-template-columns: minmax(0, 9rem) 1fr auto; }
 .cms-bars.is-detail .cms-bar-value { white-space: nowrap; }
+
+.cms-bars.is-detail .cms-bar-track { visibility: hidden; }
+.cms-bars.is-detail li { grid-template-columns: minmax(0, 1fr) 0 auto; }

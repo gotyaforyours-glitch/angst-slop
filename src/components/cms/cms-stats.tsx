@@ -32,31 +32,20 @@ function Change({ now, before }: { now: number; before: number }) {
   );
 }
 
-function Bars({ items }: { items: { label: string; value: number; title?: string }[]; unit?: string }) {
+function Bars({ items, unit }: { items: { label: string; value: number; title?: string }[]; unit?: string }) {
+  const max = Math.max(1, ...items.map((i) => i.value));
   return (
-    <ul className="cms-words">
+    <ul className="cms-bars">
       {items.map((item) => (
-        <li key={item.label}>
+        <li key={item.label} title={item.title ?? `${item.value} ${unit ?? ""}`}>
           <span className="cms-bar-label">{item.label}</span>
-          <span className="cms-words-dots" aria-hidden="true" />
-          <span className="cms-bar-value">{item.title ?? item.value}</span>
+          <span className="cms-bar-track">
+            <span className="cms-bar-fill" style={{ width: `${(item.value / max) * 100}%` }} />
+          </span>
+          <span className="cms-bar-value">{item.value}</span>
         </li>
       ))}
     </ul>
-  );
-}
-
-function Line({ values, labels }: { values: number[]; labels: string[] }) {
-  const max = Math.max(1, ...values);
-  const w = 600, h = 80;
-  const pts = values.map((v, i) => `${(i / Math.max(1, values.length - 1)) * w},${h - (v / max) * (h - 6) - 3}`).join(" ");
-  return (
-    <svg className="cms-line" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label="Views per day">
-      <polyline points={pts} fill="none" stroke="#b07a7a" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      {values.map((v, i) => (
-        <title key={i}>{`${labels[i]}: ${v}`}</title>
-      ))}
-    </svg>
   );
 }
 
@@ -148,12 +137,14 @@ export function StatsView({ dashboard }: { dashboard: CmsDashboard }) {
 
       <section className="cms-section">
         <h2 className="cms-section-title">Daily views</h2>
-        <Line values={view.daily.map((d) => d.views)} labels={view.daily.map((d) => d.day)} />
+        <div className="cms-daily" aria-label="Views per day">
+          {view.daily.map((d) => (
+            <span key={d.day} className="cms-daily-col" title={`${d.day}: ${d.views} views, ${d.visitors} readers`}>
+              <span className="cms-daily-bar" style={{ height: `${(d.views / maxDaily) * 100}%` }} />
+            </span>
+          ))}
+        </div>
         <p className="cms-daily-axis"><span>{view.daily[0]?.day.slice(5)}</span><span>today</span></p>
-        {(() => {
-          const best = [...view.daily].sort((x, y) => y.views - x.views)[0];
-          return best && best.views ? <p className="cms-hint">Best day: <b>{best.day}</b> with {best.views} views.</p> : null;
-        })()}
       </section>
 
       <div className="cms-stats-grid">
@@ -196,13 +187,18 @@ export function StatsView({ dashboard }: { dashboard: CmsDashboard }) {
           <h2 className="cms-section-title">When people read</h2>
           {(() => {
             const hrs = Array.from({ length: 24 }, (_, h) => view.hours.get(String(h)) ?? 0);
-                        const peak = hrs.indexOf(Math.max(...hrs));
+            const max = Math.max(1, ...hrs);
+            const peak = hrs.indexOf(Math.max(...hrs));
             return (
               <>
-                {(() => {
-                  const blocks = [["Night (00–06)", 0, 6], ["Morning (06–12)", 6, 12], ["Afternoon (12–18)", 12, 18], ["Evening (18–24)", 18, 24]] as const;
-                  return <Bars items={blocks.map(([l, x, y]) => ({ label: l, value: hrs.slice(x, y).reduce((p, q) => p + q, 0) }))} />;
-                })()}
+                <div className="cms-daily cms-hours" aria-label="Views by hour">
+                  {hrs.map((n, h) => (
+                    <span key={h} className="cms-daily-col" title={`${String(h).padStart(2, "0")}:00 · ${n} views`}>
+                      <span className={`cms-daily-bar${h === peak && n ? " is-peak" : ""}`} style={{ height: `${(n / max) * 100}%` }} />
+                    </span>
+                  ))}
+                </div>
+                <p className="cms-daily-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></p>
                 {hrs[peak] ? <p className="cms-hint">Busiest around <b>{String(peak).padStart(2, "0")}:00</b>, a good time to post new chapters.</p> : null}
               </>
             );

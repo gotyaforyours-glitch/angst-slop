@@ -416,3 +416,6 @@
 .chapter-photos { margin: 0.4rem 0 1.4rem; }
 .chapter-photos-list { display: grid; gap: 0.9rem; margin-top: 0.8rem; }
 .chapter-photos-list img { display: block; width: 100%; height: auto; border-radius: 4px; }
+
+/* Journal pages: keep the line breaks of poems and notebook lines. */
+.reader-prose p { white-space: pre-line; }

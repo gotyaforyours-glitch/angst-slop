@@ -32,17 +32,17 @@ function Change({ now, before }: { now: number; before: number }) {
   );
 }
 
-function Bars({ items, unit }: { items: { label: string; value: number; title?: string }[]; unit?: string }) {
+function Bars({ items, unit, detail }: { items: { label: string; value: number; title?: string }[]; unit?: string; detail?: boolean }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
-    <ul className="cms-bars">
+    <ul className={`cms-bars${detail ? " is-detail" : ""}`}>
       {items.map((item) => (
         <li key={item.label} title={item.title ?? `${item.value} ${unit ?? ""}`}>
           <span className="cms-bar-label">{item.label}</span>
           <span className="cms-bar-track">
             <span className="cms-bar-fill" style={{ width: `${(item.value / max) * 100}%` }} />
           </span>
-          <span className="cms-bar-value">{item.value}</span>
+          <span className="cms-bar-value">{detail && item.title ? item.title : item.value}</span>
         </li>
       ))}
     </ul>
@@ -173,6 +173,7 @@ export function StatsView({ dashboard }: { dashboard: CmsDashboard }) {
                               return { label: c.title, value: opened, title: `${opened} opened · ${fin} finished` };
                             })}
                           unit="opened"
+                          detail
                         />
                       </div>
                     ) : null}

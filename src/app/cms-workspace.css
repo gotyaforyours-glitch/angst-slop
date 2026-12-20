@@ -960,3 +960,6 @@
 .cms-daily-bar.is-peak { background: #7d4545; }
 .cms-stats .cms-daily-axis + .cms-hint { margin-top: 0.5rem; }
 .cms-stats > .cms-section { margin-bottom: 1.8rem; }
+
+.cms-bars.is-detail li { grid-template-columns: minmax(0, 9rem) 1fr auto; }
+.cms-bars.is-detail .cms-bar-value { white-space: nowrap; }

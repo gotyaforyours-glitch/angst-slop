@@ -255,6 +255,12 @@ export default defineSchema({
     .index("by_author", ["authorId"])
     .index("by_visible_order", ["visible", "sortOrder"]),
 
+  statDaily: defineTable({
+    day: v.string(),
+    key: v.string(),
+    count: v.number(),
+  }).index("by_day_key", ["day", "key"]),
+
   bulletinPosts: defineTable({
     authorId: v.id("users"),
     title: v.optional(v.string()),

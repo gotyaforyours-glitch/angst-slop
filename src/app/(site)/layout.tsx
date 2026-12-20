@@ -1,4 +1,5 @@
 import { SiteShell } from "@/components/site-shell";
+import { StatsBeacon } from "@/components/stats-beacon";
 import { getPublicArchive } from "@/lib/content";
 
 /**
@@ -11,5 +12,10 @@ export default async function SiteLayout({
   children: React.ReactNode;
 }>) {
   const archive = await getPublicArchive();
-  return <SiteShell socialAccounts={archive.socialAccounts ?? []}>{children}</SiteShell>;
+  return (
+    <SiteShell socialAccounts={archive.socialAccounts ?? []}>
+      {children}
+      <StatsBeacon />
+    </SiteShell>
+  );
 }

@@ -1816,3 +1816,15 @@ export const deleteBulletinPost = mutationGeneric({
     return { ok: true as const };
   },
 });
+
+export const getStats = queryGeneric({
+  args: { fromDay: v.string() },
+  handler: async (ctx, args) => {
+    await requireAuthorIdentity(ctx);
+    const rows = (await ctx.db
+      .query("statDaily")
+      .withIndex("by_day_key", (q) => q.gte("day", args.fromDay))
+      .collect()) as Doc[];
+    return rows.map((row) => ({ day: row.day as string, key: row.key as string, count: row.count as number }));
+  },
+});

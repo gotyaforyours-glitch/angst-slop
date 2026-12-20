@@ -12,6 +12,7 @@ import type { SerializedChapterBlock } from "@/lib/chapter-serialization";
 export type CmsPreviewValue = {
   dashboard: CmsDashboard;
   chapterBlocks?: { blocks: SerializedChapterBlock[] } | null;
+  stats?: { day: string; key: string; count: number }[];
 };
 
 export const CmsPreviewContext = createContext<CmsPreviewValue | null>(null);

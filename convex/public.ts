@@ -1062,3 +1062,51 @@ function normalizeSlug(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+// ---- Anonymous reading stats: daily counters only (no IPs, no ids). ----
+const STAT_KEY = /^[a-z]+(:[a-z0-9-]+){0,3}$/;
+
+export const track = mutationGeneric({
+  args: {
+    storySlug: v.optional(v.string()),
+    chapterSlug: v.optional(v.string()),
+    kind: v.union(v.literal("view"), v.literal("finish"), v.literal("event")),
+    event: v.optional(v.string()),
+    newVisitor: v.optional(v.boolean()),
+    source: v.optional(v.string()),
+    device: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    // Day and hour in Chloe's time zone (UTC+7).
+    const local = new Date(Date.now() + 7 * 3600 * 1000);
+    const day = local.toISOString().slice(0, 10);
+    const keys: string[] = [];
+    const s = args.storySlug ? args.storySlug.slice(0, 80) : "";
+    const c = args.chapterSlug ? args.chapterSlug.slice(0, 80) : "";
+    if (args.kind === "view") {
+      keys.push("views", `hour:${local.getUTCHours()}`);
+      if (s) keys.push(`story:${s}`);
+      if (s && c) keys.push(`chapter:${s}:${c}`);
+      if (args.newVisitor) {
+        keys.push("visitors");
+        if (args.device === "phone" || args.device === "computer") keys.push(`device:${args.device}`);
+        const src = (args.source ?? "direct").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30) || "direct";
+        keys.push(`source:${src}`);
+      }
+    } else if (args.kind === "finish" && s && c) {
+      keys.push("finishes", `finish:${s}:${c}`);
+    } else if (args.kind === "event" && args.event && ["redact", "vision", "song"].includes(args.event)) {
+      keys.push("engage", `event:${args.event}`);
+    }
+    for (const key of keys) {
+      if (!STAT_KEY.test(key)) continue;
+      const row = (await ctx.db
+        .query("statDaily")
+        .withIndex("by_day_key", (q: any) => q.eq("day", day).eq("key", key))
+        .first()) as Doc | null;
+      if (row) await ctx.db.patch(row._id, { count: (row.count as number) + 1 } as never);
+      else await ctx.db.insert("statDaily", { day, key, count: 1 } as never);
+    }
+    return null;
+  },
+});

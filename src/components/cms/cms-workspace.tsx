@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CmsDeleteZone } from "./cms-delete-zone";
 import { BulletinView } from "./cms-bulletin";
-import { useId, useState, type ComponentProps } from "react";
+import { StatsView } from "./cms-stats";
+import { useEffect, useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   cmsRefs,
@@ -61,7 +62,7 @@ type ChapterSavePayload = Parameters<
 export type StoriesFilter = "all" | "drafts" | "scheduled";
 
 type CmsWorkspaceProps =
-  | { view: "dashboard" | "series" | "tags" | "social" | "bulletin" | "comments" | "chapters" | "drafts" | "scheduled" }
+  | { view: "dashboard" | "series" | "tags" | "social" | "bulletin" | "stats" | "comments" | "chapters" | "drafts" | "scheduled" }
   | { view: "stories"; show?: StoriesFilter }
   | { view: "seriesForm"; seriesSlug?: string }
   | { view: "storyForm"; storySlug?: string }
@@ -101,6 +102,11 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   const upsertSocialAccount = useMutation(cmsRefs.upsertSocialAccount);
   const deleteSocialAccount = useMutation(cmsRefs.deleteSocialAccount);
   const upsertBulletinPost = useMutation(cmsRefs.upsertBulletinPost);
+  useEffect(() => {
+    try {
+      localStorage.setItem("sc-no-track", "1");
+    } catch {}
+  }, []);
   const deleteBulletinPost = useMutation(cmsRefs.deleteBulletinPost);
   const markCommentReviewed = useMutation(cmsRefs.markCommentReviewed);
   const updateComment = useMutation(cmsRefs.updateComment);
@@ -227,6 +233,9 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
   }
   if (props.view === "tags") {
     return <TagsView tags={dashboard.tags} />;
+  }
+  if (props.view === "stats") {
+    return <StatsView dashboard={dashboard} />;
   }
   if (props.view === "bulletin") {
     return (

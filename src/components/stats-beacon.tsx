@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { VIEW_SECONDS, finishSeconds, looksAutomated } from "@/lib/stats-filter";
 
 const trackRef = makeFunctionReference<
   "mutation",
@@ -53,38 +54,59 @@ export function StatsBeacon() {
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_CONVEX_URL;
     if (!url) return;
+    if (!pathname || pathname.startsWith("/preview")) return;
+    if (looksAutomated(navigator.userAgent, navigator.webdriver)) return;
+    if (localStorage.getItem(NO_TRACK_KEY)) return;
     const client = new ConvexHttpClient(url);
     const track = (args: Parameters<typeof client.mutation<typeof trackRef>>[1]) =>
       client.mutation(trackRef, args);
-    if (!pathname || pathname.startsWith("/preview")) return;
-    if (localStorage.getItem(NO_TRACK_KEY)) return;
     const { storySlug, chapterSlug } = parse(pathname);
-    const today = new Date().toISOString().slice(0, 10);
-    const newVisitor = localStorage.getItem("sc-seen") !== today;
-    if (newVisitor) localStorage.setItem("sc-seen", today);
-    const firstOfVisit = !sessionStorage.getItem("sc-src");
-    const source = firstOfVisit ? sourceFromReferrer() : sessionStorage.getItem("sc-src") ?? "direct";
-    sessionStorage.setItem("sc-src", source);
-    void track({
-      kind: "view",
-      storySlug,
-      chapterSlug,
-      newVisitor,
-      source,
-      device: window.innerWidth < 768 ? "phone" : "computer",
-    }).catch(() => {});
 
-    // Finished = reader reaches the end of the chapter text.
-    let done = false;
-    function onScroll() {
-      if (done || !chapterSlug) return;
+    // Remember the source right away, so a quick first page doesn't lose ?from=.
+    const source = sessionStorage.getItem("sc-src") ?? sourceFromReferrer();
+    sessionStorage.setItem("sc-src", source);
+
+    let seconds = 0;
+    let viewed = false;
+    let finished = false;
+    let reachedEnd = false;
+
+    function checkEnd() {
+      if (reachedEnd || !chapterSlug) return;
       const prose = document.querySelector(".reader-prose");
-      if (!prose) return;
-      if (prose.getBoundingClientRect().bottom < window.innerHeight + 80) {
-        done = true;
-        void track({ kind: "finish", storySlug, chapterSlug }).catch(() => {});
-      }
+      if (prose && prose.getBoundingClientRect().bottom < window.innerHeight + 80) reachedEnd = true;
     }
+
+    // Only time with the page actually on screen counts.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      seconds += 1;
+      if (!viewed && seconds >= VIEW_SECONDS) {
+        viewed = true;
+        const today = new Date().toISOString().slice(0, 10);
+        const newVisitor = localStorage.getItem("sc-seen") !== today;
+        if (newVisitor) localStorage.setItem("sc-seen", today);
+        void track({
+          kind: "view",
+          storySlug,
+          chapterSlug,
+          newVisitor,
+          source,
+          device: window.innerWidth < 768 ? "phone" : "computer",
+        }).catch(() => {});
+      }
+      checkEnd();
+      if (!finished && reachedEnd && chapterSlug) {
+        const text = document.querySelector(".reader-prose")?.textContent ?? "";
+        const words = text.split(/\s+/).filter(Boolean).length;
+        if (seconds >= finishSeconds(words)) {
+          finished = true;
+          void track({ kind: "finish", storySlug, chapterSlug }).catch(() => {});
+        }
+      }
+      if (viewed && (finished || !chapterSlug)) window.clearInterval(timer);
+    }, 1000);
+
     // Opening redacted scenes / author's vision; clicking into a song player.
     function onToggle(event: Event) {
       const el = event.target as HTMLDetailsElement;
@@ -98,11 +120,12 @@ export function StatsBeacon() {
         void track({ kind: "event", event: "song", storySlug, chapterSlug }).catch(() => {});
       }
     }
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", checkEnd, { passive: true });
     document.addEventListener("toggle", onToggle, true);
     window.addEventListener("blur", onBlur);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.clearInterval(timer);
+      window.removeEventListener("scroll", checkEnd);
       document.removeEventListener("toggle", onToggle, true);
       window.removeEventListener("blur", onBlur);
     };

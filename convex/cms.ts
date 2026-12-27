@@ -1904,3 +1904,13 @@ export const adminSetStorySeries = internalMutationGeneric({
     return { ok: true };
   },
 });
+
+/** Deploy key only: clear the anonymous reading counters (batched). */
+export const adminResetStats = internalMutationGeneric({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("statDaily").take(1000);
+    for (const row of rows) await ctx.db.delete(row._id);
+    return { deleted: rows.length };
+  },
+});

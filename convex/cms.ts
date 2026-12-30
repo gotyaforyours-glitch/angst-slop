@@ -500,6 +500,7 @@ export const upsertStory = mutationGeneric({
     ),
     seriesSlug: v.optional(v.string()),
     featured: v.boolean(),
+    oneShot: v.optional(v.boolean()),
     tagSlugs: v.array(v.string()),
     warningSlugs: v.array(v.string()),
     coverAssetId: v.optional(v.id("coverAssets")),
@@ -550,6 +551,7 @@ export const upsertStory = mutationGeneric({
       authorNote: cleanOptional(args.authorNote),
       status: args.status,
       featured: args.featured,
+      oneShot: args.oneShot ?? (existing as Record<string, unknown> | null)?.oneShot === true,
       tagIds,
       warningTagIds,
       updatedAt: now,
@@ -834,6 +836,7 @@ async function storyDto(
     seriesSlug: series ? stringField(series, "slug") : undefined,
     seriesTitle: series ? stringField(series, "title") : undefined,
     featured: story.featured === true,
+    oneShot: story.oneShot === true,
     coverAssetId: cover ? String(cover._id) : undefined,
     coverUrl: cover ? coverUrls.get(String(cover._id)) : undefined,
     visionAssetId: idString(story, "visionAssetId") || undefined,
@@ -883,7 +886,8 @@ async function publishChapter(
       updatedAt: publishedAt,
     };
     if (story && stringField(story, "status") === "draft") {
-      publishPatch.status = "ongoing";
+      publishPatch.status =
+        (story as Record<string, unknown>).oneShot === true ? "completed" : "ongoing";
       publishPatch.publishedAt = optionalNumberField(story, "publishedAt") ?? publishedAt;
     }
     await ctx.db.patch(storyId, publishPatch);
@@ -1617,6 +1621,7 @@ export const adminUpsertStory = internalMutationGeneric({
     ),
     seriesSlug: v.optional(v.string()),
     featured: v.boolean(),
+    oneShot: v.optional(v.boolean()),
     tagSlugs: v.array(v.string()),
     warningSlugs: v.array(v.string()),
     coverAssetId: v.optional(v.id("coverAssets")),
@@ -1667,6 +1672,7 @@ export const adminUpsertStory = internalMutationGeneric({
       authorNote: cleanOptional(args.authorNote),
       status: args.status,
       featured: args.featured,
+      oneShot: args.oneShot ?? (existing as Record<string, unknown> | null)?.oneShot === true,
       tagIds,
       warningTagIds,
       updatedAt: now,

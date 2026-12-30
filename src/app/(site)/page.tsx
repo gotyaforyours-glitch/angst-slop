@@ -1,3 +1,4 @@
+import { readingHref } from "@/lib/one-shot";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { publicMetadata } from "@/lib/metadata";
@@ -59,7 +60,7 @@ export default async function HomePage() {
     : undefined;
   const startingHref =
     startingStory && startingChapter
-      ? `/stories/${startingStory.slug}/chapters/${startingChapter.slug}`
+      ? readingHref(startingStory, startingChapter.slug)
       : startingStory
         ? `/stories/${startingStory.slug}`
         : undefined;

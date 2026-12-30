@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ReaderProgress } from "@/components/reader-progress";
 import { ChapterProse } from "@/components/chapter-prose";
 import { ChapterSong } from "@/components/chapter-song";
@@ -9,6 +9,7 @@ import { ChapterSelect } from "@/components/chapter-select";
 import { ChapterComments } from "@/components/story-comments";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { getReaderContent } from "@/lib/content";
+import { oneShotChapter } from "@/lib/one-shot";
 import { countWords, formatDate, formatReadingTime } from "@/lib/format";
 import {
   metadataExcerpt,
@@ -49,6 +50,9 @@ export default async function ReaderPage({ params }: Params) {
   }
 
   const { story, chapter, chapters, previous, next, comments } = content;
+  if (oneShotChapter(story)) {
+    redirect(`/stories/${story.slug}`);
+  }
   const index = chapters.findIndex((item) => item.slug === chapterSlug);
   const words = countWords(chapter.blocks);
 

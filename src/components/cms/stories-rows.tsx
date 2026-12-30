@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CmsStory } from "@/lib/cms-types";
 import { formatDate, formatWordCount } from "@/lib/format";
+import { adminStoryHref, oneShotChapter } from "@/lib/one-shot";
 import { LiveBadge, storyLiveState, sumWords } from "./cms-live";
 
 /**
@@ -15,16 +16,18 @@ export function StoriesRows({ stories }: { stories: CmsStory[] }) {
         const chapterCount = story.chapters.length;
         return (
           <li key={story.id} className="cms-story-item">
-            <Link className="cms-story-link" href={`/admin/stories/${story.slug}`}>
+            <Link className="cms-story-link" href={adminStoryHref(story)}>
               <span className="cms-story-main">
                 <span className="cms-story-title">{story.title}</span>
                 <span className="cms-story-sub">
-                  {chapterCount} chapter{chapterCount === 1 ? "" : "s"}
+                  {oneShotChapter(story)
+                    ? "One-shot"
+                    : `${chapterCount} chapter${chapterCount === 1 ? "" : "s"}`}
                   <span className="meta-sep" aria-hidden="true">
                     ·
                   </span>
                   {formatWordCount(sumWords(story.chapters))}
-                  {story.counts.draft > 0 ? (
+                  {story.counts.draft > 0 && !oneShotChapter(story) ? (
                     <>
                       <span className="meta-sep" aria-hidden="true">
                         ·

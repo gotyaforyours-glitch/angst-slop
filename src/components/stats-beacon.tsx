@@ -60,7 +60,15 @@ export function StatsBeacon() {
     const client = new ConvexHttpClient(url);
     const track = (args: Parameters<typeof client.mutation<typeof trackRef>>[1]) =>
       client.mutation(trackRef, args);
-    const { storySlug, chapterSlug } = parse(pathname);
+    const { storySlug, chapterSlug: pathChapter } = parse(pathname);
+    // One-shots show their text on the story page itself.
+    let chapterSlug = pathChapter;
+    function findOneShot() {
+      if (chapterSlug || !storySlug) return;
+      chapterSlug =
+        document.querySelector("[data-one-shot-chapter]")?.getAttribute("data-one-shot-chapter") ??
+        undefined;
+    }
 
     // Remember the source right away, so a quick first page doesn't lose ?from=.
     const source = sessionStorage.getItem("sc-src") ?? sourceFromReferrer();
@@ -81,6 +89,7 @@ export function StatsBeacon() {
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
       seconds += 1;
+      findOneShot();
       if (!viewed && seconds >= VIEW_SECONDS) {
         viewed = true;
         const today = new Date().toISOString().slice(0, 10);

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CmsDeleteZone } from "./cms-delete-zone";
 import { BulletinView } from "./cms-bulletin";
 import { StatsView } from "./cms-stats";
+import { adminStoryHref, oneShotChapter } from "@/lib/one-shot";
 import { useEffect, useId, useState, type ComponentProps } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
@@ -187,6 +188,7 @@ export function CmsWorkspace(props: CmsWorkspaceProps) {
       status: values.status,
       seriesSlug: values.seriesSlug || undefined,
       featured: values.featured,
+      oneShot: values.oneShot,
       tagSlugs: values.tagSlugs,
       warningSlugs: values.warningSlugs,
       coverAssetId,
@@ -1262,6 +1264,7 @@ function StoryFormView({
         status: storyStatusForForm(story?.status),
         seriesSlug: story?.seriesSlug ?? "",
         featured: story?.featured ?? false,
+        oneShot: story?.oneShot ?? false,
         coverUrl: story?.coverUrl,
         visionUrl: story?.visionUrl,
         tagSlugs: story?.tagSlugs ?? [],
@@ -1322,6 +1325,7 @@ function StoryHeader({
   tab: StoryTab;
 }) {
   const base = `/admin/stories/${story.slug}`;
+  const only = oneShotChapter(story);
   const state = storyLiveState(story);
   const commentCount = dashboard.comments.filter(
     (comment) => comment.storySlug === story.slug && comment.status !== "deleted",
@@ -1331,7 +1335,11 @@ function StoryHeader({
     crumbs.push({ label: `Series: ${story.seriesTitle}`, href: `/admin/series/${story.seriesSlug}` });
   }
   const tabs: { key: StoryTab; label: string; href: string }[] = [
-    { key: "chapters", label: `Chapters (${story.chapters.length})`, href: base },
+    {
+      key: "chapters",
+      label: only ? "Story" : `Chapters (${story.chapters.length})`,
+      href: adminStoryHref(story),
+    },
     { key: "details", label: "Details & tags", href: `${base}/details` },
     {
       key: "comments",
@@ -1352,8 +1360,11 @@ function StoryHeader({
                 View on site ↗
               </a>
             ) : null}
-            <Link className="cms-btn is-primary" href={`${base}/chapters/new`}>
-              New chapter
+            <Link
+              className="cms-btn is-primary"
+              href={only ? adminStoryHref(story) : `${base}/chapters/new`}
+            >
+              {only ? "Edit story" : story.oneShot && story.chapters.length === 0 ? "Write the story" : "New chapter"}
             </Link>
           </>
         }
@@ -1364,10 +1375,10 @@ function StoryHeader({
           <span className="cms-story-head-detail">{state.detail}</span>
         </div>
         <p className="cms-story-head-meta">
-          {story.chapters.length} chapter{story.chapters.length === 1 ? "" : "s"}
+          {only ? "One-shot" : `${story.chapters.length} chapter${story.chapters.length === 1 ? "" : "s"}`}
           <span className="meta-sep" aria-hidden="true">·</span>
           {formatWordCount(sumWords(story.chapters))}
-          {story.counts.draft > 0 ? (
+          {story.counts.draft > 0 && !only ? (
             <>
               <span className="meta-sep" aria-hidden="true">·</span>
               <span className="cms-story-flag">{story.counts.draft} unpublished</span>
@@ -1400,6 +1411,13 @@ function StoryChaptersView({
   dashboard: CmsDashboard;
   onReorder: (chapterIds: string[]) => Promise<void>;
 }) {
+  const router = useRouter();
+  const target = oneShotChapter(story) ? adminStoryHref(story) : undefined;
+  useEffect(() => {
+    if (target) router.replace(target);
+  }, [router, target]);
+  if (target) return <LoadingCms />;
+
   return (
     <div className="cms-content">
       <StoryHeader story={story} dashboard={dashboard} tab="chapters" />
@@ -1478,6 +1496,7 @@ function ChapterFormView({
     : false;
 
   const base = `/admin/stories/${story.slug}`;
+  const only = chapter ? oneShotChapter(story) : undefined;
   const index = chapter ? story.chapters.findIndex((item) => item.id === chapter.id) : -1;
   const previous = index > 0 ? story.chapters[index - 1] : undefined;
   const next = index >= 0 && index < story.chapters.length - 1 ? story.chapters[index + 1] : undefined;
@@ -1493,12 +1512,12 @@ function ChapterFormView({
   if (story.seriesTitle && story.seriesSlug) {
     crumbs.push({ label: story.seriesTitle, href: `/admin/series/${story.seriesSlug}` });
   }
-  crumbs.push({ label: story.title, href: base });
+  if (!only) crumbs.push({ label: story.title, href: base });
 
   return (
     <div className="cms-content cms-content-chapter-form">
       <CmsTopbar
-        title={chapter ? chapter.title : "New chapter"}
+        title={only ? story.title : chapter ? chapter.title : "New chapter"}
         crumbs={crumbs}
         actions={
           <>
@@ -1520,9 +1539,20 @@ function ChapterFormView({
                 Next →
               </Link>
             ) : null}
-            <Link className="cms-btn is-sm" href={base}>
-              All chapters
-            </Link>
+            {only ? (
+              <>
+                <Link className="cms-btn is-sm" href={`${base}/details`}>
+                  Details &amp; tags
+                </Link>
+                <Link className="cms-btn is-sm" href={`${base}/comments`}>
+                  Comments
+                </Link>
+              </>
+            ) : (
+              <Link className="cms-btn is-sm" href={base}>
+                All chapters
+              </Link>
+            )}
           </>
         }
       />
@@ -1530,7 +1560,7 @@ function ChapterFormView({
         <LiveBadge state={state} size="lg" />
         <span className="cms-chapter-banner-text">
           {state.detail}
-          {chapter && index >= 0 ? (
+          {chapter && index >= 0 && !only ? (
             <span className="cms-chapter-banner-pos">
               {" "}Chapter {index + 1} of {story.chapters.length} in <b>{story.title}</b>
               {storyState.tone !== "live" ? ` (story ${storyState.label.toLowerCase()})` : ""}.

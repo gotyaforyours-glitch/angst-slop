@@ -74,6 +74,7 @@ export type CmsStory = {
   seriesSlug?: string;
   seriesTitle?: string;
   featured: boolean;
+  oneShot?: boolean;
   coverAssetId?: string;
   coverUrl?: string;
   visionAssetId?: string;

@@ -8,6 +8,7 @@ import {
   type PublicStory,
 } from "@/lib/content";
 import { formatDate, formatWordCount } from "@/lib/format";
+import { oneShotChapter, readingHref } from "@/lib/one-shot";
 
 /** Catalogue row: small folded-page cover, title, meta, synopsis, tags. */
 export function StoryRow({ story }: { story: PublicStory }) {
@@ -55,7 +56,9 @@ export function StoryRow({ story }: { story: PublicStory }) {
             /
           </span>
           <span>
-            {chapterCount} {chapterCount === 1 ? "chapter" : "chapters"}
+            {oneShotChapter(story)
+              ? "One-shot"
+              : `${chapterCount} ${chapterCount === 1 ? "chapter" : "chapters"}`}
           </span>
         </div>
         <p className="story-synopsis">{story.synopsis}</p>
@@ -80,10 +83,11 @@ export function FeaturedCard({
   index?: number;
 }) {
   const first = getFirstPublishedChapter(story);
+  const oneShot = oneShotChapter(story);
   const href = `/stories/${story.slug}`;
 
   return (
-    <article className="featured-card">
+    <article className={`featured-card${oneShot ? " is-one-shot" : ""}`}>
       <div className="folder-tab" aria-hidden="true">
         <span className="folder-tab-num">
           {String(index + 1).padStart(3, "0")}
@@ -104,25 +108,29 @@ export function FeaturedCard({
           <StatusBadge status={story.status} />
           <span>{formatDate(story.updatedAt)}</span>
           <span>
-            {story.chapters.length}{" "}
-            {story.chapters.length === 1 ? "chapter" : "chapters"}
+            {oneShot
+              ? `One-shot, ${formatWordCount(chapterWordCount(oneShot))}`
+              : `${story.chapters.length} ${story.chapters.length === 1 ? "chapter" : "chapters"}`}
           </span>
         </div>
         <div className="button-row">
           {first ? (
             <Link
               className="button button-primary"
-              href={`/stories/${story.slug}/chapters/${first.slug}`}
+              href={readingHref(story, first.slug)}
             >
               Start reading
               <ArrowRight />
             </Link>
           ) : null}
-          <Link className="button" href={href}>
-            View chapters
-          </Link>
+          {oneShot ? null : (
+            <Link className="button" href={href}>
+              View chapters
+            </Link>
+          )}
         </div>
       </div>
+      {oneShot ? null : (
       <aside className="featured-chapters" aria-label={`${story.title} chapters`}>
         <p className="page-eyebrow">chapters</p>
         <div className="chapter-list is-featured">
@@ -152,6 +160,7 @@ export function FeaturedCard({
           </Link>
         ) : null}
       </aside>
+      )}
     </article>
   );
 }

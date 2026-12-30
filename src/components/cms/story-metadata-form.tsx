@@ -24,6 +24,7 @@ export type StoryFormValues = {
   status: StoryStatusValue;
   seriesSlug: string;
   featured: boolean;
+  oneShot: boolean;
   coverUrl?: string;
   removeCover?: boolean;
   visionUrl?: string;
@@ -339,6 +340,22 @@ export function StoryMetadataForm({
           <span className="cms-switch-text">
             <b>Feature on the homepage</b>
             <span>Featured stories appear above the latest updates.</span>
+          </span>
+        </label>
+
+        <label className="cms-switch">
+          <input
+            type="checkbox"
+            checked={values.oneShot}
+            onChange={(e) => update("oneShot", e.target.checked)}
+          />
+          <span className="cms-switch-track" aria-hidden="true" />
+          <span className="cms-switch-text">
+            <b>One-shot</b>
+            <span>
+              The story opens straight to its text, with no chapter list. If you add a second
+              chapter, the list comes back.
+            </span>
           </span>
         </label>
       </fieldset>

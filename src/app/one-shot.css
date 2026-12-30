@@ -1,0 +1,6 @@
+/* One-shot reader: intro block between the title and the text */
+.one-shot-cover { display: block; width: min(220px, 60%); height: auto; border-radius: 4px; }
+.one-shot-intro { display: grid; gap: 1rem; margin: 0 0 2rem; }
+.one-shot-intro > * { margin: 0; min-width: 0; }
+.one-shot-synopsis { font-style: italic; line-height: 1.6; white-space: pre-line; }
+.site-shell .featured-card.is-one-shot { grid-template-columns: minmax(0, 1fr); }

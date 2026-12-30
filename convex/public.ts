@@ -78,6 +78,7 @@ type StoryDto = {
   seriesSlug?: string;
   series?: SeriesDto;
   featured: boolean;
+  oneShot?: boolean;
   coverUrl?: string;
   visionUrl?: string;
   tagSlugs: string[];
@@ -867,6 +868,7 @@ async function storyFromDoc(
     seriesSlug: series?.slug,
     series,
     featured: booleanField(doc, "featured"),
+    oneShot: booleanField(doc, "oneShot"),
     coverUrl: await coverUrl(ctx, doc),
     visionUrl: await coverUrl(ctx, doc, "visionAssetId"),
     tagSlugs,

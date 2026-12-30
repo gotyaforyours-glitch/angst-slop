@@ -33,6 +33,7 @@ export type StorySaveArgs = {
   status: "draft" | "ongoing" | "completed" | "hidden" | "archived";
   seriesSlug?: string;
   featured: boolean;
+  oneShot?: boolean;
   tagSlugs: string[];
   warningSlugs: string[];
   coverAssetId?: string;

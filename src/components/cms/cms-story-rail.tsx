@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
 import { cmsRefs } from "@/lib/cms-api";
 import type { CmsDashboard } from "@/lib/cms-types";
+import { adminStoryHref, oneShotChapter } from "@/lib/one-shot";
 import { chapterLiveState, LiveBadge, storyLiveState } from "./cms-live";
 import { useCmsPreview } from "./cms-preview";
 
@@ -44,6 +45,7 @@ export function CmsStoryRail({
 
   const storyState = storyLiveState(story);
   const base = `/admin/stories/${story.slug}`;
+  const only = oneShotChapter(story);
 
   return (
     <section className="cms-story-rail" aria-label="Current story">
@@ -51,13 +53,15 @@ export function CmsStoryRail({
         ← All stories
       </Link>
       <p className="cms-nav-group">Writing in</p>
-      <Link href={base} className="cms-story-rail-head">
+      <Link href={adminStoryHref(story)} className="cms-story-rail-head">
         {story.seriesTitle ? (
           <span className="cms-story-rail-series">{story.seriesTitle}</span>
         ) : null}
         <span className="cms-story-rail-title">{story.title}</span>
         <LiveBadge state={storyState} />
       </Link>
+      {only ? null : (
+      <>
       <ol className="cms-story-rail-list">
         {story.chapters.map((chapter) => {
           const state = chapterLiveState(chapter, story);
@@ -80,6 +84,8 @@ export function CmsStoryRail({
       <Link href={`${base}/chapters/new`} className="cms-story-rail-new">
         + New chapter
       </Link>
+      </>
+      )}
     </section>
   );
 }

@@ -55,6 +55,7 @@ export type Story = {
   status: StoryStatus;
   seriesSlug?: string;
   featured: boolean;
+  oneShot?: boolean;
   coverUrl?: string;
   visionUrl?: string;
   tagSlugs: string[];

@@ -8,14 +8,17 @@ import { ChapterList } from "@/components/chapter-list";
 import { StoryVision } from "@/components/story-vision";
 import { AuthorNote } from "@/components/author-note";
 import { StoryRow } from "@/components/story-card";
+import { OneShotReader } from "@/components/one-shot-reader";
 import { StoryComments } from "@/components/story-comments";
 import { ArrowRight } from "@/components/icons";
 import {
   chapterWordCount,
   getFirstPublishedChapter,
   getLatestPublishedChapter,
+  getReaderContent,
   getStoryHubContent,
 } from "@/lib/content";
+import { oneShotChapter } from "@/lib/one-shot";
 import { formatDate, formatNumber } from "@/lib/format";
 import {
   metadataExcerpt,
@@ -59,6 +62,18 @@ export default async function StoryHubPage({ params }: Params) {
   }
 
   const { story, siblings, comments } = content;
+  const only = oneShotChapter(story);
+  const reader = only ? await getReaderContent(story.slug, only.slug) : null;
+  if (reader) {
+    // Comments left on the old chapter page stay with the story.
+    const seen = new Set(comments.map((comment) => comment.id));
+    const allComments = [
+      ...comments,
+      ...reader.comments.filter((comment) => !seen.has(comment.id)),
+    ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return <OneShotReader story={story} chapter={reader.chapter} comments={allComments} />;
+  }
+
   const chapters = story.chapters;
   const first = getFirstPublishedChapter(story);
   const latest = getLatestPublishedChapter(story);

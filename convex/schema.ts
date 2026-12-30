@@ -113,6 +113,7 @@ export default defineSchema({
     authorNote: v.optional(v.string()),
     status: storyStatus,
     featured: v.boolean(),
+    oneShot: v.optional(v.boolean()),
     tagIds: v.array(v.id("tags")),
     warningTagIds: v.array(v.id("tags")),
     sortOrder: v.optional(v.number()),

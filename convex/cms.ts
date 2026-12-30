@@ -1920,3 +1920,14 @@ export const adminResetStats = internalMutationGeneric({
     return { deleted: rows.length };
   },
 });
+
+/** Deploy key only: mark a story as a one-shot (or not) without touching anything else. */
+export const adminSetOneShot = internalMutationGeneric({
+  args: { storySlug: v.string(), oneShot: v.boolean() },
+  handler: async (ctx, args) => {
+    const story = await findBySlug(ctx, "stories", normalizeSlug(args.storySlug));
+    if (!story) throw new Error("STORY_NOT_FOUND: story was not found.");
+    await ctx.db.patch(story._id, { oneShot: args.oneShot } as never);
+    return { ok: true };
+  },
+});
